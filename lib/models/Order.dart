@@ -1,0 +1,160 @@
+import 'Product.dart';
+import 'Cart.dart';
+
+class OrderItem {
+  final int productId;
+  final String productName;
+  final String category;
+  final int quantity;
+  final int dailyRate;
+  final DateTime? startDate, endDate;
+
+  const OrderItem({
+    required this.productId,
+    required this.productName,
+    required this.category,
+    required this.quantity,
+    required this.dailyRate,
+    this.startDate,
+    this.endDate,
+  });
+
+  factory OrderItem.fromProduct(Product product, {int quantity = 1}) {
+    return OrderItem(
+      productId: product.id,
+      productName: product.title,
+      category: product.category,
+      quantity: quantity,
+      dailyRate: product.price.round(),
+    );
+  }
+
+  int get dailySubtotal => dailyRate * quantity;
+  int? get rentalDays => startDate == null || endDate == null
+      ? null
+      : Cart.durationDays(startDate!, endDate!);
+  int subtotalFor(int fallbackDays) =>
+      dailySubtotal * (rentalDays ?? fallbackDays);
+}
+
+class OrderStatus {
+  static const pending = 'Menunggu pemeriksaan admin';
+  static const approved = 'Disetujui';
+  static const rejected = 'Ditolak';
+  static const waitingDp = 'Menunggu pembayaran uang muka';
+  static const dpVerification = 'Pembayaran uang muka menunggu verifikasi';
+  static const verified = 'Pembayaran uang muka terverifikasi';
+  static const ready = 'Siap diambil';
+  static const rented = 'Sedang disewa';
+  static const returning = 'Menunggu pengembalian atau pemeriksaan';
+  static const finePending = 'Menunggu pembayaran denda';
+  static const completed = 'Selesai';
+  static const cancelled = 'Dibatalkan';
+
+  static const values = <String>[
+    pending,
+    approved,
+    rejected,
+    waitingDp,
+    dpVerification,
+    verified,
+    ready,
+    rented,
+    returning,
+    finePending,
+    completed,
+    cancelled,
+  ];
+}
+
+class Order {
+  final String id;
+  final int userId;
+  final List<OrderItem> items;
+  final DateTime pickupAt;
+  final DateTime returnDate;
+  final int totalRent;
+  final int dpAmount;
+  final String status;
+  final int fineAmount;
+  final String? fineReason;
+  final DateTime createdAt;
+  final DateTime? actualPickupAt;
+  final DateTime? actualReturnAt;
+
+  const Order({
+    required this.id,
+    required this.userId,
+    required this.items,
+    required this.pickupAt,
+    required this.returnDate,
+    required this.totalRent,
+    required this.dpAmount,
+    this.status = OrderStatus.pending,
+    this.fineAmount = 0,
+    this.fineReason,
+    required this.createdAt,
+    this.actualPickupAt,
+    this.actualReturnAt,
+  });
+
+  factory Order.fromJson(Map<String, dynamic> json) {
+    final items = (json['items'] as List).map((value) {
+      final item = value as Map<String, dynamic>;
+      return OrderItem(
+          productId: item['product_id'] as int,
+          productName: item['product_name'] as String,
+          category: item['category'] as String,
+          quantity: item['quantity'] as int,
+          dailyRate: item['daily_rate'] as int,
+          startDate: DateTime.parse(item['start_date'] as String),
+          endDate: DateTime.parse(item['end_date'] as String));
+    }).toList(growable: false);
+    final starts = items.map((i) => i.startDate!).toList()..sort();
+    final ends = items.map((i) => i.endDate!).toList()..sort();
+    return Order(
+        id: json['id'] as String,
+        userId: json['user_id'] as int,
+        items: List.unmodifiable(items),
+        pickupAt: starts.first,
+        returnDate: ends.last,
+        totalRent: json['total_rent'] as int,
+        dpAmount: json['dp_amount'] as int,
+        status: json['status'] as String,
+        createdAt: DateTime.parse(json['created_at'] as String));
+  }
+
+  /// Rental days are calendar days; pickups from 06:00 start counting next day.
+  DateTime get rentalStartDate => pickupAt.hour < 6
+      ? DateTime(pickupAt.year, pickupAt.month, pickupAt.day)
+      : DateTime(pickupAt.year, pickupAt.month, pickupAt.day + 1);
+
+  int get rentalDays {
+    final start = rentalStartDate;
+    final end = DateTime(returnDate.year, returnDate.month, returnDate.day);
+    final days = end.difference(start).inDays + 1;
+    return days < 1 ? 1 : days;
+  }
+
+  int get minimumDp => (totalRent + 1) ~/ 2;
+
+  /// Minimum allowable down payment is 50% of the rent total.
+  bool get hasValidDp => dpAmount >= minimumDp;
+
+  /// Contractual deadline is 00:00 WIB on the day after returnDate.
+  DateTime get returnDeadline =>
+      DateTime(returnDate.year, returnDate.month, returnDate.day + 1);
+
+  /// Late fee based on the PRD's completed-delay thresholds.
+  static double calculateLateFine({
+    required DateTime actualReturnAt,
+    required DateTime returnDeadline,
+    required double dailyRent,
+  }) {
+    final lateHours = actualReturnAt.difference(returnDeadline).inMinutes / 60;
+    if (lateHours <= 6) return 0;
+    if (lateHours <= 12) return dailyRent * 0.5;
+    if (lateHours <= 24) return dailyRent;
+    return (lateHours ~/ 24) * dailyRent;
+  }
+}

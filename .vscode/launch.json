@@ -1,0 +1,36 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            "type": "dart",
+            "request": "launch",
+            "name": "CAMPNESIA (Chrome + API lokal)",
+            "program": "lib/main.dart",
+            "cwd": "${workspaceFolder}",
+            "deviceId": "chrome",
+            "flutterMode": "debug",
+            "preLaunchTask": "CAMPNESIA: siapkan API lokal",
+            "toolArgs": [
+                "--web-hostname=localhost",
+                "--web-port=8080",
+                "--no-pub",
+                "--dart-define=CAMPNESIA_DEMO=false"
+            ]
+        },
+        {
+            "type": "dart",
+            "request": "launch",
+            "name": "CAMPNESIA (Android + API lokal)",
+            "program": "lib/main.dart",
+            "cwd": "${workspaceFolder}",
+            "flutterMode": "debug",
+            "preLaunchTask": "CAMPNESIA: siapkan Android lokal",
+            "toolArgs": [
+                "--no-pub",
+                "--dart-define=CAMPNESIA_DEMO=false",
+                "--dart-define=CAMPNESIA_API_BASE_URL=http://127.0.0.1:8081/api/v1/"
+            ]
+        }
+    ]
+}

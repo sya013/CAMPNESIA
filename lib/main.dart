@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shop_app/screens/splash/splash_screen.dart';
+
+import 'auth/auth_controller.dart';
+import 'auth/api/api_auth_repository.dart';
+import 'auth/demo/demo_account.dart';
+import 'auth/demo/demo_auth_repository.dart';
+import 'auth/demo/demo_session_store.dart';
+import 'helper/global_state.dart';
+import 'helper/rental_repository.dart';
+import 'constants.dart';
+import 'routes.dart';
+import 'screens/init_screen.dart';
+import 'theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final auth = AuthController(
+    DemoAccount.enabled
+        ? DemoAuthRepository(PreferencesDemoSessionStore())
+        : ApiAuthRepository(),
+  );
+  runApp(
+    FutureBuilder<void>(
+      future: auth.initialize(),
+      builder: (_, snapshot) => snapshot.connectionState == ConnectionState.done
+          ? AppSessionScope(auth: auth)
+          : const MaterialApp(
+              debugShowCheckedModeBanner: false,
+              home: Scaffold(
+                backgroundColor: CampnesiaColors.background,
+                body: Center(
+                    child: CircularProgressIndicator(
+                        color: CampnesiaColors.primary)),
+              ),
+            ),
+    ),
+  );
+}
+
+/// Shared app composition, also used by the authentication integration tests.
+class AppSessionScope extends StatelessWidget {
+  const AppSessionScope({super.key, required this.auth});
+  final AuthController auth;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProxyProvider<AuthController, GlobalState>(
+          create: (_) => GlobalState(
+              rentalRepository: auth.repository is RentalRepository
+                  ? auth.repository as RentalRepository
+                  : null),
+          update: (_, session, state) => state!..setSessionUser(session.user),
+        ),
+      ],
+      child: const MyApp(),
+    );
+  }
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = context.read<AuthController>().isSignedIn;
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'CAMPNESIA',
+      theme: AppTheme.lightTheme(context),
+      initialRoute: signedIn ? InitScreen.routeName : SplashScreen.routeName,
+      onGenerateInitialRoutes: (name) => generateInitialRoutes(
+        name,
+        isSignedIn: signedIn,
+      ),
+      routes: routes,
+    );
+  }
+}
