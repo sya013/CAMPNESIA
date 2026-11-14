@@ -1,5 +1,7 @@
 # Integrasi Flutter dan Laravel CAMPNESIA
 
+> **Arsip integrasi 11 November 2026.** Beberapa perintah, path lokal, konfigurasi VS Code dan batas fitur di bawah sudah berubah. Untuk menjalankan versi repo saat ini, gunakan [panduan FE dan BE anggota tim](panduan-menjalankan-proyek.md). Pembayaran dan unggah bukti saat ini sudah tersedia; bagian batas fitur di arsip ini bukan kontrak terbaru.
+
 Selesai pada 11 November 2026. Flutter: `C:\hehe\CAMPNESIA-main`. Laravel: `C:\laragon\www\campnesia`. Database utama: MySQL `campnesia`.
 
 ## Menjalankan melalui VS Code

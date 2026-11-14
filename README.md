@@ -1,6 +1,8 @@
 # CAMPNESIA
 
-Backend aktif adalah **Laravel + MySQL**, disertakan pada folder [`laravel/`](laravel/), menggunakan `/api/v1`. Katalog, autentikasi, pengajuan pesanan, riwayat, dan profil memakai backend tersebut. Folder `backend/` berisi implementasi Dart/SQLite lama. Buka [panduan integrasi Laravel](docs/laravel-integration.md) untuk Chrome, emulator, dan HP.
+**Baru mengunduh repo? Mulai dari [panduan menjalankan FE dan BE untuk anggota tim](docs/panduan-menjalankan-proyek.md).** Panduan mencakup branch yang benar, instalasi, database, `.env`, akun admin, serta koneksi Flutter di browser, emulator, dan HP.
+
+Backend aktif adalah **Laravel + MySQL**, disertakan pada folder [`laravel/`](laravel/), menggunakan `/api/v1`. Katalog, autentikasi, pengajuan pesanan, riwayat, dan profil memakai backend tersebut. Folder `backend/` berisi implementasi Dart/SQLite lama. Buka [panduan menjalankan FE dan BE](docs/panduan-menjalankan-proyek.md) untuk browser, emulator, dan HP.
 
 ## Menyiapkan backend Laravel
 
