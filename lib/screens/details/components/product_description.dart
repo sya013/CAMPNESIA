@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../components/price_text.dart';
 
 import '../../../constants.dart';
 import '../../../helper/display_format.dart';
@@ -16,14 +17,24 @@ class ProductDescription extends StatelessWidget {
         const SizedBox(height: 8),
         Text(product.title, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 12),
-        Text('${rupiah(product.price.round())} / hari',
+        PriceText('${rupiah(product.price.round())} / hari',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: CampnesiaColors.primary,
+                fontFamily: CampnesiaTypography.family)),
+        const SizedBox(height: 8),
+        Text.rich(
+            TextSpan(children: [
+              const TextSpan(text: 'Stok alat: '),
+              TextSpan(
+                  text: '${product.stock}',
+                  style:
+                      const TextStyle(fontFamily: CampnesiaTypography.price)),
+              const TextSpan(text: ' unit'),
+            ]),
             style: Theme.of(context)
                 .textTheme
-                .titleMedium
-                ?.copyWith(color: CampnesiaColors.primary)),
-        const SizedBox(height: 8),
-        Text('Stok katalog: ${product.stock} unit',
-            style: Theme.of(context).textTheme.bodySmall),
+                .bodySmall
+                ?.copyWith(fontFamily: CampnesiaTypography.family)),
         const SizedBox(height: 16),
         Text(product.description),
         if (pressOnSeeMore != null)

@@ -10,7 +10,7 @@ class LoginSuccessScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const SizedBox(),
-        title: const Text("Login Success"),
+        title: const Text("Berhasil masuk"),
       ),
       body: Column(
         children: [
@@ -20,13 +20,9 @@ class LoginSuccessScreen extends StatelessWidget {
             height: MediaQuery.of(context).size.height * 0.4, //40%
           ),
           const SizedBox(height: 16),
-          const Text(
-            "Login Success",
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-            ),
+          Text(
+            "Berhasil masuk",
+            style: Theme.of(context).textTheme.headlineLarge,
           ),
           const Spacer(),
           Padding(
@@ -35,7 +31,7 @@ class LoginSuccessScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.pushNamed(context, InitScreen.routeName);
               },
-              child: const Text("Back to home"),
+              child: const Text("Kembali ke beranda"),
             ),
           ),
           const Spacer(),

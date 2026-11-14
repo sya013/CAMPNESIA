@@ -8,12 +8,20 @@ const rentalSteps = [
     'Buka detail alat, tentukan jumlah serta tanggal pengambilan dan pengembalian.'
   ),
   (
-    'Ajukan & bayar uang muka',
-    'Admin memeriksa ketersediaan. Setelah disetujui, bayar uang muka minimal 50% dan kirim bukti pembayaran.'
+    'Bayar penuh atau DP 50%',
+    'Stok diperiksa otomatis saat checkout. Transfer dan unggah bukti dalam 24 jam. Admin memverifikasi pembayaran.'
   ),
   (
-    'Ambil & mulai perjalanan',
-    'Ambil alat di toko, tunjukkan identitas asli, dan lunasi sisa pembayaran. Kembalikan sesuai jadwal.'
+    'Lunasi dari aplikasi',
+    'Jika memilih DP, bayar sisa tagihan dan unggah bukti dari rincian pesanan sebelum mengambil alat.'
+  ),
+  (
+    'Ambil alat di toko',
+    'Setelah lunas, tunjukkan nomor pesanan dan identitas asli saat mengambil alat.'
+  ),
+  (
+    'Kembalikan sesuai jadwal',
+    'Petugas memeriksa kondisi alat dan menyelesaikan pesanan.'
   ),
 ];
 
@@ -29,8 +37,8 @@ void showRentalGuide(BuildContext context) {
       padding: EdgeInsets.fromLTRB(
           24, 8, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Panduan penyewaan',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+        Text('Panduan penyewaan',
+            style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 24),
         for (var i = 0; i < rentalSteps.length; i++)
           Padding(
@@ -46,7 +54,9 @@ void showRentalGuide(BuildContext context) {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(rentalSteps[i].$1,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                        style: const TextStyle(
+                            fontFamily: CampnesiaTypography.heading,
+                            fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
                     Text(rentalSteps[i].$2,
                         style: const TextStyle(
@@ -56,12 +66,14 @@ void showRentalGuide(BuildContext context) {
           ),
         const Divider(height: 28),
         const Text('Sebelum berangkat',
-            style: TextStyle(fontWeight: FontWeight.w700)),
+            style: TextStyle(
+                fontFamily: CampnesiaTypography.heading,
+                fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         const Text(
-            'Ketersediaan akhir dikonfirmasi admin untuk tanggal yang kamu pilih. '
+            'Stok ditahan sementara setelah checkout dan tetap ditahan saat bukti diperiksa. '
             'Siapkan KTP, SIM, STNK, atau KIA asli saat pengambilan. '
-            'Pembayaran diperiksa secara manual. Uang muka tidak dikembalikan jika penyewa membatalkan pesanan.',
+            'Pembayaran diperiksa secara manual. Jangan melakukan transfer nyata ketika halaman menampilkan mode simulasi.',
             style: TextStyle(color: CampnesiaColors.muted, height: 1.7)),
         const SizedBox(height: 24),
         Align(

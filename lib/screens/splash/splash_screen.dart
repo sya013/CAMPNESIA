@@ -43,48 +43,51 @@ class SplashScreen extends StatelessWidget {
                           ),
                           child: SizedBox(
                             width: double.infinity,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            child: IntrinsicHeight(
+                                child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const CampnesiaWordmark(onPhoto: true),
-                                SizedBox(height: wide ? 120 : 96),
-                                ConstrainedBox(
+                                const Align(
+                                    alignment: Alignment.topCenter,
+                                    child: CampnesiaWordmark(onPhoto: true)),
+                                const SizedBox(height: 32),
+                                Expanded(
+                                    child: Center(
+                                        child: ConstrainedBox(
                                   constraints:
                                       const BoxConstraints(maxWidth: 520),
                                   child: Column(
+                                    mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                        CrossAxisAlignment.center,
                                     children: [
-                                      const Text(
-                                        'SEWA PERLENGKAPAN OUTDOOR',
-                                        style: TextStyle(
-                                          color: CampnesiaColors.surface,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 1.8,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 16),
                                       Text(
                                         'Sewa perlengkapan.\nJelajahi alam.',
-                                        style: TextStyle(
-                                          color: CampnesiaColors.surface,
-                                          fontSize: wide ? 48 : 32,
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.16,
-                                          letterSpacing: -1,
-                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: (wide
+                                                ? Theme.of(context)
+                                                    .textTheme
+                                                    .displaySmall
+                                                : Theme.of(context)
+                                                    .textTheme
+                                                    .headlineLarge)
+                                            ?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onPrimary),
                                       ),
                                       const SizedBox(height: 18),
-                                      const Text(
+                                      Text(
                                         'Temukan dan sewa perlengkapan camping '
                                         'untuk rencana perjalananmu.',
-                                        style: TextStyle(
-                                          color: CampnesiaColors.surface,
-                                          fontSize: 16,
-                                          height: 1.6,
-                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge
+                                            ?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onPrimary),
                                       ),
                                       const SizedBox(height: 32),
                                       ConstrainedBox(
@@ -95,7 +98,8 @@ class SplashScreen extends StatelessWidget {
                                               CrossAxisAlignment.stretch,
                                           children: [
                                             ElevatedButton(
-                                              style: AuthStyle.primaryButton,
+                                              style: AuthStyle.primaryButton(
+                                                  context),
                                               onPressed: () =>
                                                   Navigator.pushNamed(
                                                 context,
@@ -107,6 +111,8 @@ class SplashScreen extends StatelessWidget {
                                             OutlinedButton(
                                               style: OutlinedButton.styleFrom(
                                                 foregroundColor:
+                                                    CampnesiaColors.text,
+                                                backgroundColor:
                                                     CampnesiaColors.surface,
                                                 minimumSize: const Size(0, 50),
                                                 padding:
@@ -116,8 +122,8 @@ class SplashScreen extends StatelessWidget {
                                                       CampnesiaColors.surface,
                                                 ),
                                                 shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
+                                                  borderRadius: context
+                                                      .layout.controlRadius,
                                                 ),
                                                 textStyle: AuthStyle.buttonText,
                                               ),
@@ -134,10 +140,10 @@ class SplashScreen extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                ),
-                                const SizedBox(height: 48),
+                                ))),
+                                const SizedBox(height: 32),
                               ],
-                            ),
+                            )),
                           ),
                         ),
                       ),

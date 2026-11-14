@@ -12,44 +12,28 @@ class OtpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("OTP Verification"),
+        title: const Text("Verifikasi OTP"),
       ),
-      body: SizedBox(
+      body: const SizedBox(
         width: double.infinity,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: EdgeInsets.symmetric(horizontal: 20),
           child: SingleChildScrollView(
             child: Column(
               children: [
-                const SizedBox(height: 16),
-                const Text(
-                  "OTP Verification",
+                SizedBox(height: 16),
+                Text(
+                  "Verifikasi OTP",
                   style: headingStyle,
                 ),
-                const Text("We sent your code to +1 898 860 ***"),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text("This code will expired in "),
-                    TweenAnimationBuilder(
-                      tween: Tween(begin: 30.0, end: 0.0),
-                      duration: const Duration(seconds: 30),
-                      builder: (_, dynamic value, child) => Text(
-                        "00:${value.toInt()}",
-                        style: const TextStyle(color: kPrimaryColor),
-                      ),
-                    ),
-                  ],
-                ),
-                const OtpForm(),
-                const SizedBox(height: 20),
-                GestureDetector(
-                  onTap: () {
-                    // OTP code resend
-                  },
-                  child: const Text(
-                    "Resend OTP Code",
-                    style: TextStyle(decoration: TextDecoration.underline),
+                Text(
+                    "Layanan verifikasi OTP belum terhubung. Belum ada kode yang dikirim."),
+                OtpForm(),
+                SizedBox(height: 20),
+                TextButton(
+                  onPressed: null,
+                  child: Text(
+                    "Kirim ulang kode OTP",
                   ),
                 )
               ],

@@ -11,7 +11,7 @@ Uri defaultAuthBaseUri() {
       : defaultTargetPlatform == TargetPlatform.android
           ? '10.0.2.2'
           : '127.0.0.1';
-  return Uri(scheme: 'http', host: host, port: 8081, path: '/api/v1/');
+  return Uri(scheme: 'http', host: host, port: 8000, path: '/api/v1/');
 }
 
 Uri normalizeApiBaseUri(Uri uri) {

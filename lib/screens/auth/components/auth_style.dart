@@ -7,27 +7,18 @@ abstract final class AuthStyle {
   static const ink = CampnesiaColors.text;
   static const muted = CampnesiaColors.muted;
   static const line = CampnesiaColors.border;
-  static const buttonText = TextStyle(
-    fontFamily: CampnesiaTypography.family,
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-  );
+  static const buttonText = CampnesiaTypography.button;
 
-  static ButtonStyle get primaryButton => ElevatedButton.styleFrom(
-        backgroundColor: CampnesiaColors.primary,
-        foregroundColor: CampnesiaColors.surface,
-        disabledBackgroundColor: CampnesiaColors.primary,
-        disabledForegroundColor: CampnesiaColors.surface,
-        elevation: 0,
-        minimumSize: const Size(0, 50),
-        padding: const EdgeInsets.all(14),
-        textStyle: buttonText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  static ButtonStyle primaryButton(BuildContext context) =>
+      (Theme.of(context).elevatedButtonTheme.style ?? const ButtonStyle())
+          .copyWith(
+        textStyle:
+            WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),
       );
 
-  static ButtonStyle get textButton => TextButton.styleFrom(
-        foregroundColor: CampnesiaColors.primary,
-        textStyle: buttonText.copyWith(fontSize: 14),
+  static ButtonStyle textButton(BuildContext context) => TextButton.styleFrom(
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        textStyle: Theme.of(context).textTheme.labelLarge,
       );
 }
 
@@ -52,7 +43,8 @@ class CampnesiaWordmark extends StatelessWidget {
             'CAMPNESIA',
             style: TextStyle(
               color: onPhoto ? CampnesiaColors.surface : AuthStyle.ink,
-              fontSize: 15,
+              fontFamily: CampnesiaTypography.heading,
+              fontSize: Theme.of(context).textTheme.labelLarge?.fontSize,
               fontWeight: FontWeight.w700,
               letterSpacing: 2,
             ),

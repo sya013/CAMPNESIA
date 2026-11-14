@@ -13,7 +13,7 @@ void main() {
   late GlobalState state;
   late DateTime start, end;
   setUp(() {
-    state = GlobalState()..setSessionUser(user);
+    state = GlobalState(initialProducts: demoProducts)..setSessionUser(user);
     start = Cart.dateOnly(DateTime.now()).add(const Duration(days: 5));
     end = start.add(const Duration(days: 2));
   });
@@ -37,8 +37,8 @@ void main() {
     expect(state.carts.first.numOfItem, 2);
     expect(state.carts.first.startDate, start);
     expect(state.carts.first.endDate, end);
-    expect(state.cartTotal, 390000);
-    expect(state.minimumDp, 195000);
+    expect(state.cartTotal, 585000);
+    expect(state.minimumDp, 292500);
     expect(() => state.carts.clear(), throwsUnsupportedError);
   });
 
@@ -63,12 +63,12 @@ void main() {
     add(1);
     final id = state.carts.first.id;
     state.updateCartQuantity(id, 3);
-    expect(state.cartTotal, 540000);
+    expect(state.cartTotal, 810000);
     state.updateCartDates(id, start, end.add(const Duration(days: 1)));
-    expect(state.cartTotal, 765000);
+    expect(state.cartTotal, 1035000);
     state.removeCartItem(state.carts.last.id);
     expect(state.carts.single.product.id, 1);
-    expect(state.cartTotal, 675000);
+    expect(state.cartTotal, 900000);
     state.removeCartItem(state.carts.single.id);
     expect(state.carts, isEmpty);
     expect(state.minimumDp, 0);
@@ -105,17 +105,17 @@ void main() {
         to: end.add(const Duration(days: 4)));
     state.updateCartDates(state.carts.last.id, start, end);
     expect(state.carts.single.numOfItem, 5);
-    expect(state.cartTotal, 750000);
+    expect(state.cartTotal, 1125000);
   });
 
   test('Each item has its own duration; same-day rental is one day', () {
     add(0, quantity: 2, to: start);
     add(1, to: start.add(const Duration(days: 3)));
-    expect(state.carts.map((c) => c.rentalDays), [1, 3]);
-    expect(state.cartTotal, 285000);
+    expect(state.carts.map((c) => c.rentalDays), [1, 4]);
+    expect(state.cartTotal, 330000);
     expect(
         Cart.durationDays(DateTime(2026, 3, 7, 23), DateTime(2026, 3, 10, 1)),
-        3);
+        4);
   });
 
   test('Integer price snapshot survives catalog changes; odd DP rounds up', () {

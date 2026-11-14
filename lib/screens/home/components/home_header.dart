@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../constants.dart';
 import '../../../helper/global_state.dart';
-import '../../auth/components/auth_style.dart';
-import '../../cart/cart_screen.dart';
+import '../../../components/cart_button.dart';
+import '../../profile/profile_screen.dart';
 import 'search_field.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -13,56 +13,57 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = context.watch<GlobalState>().userName.trim().split(' ').first;
-    final cart = IconButton.outlined(
-      tooltip: 'Keranjang sewa',
-      onPressed: () => Navigator.pushNamed(context, CartScreen.routeName),
-      icon: const Icon(Icons.shopping_bag_outlined),
-      style: IconButton.styleFrom(
-          foregroundColor: CampnesiaColors.primary,
-          side: const BorderSide(color: CampnesiaColors.border),
-          minimumSize: const Size(48, 48),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-    );
-    final greeting =
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Selamat datang, $name.',
-          style: const TextStyle(
-              fontSize: 26,
-              height: 1.3,
-              fontWeight: FontWeight.w700,
-              color: CampnesiaColors.text)),
-      const SizedBox(height: 6),
-      const Text('Siapkan perlengkapan untuk perjalanan berikutnya.',
-          style: TextStyle(color: CampnesiaColors.muted, height: 1.5)),
+    final fullName = context.watch<GlobalState>().userName.trim();
+    final name = fullName.isEmpty ? 'Penyewa' : fullName.split(' ').first;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: EdgeInsets.all(context.layout.space(3)),
+                  decoration: BoxDecoration(
+                      border: Border.all(color: CampnesiaColors.border),
+                      borderRadius: context.layout.cardRadius),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.terrain_rounded,
+                        size: 18, color: CampnesiaColors.primary),
+                    const SizedBox(width: 7),
+                    Flexible(
+                        child: Text('CAMPNESIA',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                    fontSize: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.fontSize,
+                                    fontFamily: CampnesiaTypography.heading,
+                                    color: CampnesiaColors.text))),
+                  ]),
+                ))),
+        const SizedBox(width: 8),
+        const CartButton(),
+        const SizedBox(width: 8),
+        IconButton(
+            tooltip: 'Profil saya',
+            onPressed: () =>
+                Navigator.pushNamed(context, ProfileScreen.routeName),
+            icon: CircleAvatar(
+                radius: 19,
+                backgroundColor: CampnesiaColors.softGreen,
+                child: Text(name.characters.first.toUpperCase(),
+                    style: TextStyle(
+                        color: CampnesiaColors.primary,
+                        fontSize:
+                            Theme.of(context).textTheme.titleMedium?.fontSize,
+                        fontWeight: FontWeight.w600)))),
+      ]),
+      SizedBox(height: context.layout.space(3)),
+      SearchField(onSubmitted: (_) => onSearch?.call()),
     ]);
-    return LayoutBuilder(builder: (context, bounds) {
-      if (bounds.maxWidth >= 850) {
-        return Row(children: [
-          Expanded(child: greeting),
-          const SizedBox(width: 24),
-          SizedBox(
-              width: 320,
-              child: SearchField(onSubmitted: (_) => onSearch?.call())),
-          const SizedBox(width: 12),
-          cart,
-        ]);
-      }
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [const Expanded(child: CampnesiaWordmark()), cart]),
-        const SizedBox(height: 20),
-        if (bounds.maxWidth < 600)
-          Text('Hai, $name.',
-              style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: CampnesiaColors.text))
-        else
-          greeting,
-        const SizedBox(height: 16),
-        SearchField(onSubmitted: (_) => onSearch?.call()),
-      ]);
-    });
   }
 }

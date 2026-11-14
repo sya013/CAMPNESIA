@@ -21,22 +21,20 @@ class ProfileMenu extends StatelessWidget {
       child: ListTile(
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        leading:
-            Icon(icon, color: textColor ?? CampnesiaColors.primary, size: 23),
+        leading: Icon(icon,
+            color: textColor ?? Theme.of(context).colorScheme.onSurface,
+            size: 23),
         title: Text(text,
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: textColor ?? CampnesiaColors.text)),
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(color: textColor)),
         subtitle: subtitle == null
             ? null
             : Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(subtitle!,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.5,
-                        color: CampnesiaColors.muted))),
+                    style: Theme.of(context).textTheme.bodySmall)),
         trailing: const Icon(Icons.chevron_right,
             size: 20, color: CampnesiaColors.muted),
         onTap: press,

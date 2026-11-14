@@ -6,11 +6,27 @@ import '../models/Order.dart';
 import '../models/Product.dart';
 import '../models/Cart.dart';
 import 'rental_repository.dart';
+import 'product_api_service.dart';
+import '../models/product_availability.dart';
 
 /// Local catalog/cart state with account-scoped orders loaded via repository.
 class GlobalState extends ChangeNotifier {
-  GlobalState({this.rentalRepository});
+  GlobalState(
+      {this.rentalRepository,
+      ProductApiService? productApiService,
+      Iterable<Product> initialProducts = const []})
+      : _productApiService = productApiService ?? ProductApiService(),
+        _products = List<Product>.of(initialProducts);
   final RentalRepository? rentalRepository;
+  bool _fullPayment = true;
+  bool get fullPayment => _fullPayment;
+  void setFullPayment(bool value) {
+    _ensureCartEditable();
+    if (_fullPayment == value) return;
+    _fullPayment = value;
+    _cartChanged();
+  }
+
   bool _disposed = false, _ordersLoading = false, _submitting = false;
   int _sessionVersion = 0, _loadVersion = 0;
   String? _ordersError, _requestKey;
@@ -18,6 +34,42 @@ class GlobalState extends ChangeNotifier {
   bool get isSubmitting => _submitting;
   bool get hasOrderService => rentalRepository != null;
   String? get ordersError => _ordersError;
+  PaymentRepository? get paymentRepository =>
+      rentalRepository is PaymentRepository
+          ? rentalRepository as PaymentRepository
+          : null;
+  PickupInfoRepository? get pickupInfoRepository =>
+      rentalRepository is PickupInfoRepository
+          ? rentalRepository as PickupInfoRepository
+          : null;
+
+  Future<Order> refreshOrder(String id) async {
+    final session = _sessionVersion;
+    final repo = paymentRepository;
+    if (repo == null) throw const AuthFailure('Pembayaran belum terhubung.');
+    final order = await repo.loadOrder(id);
+    if (_disposed || session != _sessionVersion || order.userId != userId) {
+      throw const AuthFailure('Sesi berubah. Silakan masuk kembali.');
+    }
+    updateOrder(order);
+    return order;
+  }
+
+  Future<Order> pay(
+      String id, int amount, Uint8List proof, String filename, String key,
+      {void Function(int sent, int total)? onProgress}) async {
+    final session = _sessionVersion;
+    final repo = paymentRepository;
+    if (repo == null) throw const AuthFailure('Pembayaran belum terhubung.');
+    final order = await repo.submitPayment(id, amount, proof, filename, key,
+        onProgress: onProgress);
+    if (_disposed || session != _sessionVersion || order.userId != userId) {
+      throw const AuthFailure('Sesi berubah. Silakan masuk kembali.');
+    }
+    updateOrder(order);
+    return order;
+  }
+
   AuthUser? _sessionUser;
   int get userId => _sessionUser?.id ?? 0;
   String get userRole => _sessionUser == null ? 'guest' : 'user';
@@ -29,6 +81,7 @@ class GlobalState extends ChangeNotifier {
       _sessionVersion++;
       _loadVersion++;
       _carts.clear();
+      _fullPayment = true;
       _orders.clear();
       _ordersError = null;
       _ordersLoading = false;
@@ -47,13 +100,32 @@ class GlobalState extends ChangeNotifier {
     notifyListeners();
   }
 
-  final List<Product> _products = List<Product>.of(demoProducts);
+  final ProductApiService _productApiService;
+  Future<ProductAvailability> availability(
+          int productId, DateTime start, DateTime end) =>
+      _productApiService.fetchAvailability(productId, start, end);
+  Future<Set<DateTime>> unavailableDates(
+          int productId, DateTime first, DateTime last) =>
+      _productApiService.fetchUnavailableDates(productId, first, last);
+  Future<List<Product>> availableProducts(DateTime start, DateTime end) =>
+      _productApiService.fetchAvailableProducts(start, end);
+  final List<Product> _products;
   final List<Order> _orders = <Order>[];
   final List<Cart> _carts = <Cart>[];
   String _searchQuery = '';
   String _selectedCategory = 'Semua';
 
+  bool _productsLoading = false;
+  String? _productsError;
+
+  bool get productsLoading => _productsLoading;
+  String? get productsError => _productsError;
   List<Product> get products => List<Product>.unmodifiable(_products);
+  List<String> get productCategories => [
+        'Semua',
+        ...(_products.map((product) => product.category).toSet().toList()
+          ..sort())
+      ];
   List<Order> get orders => List<Order>.unmodifiable(_orders);
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
@@ -68,6 +140,41 @@ class GlobalState extends ChangeNotifier {
     _disposed = true;
     _sessionVersion++;
     super.dispose();
+  }
+
+  Future<void> loadProducts() async {
+    if (_disposed || _productsLoading) return;
+
+    _productsLoading = true;
+    _productsError = null;
+    notifyListeners();
+
+    try {
+      final loaded = await _productApiService.fetchProducts();
+
+      if (_disposed) return;
+
+      _products
+        ..clear()
+        ..addAll(loaded);
+      if (!productCategories.contains(_selectedCategory)) {
+        _selectedCategory = 'Semua';
+      }
+    } catch (error) {
+      if (_disposed) return;
+
+      _productsError =
+          'Produk belum dapat dimuat. Periksa koneksi backend lalu coba lagi.';
+
+      if (kDebugMode) {
+        debugPrint('Gagal memuat produk: $error');
+      }
+    } finally {
+      if (!_disposed) {
+        _productsLoading = false;
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> loadOrders() async {
@@ -121,7 +228,8 @@ class GlobalState extends ChangeNotifier {
     _submitting = true;
     notifyListeners();
     try {
-      final order = await rentalRepository!.submitOrder(snapshot, _requestKey!);
+      final order = await rentalRepository!
+          .submitOrder(snapshot, _requestKey!, fullPayment: _fullPayment);
       if (_disposed || session != _sessionVersion || order.userId != userId) {
         throw const AuthFailure(
             'Sesi berubah. Buka Pesanan setelah masuk kembali.');
@@ -132,6 +240,7 @@ class GlobalState extends ChangeNotifier {
       _orders.removeWhere((existing) => existing.id == order.id);
       _orders.add(order);
       _carts.clear();
+      _fullPayment = true;
       _requestKey = null;
       return order;
     } finally {
@@ -253,7 +362,10 @@ class GlobalState extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Product> get filteredProducts => _products.where((product) {
+  List<Product> get filteredProducts => filterProducts(_products);
+
+  List<Product> filterProducts(Iterable<Product> products) =>
+      products.where((product) {
         final matchesTitle = product.title
             .toLowerCase()
             .contains(_searchQuery.trim().toLowerCase());

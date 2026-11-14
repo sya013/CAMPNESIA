@@ -8,7 +8,7 @@ class OtpForm extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  _OtpFormState createState() => _OtpFormState();
+  State<OtpForm> createState() => _OtpFormState();
 }
 
 class _OtpFormState extends State<OtpForm> {
@@ -52,7 +52,7 @@ class _OtpFormState extends State<OtpForm> {
                 child: TextFormField(
                   autofocus: true,
                   obscureText: true,
-                  style: const TextStyle(fontSize: 24),
+                  style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
                   decoration: otpInputDecoration,
@@ -66,7 +66,7 @@ class _OtpFormState extends State<OtpForm> {
                 child: TextFormField(
                   focusNode: pin2FocusNode,
                   obscureText: true,
-                  style: const TextStyle(fontSize: 24),
+                  style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
                   decoration: otpInputDecoration,
@@ -78,7 +78,7 @@ class _OtpFormState extends State<OtpForm> {
                 child: TextFormField(
                   focusNode: pin3FocusNode,
                   obscureText: true,
-                  style: const TextStyle(fontSize: 24),
+                  style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
                   decoration: otpInputDecoration,
@@ -90,7 +90,7 @@ class _OtpFormState extends State<OtpForm> {
                 child: TextFormField(
                   focusNode: pin4FocusNode,
                   obscureText: true,
-                  style: const TextStyle(fontSize: 24),
+                  style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
                   decoration: otpInputDecoration,
@@ -105,9 +105,9 @@ class _OtpFormState extends State<OtpForm> {
             ],
           ),
           SizedBox(height: MediaQuery.of(context).size.height * 0.15),
-          ElevatedButton(
-            onPressed: () {},
-            child: const Text("Continue"),
+          const ElevatedButton(
+            onPressed: null,
+            child: Text("Lanjutkan"),
           ),
         ],
       ),

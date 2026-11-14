@@ -64,3 +64,39 @@ backend/.data/
 
 # Arsip
 *.zip
+
+# Rahasia, kredensial, dan konfigurasi mesin lokal
+**/.env
+**/.env.*
+!**/.env.example
+**/auth.json
+**/.npmrc
+**/.vscode/
+**/local.properties
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Data lokal dan dependency yang dapat dibuat ulang
+**/.data/
+**/*.db
+**/*.sql
+**/*.sql.gz
+**/node_modules/
+**/vendor/
+
+# Tangkapan layar lokal di luar aset aplikasi
+/1.png
+/2.png
+/3.png
+/4.png
+/5.png
+/6.png
+/7.png
+/flutter_*.png

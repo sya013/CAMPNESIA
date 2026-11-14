@@ -43,7 +43,7 @@ class _SignFormState extends State<SignForm> {
     setState(() => _notice = null);
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    _submitting = true;
+    setState(() => _submitting = true);
     try {
       await context.read<AuthController>().signIn(_email.text, _password.text);
       if (!mounted) return;
@@ -55,7 +55,7 @@ class _SignFormState extends State<SignForm> {
     } on AuthFailure catch (error) {
       if (mounted) setState(() => _notice = error.message);
     } finally {
-      _submitting = false;
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -93,8 +93,8 @@ class _SignFormState extends State<SignForm> {
             ),
             const SizedBox(height: 24),
             AuthField(
-              label: 'Password',
-              hint: 'Masukkan password',
+              label: 'Kata sandi',
+              hint: 'Masukkan kata sandi',
               controller: _password,
               validator: AuthValidators.password,
               isPassword: true,
@@ -102,23 +102,10 @@ class _SignFormState extends State<SignForm> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                style: AuthStyle.textButton,
-                onPressed: () {
-                  setState(() {
-                    _notice = 'Pemulihan password belum tersedia. '
-                        'Silakan coba lagi nanti.';
-                  });
-                },
-                child: const Text('Lupa password?'),
-              ),
-            ),
             const SizedBox(height: 16),
             AuthNotice(_notice),
             AuthSubmitButton(
+              loading: _submitting,
               onSubmit: _submit,
               label: 'Masuk',
             ),

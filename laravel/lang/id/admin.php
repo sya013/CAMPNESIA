@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'logout' => 'Keluar',
+    'role' => 'Peran',
+    'roles' => ['admin' => 'Admin', 'staff' => 'Staf', 'customer' => 'Pelanggan'],
+    'email' => 'Surel',
+    'slug' => 'Kode URL',
+    'subtotal' => 'Subtotal',
+    'edit' => 'Ubah',
+    'edit_data' => 'Ubah data',
+    'reset' => 'Atur ulang',
+    'pagination' => 'Navigasi halaman',
+    'favorite_removed' => 'Produk dihapus dari Favorit.',
+    'favorite_added' => 'Produk ditambahkan ke Favorit.',
+    'operational_staff' => 'Staf operasional',
+    'completed_order_value' => 'Nilai pesanan selesai',
+    'product_ranking_note' => 'Pesanan selain yang dibatalkan, berdasarkan jumlah unit.',
+    'category_value_note' => 'Nama kategori saat pemesanan. Tidak termasuk pesanan yang dibatalkan.',
+    'favorites_help' => 'Buka Produk dan pilih Favoritkan pada alat yang ingin disimpan.',
+    'stock_reservation_note' => 'Pesanan menunggu, dikonfirmasi, dan sedang disewa menahan stok sesuai tanggal sewa. Ketersediaan tanggal lain diperiksa saat pesanan dibuat.',
+    'financial_note' => 'Nilai pesanan selesai bukan bukti penerimaan pembayaran. Total nilai semua pesanan termasuk yang dibatalkan; nilai pesanan aktif mencakup yang menunggu, dikonfirmasi, dan sedang disewa.',
+    'period_order_note' => 'Pesanan yang dibuat dalam periode',
+    'new_customer_note' => 'Pendaftaran pelanggan dalam periode',
+    'ongoing_note' => 'Sedang disewa, seluruh periode',
+];

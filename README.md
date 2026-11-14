@@ -1,16 +1,22 @@
 # CAMPNESIA
 
-[Audit autentikasi dan kesiapan integrasi REST API (10 November 2026)](docs/auth-integration-audit.md).
+Backend aktif adalah **Laravel + MySQL**, disertakan pada folder [`laravel/`](laravel/), menggunakan `/api/v1`. Katalog, autentikasi, pengajuan pesanan, riwayat, dan profil memakai backend tersebut. Folder `backend/` berisi implementasi Dart/SQLite lama. Buka [panduan integrasi Laravel](docs/laravel-integration.md) untuk Chrome, emulator, dan HP.
 
-Checkout sekarang menyimpan pengajuan ke SQLite dan menampilkannya di Pesanan. Profil menyediakan perubahan nama dan nomor telepon yang tersimpan melalui API yang sama. [Catatan integrasi Pesanan, Profil, dan checkout](docs/orders-profile-integration.md).
+## Menyiapkan backend Laravel
 
-Register dan Login kini menggunakan API lokal dengan akun yang kamu daftarkan sendiri. Jalankan dari root proyek melalui PowerShell:
+Dari folder `laravel/`, jalankan `composer install`, salin `.env.example` menjadi `.env`, lalu atur koneksi ke database MySQL lokal milik Anda. Jalankan `php artisan key:generate`, `php artisan migrate`, `npm install`, dan `npm run build`. Untuk menjalankan API, gunakan `php artisan serve --host=127.0.0.1 --port=8000`.
+
+File `.env`, database lokal, unggahan privat, log, cache, dan dependency tidak disertakan. Buat konfigurasi serta kunci aplikasi sendiri; jangan commit kredensial atau data pelanggan.
+
+Nyalakan MySQL Laragon dan server Laravel port 8000. Dari folder Flutter, jalankan:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tool\run-local.ps1
+flutter run -d chrome --dart-define=CAMPNESIA_API_BASE_URL=http://127.0.0.1:8000/api/v1/
 ```
 
-[Panduan autentikasi dan konfigurasi API](docs/local-auth.md).
+Konfigurasi Run and Debug VS Code bersifat lokal dan tidak disertakan; gunakan perintah di atas atau siapkan konfigurasi untuk mesin Anda sendiri.
+
+Dokumentasi Dart/SQLite di `docs/local-auth.md`, `docs/orders-profile-integration.md`, dan audit 10 November merupakan riwayat implementasi lama. Launcher `tool/run-local.ps1` bukan launcher backend Laravel saat ini.
 
 ## Asal template Flutter
 

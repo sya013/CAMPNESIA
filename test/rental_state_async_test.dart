@@ -19,7 +19,8 @@ class DeferredRentals implements RentalRepository {
   }
 
   @override
-  Future<Order> submitOrder(List<Cart> items, String requestKey) =>
+  Future<Order> submitOrder(List<Cart> items, String requestKey,
+          {bool fullPayment = true}) =>
       submission.future;
 }
 
@@ -41,8 +42,9 @@ void main() {
   test('A late server response cannot expose the previous account orders',
       () async {
     final repo = DeferredRentals();
-    final state = GlobalState(rentalRepository: repo)
-      ..setSessionUser(firstUser);
+    final state =
+        GlobalState(rentalRepository: repo, initialProducts: demoProducts)
+          ..setSessionUser(firstUser);
     addTearDown(state.dispose);
     await Future<void>.delayed(Duration.zero);
     state.setSessionUser(secondUser);
@@ -59,8 +61,9 @@ void main() {
       'Double submit and edits are blocked while sending; old list cannot erase saved order',
       () async {
     final repo = DeferredRentals();
-    final state = GlobalState(rentalRepository: repo)
-      ..setSessionUser(firstUser);
+    final state =
+        GlobalState(rentalRepository: repo, initialProducts: demoProducts)
+          ..setSessionUser(firstUser);
     addTearDown(state.dispose);
     await Future<void>.delayed(Duration.zero);
     final start = Cart.dateOnly(DateTime.now()).add(const Duration(days: 5));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../auth/auth_repository.dart';
+import '../../constants.dart';
 import '../auth/components/auth_scaffold.dart';
 import 'components/sign_form.dart';
 
@@ -12,11 +13,20 @@ class SignInScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final result = ModalRoute.of(context)?.settings.arguments;
-    return AuthScaffold(
-      title: 'Selamat Datang Kembali',
-      description: 'Masuk untuk mengelola penyewaan perlengkapan campingmu.',
-      child: SignForm(
-          registeredEmail: result is RegisteredAccount ? result.email : null),
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        textTheme:
+            theme.textTheme.apply(fontFamily: CampnesiaTypography.heading),
+        primaryTextTheme: theme.primaryTextTheme
+            .apply(fontFamily: CampnesiaTypography.heading),
+      ),
+      child: AuthScaffold(
+        title: 'Masuk',
+        description: '',
+        child: SignForm(
+            registeredEmail: result is RegisteredAccount ? result.email : null),
+      ),
     );
   }
 }

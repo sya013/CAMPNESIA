@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../components/price_text.dart';
 import 'package:provider/provider.dart';
 
 import '../../../constants.dart';
@@ -8,8 +9,16 @@ import '../../../models/Cart.dart';
 import '../../details/components/rental_quantity_selector.dart';
 
 class CartCard extends StatelessWidget {
-  const CartCard({super.key, required this.cart});
+  const CartCard(
+      {super.key,
+      required this.cart,
+      this.enabled = true,
+      this.availableQuantity,
+      this.checking = false});
   final Cart cart;
+  final int? availableQuantity;
+  final bool checking;
+  final bool enabled;
 
   void _change(BuildContext context, VoidCallback update) {
     try {
@@ -23,7 +32,7 @@ class CartCard extends StatelessWidget {
     }
   }
 
-  Future<void> _editDates(BuildContext context) async {
+  Future<void> editDates(BuildContext context) async {
     final today = Cart.dateOnly(DateTime.now());
     final range = await showDateRangePicker(
         context: context,
@@ -32,7 +41,7 @@ class CartCard extends StatelessWidget {
         confirmText: 'Simpan',
         cancelText: 'Batal',
         firstDate: today,
-        lastDate: DateTime(today.year + 5, 12, 31),
+        lastDate: DateTime(today.year + 1, today.month, today.day),
         initialDateRange: cart.isExpired(today)
             ? null
             : DateTimeRange(start: cart.startDate, end: cart.endDate));
@@ -44,7 +53,7 @@ class CartCard extends StatelessWidget {
             .updateCartDates(cart.id, range.start, range.end));
   }
 
-  Future<void> _remove(BuildContext context) async {
+  Future<void> remove(BuildContext context) async {
     final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -55,6 +64,8 @@ class CartCard extends StatelessWidget {
                       onPressed: () => Navigator.pop(dialogContext, false),
                       child: const Text('Batal')),
                   TextButton(
+                      style: TextButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error),
                       onPressed: () => Navigator.pop(dialogContext, true),
                       child: const Text('Hapus')),
                 ]));
@@ -64,11 +75,10 @@ class CartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.layout.space(4)),
         decoration: BoxDecoration(
-            color: CampnesiaColors.surface,
-            border: Border.all(color: CampnesiaColors.border),
-            borderRadius: BorderRadius.circular(12)),
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: context.layout.cardRadius),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -76,15 +86,17 @@ class CartCard extends StatelessWidget {
                 width: 64,
                 height: 72,
                 child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: context.layout.cardRadius,
                     child: cart.product.images.isEmpty
                         ? const Icon(Icons.image_outlined)
                         : Image.network(cart.product.images.first,
+                            webHtmlElementStrategy:
+                                WebHtmlElementStrategy.fallback,
                             fit: BoxFit.cover,
                             semanticLabel: cart.product.title,
                             errorBuilder: (_, __, ___) => const Icon(
                                 Icons.image_not_supported_outlined)))),
-            const SizedBox(width: 12),
+            SizedBox(width: context.layout.space(3)),
             Expanded(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,39 +105,65 @@ class CartCard extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleMedium),
                   Text(cart.product.category,
                       style: Theme.of(context).textTheme.bodySmall),
-                  Text('${rupiah(cart.dailyRate)} / hari',
-                      style: const TextStyle(color: CampnesiaColors.primary)),
+                  PriceText('${rupiah(cart.dailyRate)} / hari',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary)),
                 ])),
           ]),
-          const SizedBox(height: 12),
-          Text('${shortDate(cart.startDate)} – ${shortDate(cart.endDate)}'),
-          Text(
+          SizedBox(height: context.layout.space(3)),
+          Text(dateRange(cart.startDate, cart.endDate)),
+          PriceText(
               '${cart.numOfItem} unit × ${cart.rentalDays} hari × ${rupiah(cart.dailyRate)}'),
           if (cart.isExpired(DateTime.now()))
-            const Text('Perbarui tanggal mulai yang sudah lewat.',
-                style: TextStyle(color: CampnesiaColors.error)),
-          const SizedBox(height: 12),
+            Text('Perbarui tanggal ambil yang sudah lewat.',
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.error)),
+          SizedBox(height: context.layout.space(3)),
+          if (checking)
+            const Text('Ketersediaan sedang diperiksa…')
+          else if (availableQuantity != null)
+            Text(availableQuantity == 0
+                ? 'Alat tidak tersedia pada periode ini.'
+                : 'Tersedia $availableQuantity unit pada tanggal ini'),
+          if (availableQuantity != null && cart.numOfItem > availableQuantity!)
+            const Text(
+                'Jumlah melebihi ketersediaan. Kurangi jumlah atau ubah periode.'),
           RentalQuantitySelector(
               quantity: cart.numOfItem,
-              maxQuantity: cart.product.stock,
+              maxQuantity: availableQuantity ?? cart.product.stock,
+              enabled: enabled &&
+                  !checking &&
+                  availableQuantity != null &&
+                  availableQuantity! > 0,
+              disabledReason: !enabled
+                  ? 'Tunggu hingga pengajuan selesai.'
+                  : checking
+                      ? 'Tunggu pemeriksaan ketersediaan.'
+                      : 'Ubah periode atau coba lagi pemeriksaan stok.',
               onChanged: (quantity) => _change(
                   context,
                   () => context
                       .read<GlobalState>()
                       .updateCartQuantity(cart.id, quantity))),
-          const Divider(height: 24),
-          Text('Subtotal ${rupiah(cart.subtotal)}',
+          Divider(height: context.layout.space(6)),
+          PriceText('Subtotal ${rupiah(cart.subtotal)}',
               key: ValueKey('subtotal-${cart.id}'),
-              style: Theme.of(context).textTheme.titleMedium),
-          Wrap(spacing: 12, runSpacing: 4, children: [
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontFamily: CampnesiaTypography.family)),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextButton.icon(
-                onPressed: () => _editDates(context),
+                onPressed: enabled ? () => editDates(context) : null,
                 icon: const Icon(Icons.edit_calendar_outlined),
                 label: const Text('Ubah periode')),
+            SizedBox(height: context.layout.space(4)),
             TextButton.icon(
-                onPressed: () => _remove(context),
+                onPressed: enabled ? () => remove(context) : null,
                 style: TextButton.styleFrom(
-                    foregroundColor: CampnesiaColors.error),
+                    foregroundColor: Theme.of(context).colorScheme.error),
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Hapus alat')),
           ]),

@@ -52,7 +52,7 @@ class AuthScaffold extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TextButton.icon(
-                          style: AuthStyle.textButton,
+                          style: AuthStyle.textButton(context),
                           onPressed: () {
                             if (Navigator.canPop(context)) {
                               Navigator.pop(context);
@@ -73,23 +73,13 @@ class AuthScaffold extends StatelessWidget {
                         ],
                         Text(
                           title,
-                          style: const TextStyle(
-                            color: AuthStyle.ink,
-                            fontSize: 30,
-                            fontWeight: FontWeight.w700,
-                            height: 1.2,
-                            letterSpacing: -.7,
-                          ),
+                          style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          description,
-                          style: const TextStyle(
-                            color: AuthStyle.muted,
-                            fontSize: 14,
-                            height: 1.6,
-                          ),
-                        ),
+                        if (description.isNotEmpty) ...[
+                          SizedBox(height: context.layout.space(3)),
+                          Text(description,
+                              style: Theme.of(context).textTheme.bodySmall),
+                        ],
                         const SizedBox(height: 32),
                         child,
                       ],
@@ -114,34 +104,36 @@ class AuthScaffold extends StatelessWidget {
                               minHeight: (constraints.maxHeight - 96)
                                   .clamp(0.0, double.infinity),
                             ),
-                            child: const Column(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                CampnesiaWordmark(onPhoto: true),
-                                SizedBox(height: 80),
+                                const CampnesiaWordmark(onPhoto: true),
+                                const SizedBox(height: 80),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Bawa rencana.\nSiapkan petualangan.',
-                                      style: TextStyle(
-                                        color: CampnesiaColors.surface,
-                                        fontSize: 36,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.2,
-                                        letterSpacing: -.7,
-                                      ),
+                                      'Kelola sewa alat\ndari satu akun.',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineLarge
+                                          ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimary),
                                     ),
-                                    SizedBox(height: 18),
+                                    const SizedBox(height: 18),
                                     Text(
-                                      'Perlengkapan camping untuk perjalananmu '
-                                      'berikutnya.',
-                                      style: TextStyle(
-                                        color: CampnesiaColors.surface,
-                                        fontSize: 15,
-                                        height: 1.6,
-                                      ),
+                                      'Masuk untuk memilih alat, mengajukan sewa, '
+                                      'dan melihat perkembangan pesananmu.',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimary),
                                     ),
                                   ],
                                 ),

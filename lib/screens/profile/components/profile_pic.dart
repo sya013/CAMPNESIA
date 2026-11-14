@@ -14,9 +14,13 @@ class ProfilePic extends StatelessWidget {
             name.trim().isEmpty
                 ? 'P'
                 : name.trim().characters.first.toUpperCase(),
-            style: TextStyle(
-                fontSize: size / 2.8,
-                fontWeight: FontWeight.w700,
-                color: CampnesiaColors.primary)),
+            style:
+                TextStyle(
+                    fontSize:
+                        Theme.of(context).textTheme.headlineLarge!.fontSize! *
+                            size /
+                            92,
+                    fontWeight: FontWeight.w700,
+                    color: CampnesiaColors.primary)),
       );
 }

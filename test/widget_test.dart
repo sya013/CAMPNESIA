@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'support/app_fonts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/auth/auth_controller.dart';
 import 'package:shop_app/auth/demo/demo_account.dart';
@@ -11,6 +12,8 @@ import 'package:shop_app/main.dart';
 import 'package:shop_app/models/Product.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_app/helper/global_state.dart';
+import 'package:shop_app/helper/product_api_service.dart';
+import 'package:shop_app/models/product_availability.dart';
 import 'package:shop_app/screens/init_screen.dart';
 import 'package:shop_app/screens/profile/profile_screen.dart';
 import 'package:shop_app/screens/auth/components/auth_field.dart';
@@ -22,12 +25,43 @@ import 'package:shop_app/screens/splash/splash_screen.dart';
 
 import 'support/auth_test_support.dart';
 
+class FixtureCatalog extends ProductApiService {
+  @override
+  Future<List<Product>> fetchProducts() async => List<Product>.of(demoProducts);
+  @override
+  Future<List<Product>> fetchAvailableProducts(
+          DateTime start, DateTime end) async =>
+      demoProducts.where((product) => product.stock > 0).toList();
+  @override
+  Future<Set<DateTime>> fetchUnavailableDates(
+          int productId, DateTime first, DateTime last) async =>
+      {};
+  @override
+  Future<ProductAvailability> fetchAvailability(
+      int productId, DateTime start, DateTime end) async {
+    final stock =
+        demoProducts.firstWhere((product) => product.id == productId).stock;
+    return ProductAvailability(
+        productId: productId,
+        start: start,
+        end: end,
+        minimum: stock,
+        days: {
+          for (var date = start;
+              !date.isAfter(end);
+              date = DateTime(date.year, date.month, date.day + 1))
+            date: stock,
+        });
+  }
+}
+
 Future<AuthController> pumpApp(
   WidgetTester tester, {
   Size size = const Size(390, 844),
   String initialRoute = '/',
   double textScale = 1,
   AuthController? auth,
+  ProductApiService? productApi,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -41,7 +75,10 @@ Future<AuthController> pumpApp(
   });
   final session = auth ?? await testAuth();
   if (auth == null) addTearDown(session.dispose);
-  await tester.pumpWidget(AppSessionScope(auth: session));
+  await tester.pumpWidget(AppSessionScope(
+      auth: session,
+      productApiService: productApi ?? FixtureCatalog(),
+      initialProducts: demoProducts));
   await tester.pumpAndSettle();
   return session;
 }
@@ -81,12 +118,7 @@ void main() {
   });
   setUpAll(() async {
     // Use the shipped fonts so wrapping is checked against real font metrics.
-    final font = FontLoader('Plus Jakarta Sans')
-      ..addFont(
-          rootBundle.load('assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf'))
-      ..addFont(rootBundle
-          .load('assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf'));
-    await font.load();
+    await loadAppFonts();
   });
 
   testWidgets('Splash opens Login; back returns to Splash', (tester) async {
@@ -94,6 +126,18 @@ void main() {
     expect(find.byType(HomeScreen, skipOffstage: false), findsNothing);
     await tapVisible(tester, submit('Masuk'));
     expect(find.byType(SignInScreen), findsOneWidget);
+    for (final label in ['Email', 'Kata sandi']) {
+      final editable = tester.widget<EditableText>(find.descendant(
+          of: field(label), matching: find.byType(EditableText)));
+      expect(editable.style.fontFamily, 'Lato');
+    }
+    expect(
+        DefaultTextStyle.of(tester.element(find.descendant(
+                of: find.byType(AuthSubmitButton),
+                matching: find.text('Masuk'))))
+            .style
+            .fontFamily,
+        'Lato');
     await tapVisible(tester, find.text('Kembali'));
     expect(find.byType(SplashScreen), findsOneWidget);
   });
@@ -178,46 +222,42 @@ void main() {
     await pumpApp(tester, initialRoute: SignInScreen.routeName);
     await tapVisible(tester, submit('Masuk'));
     expect(find.text('Email tidak boleh kosong.'), findsOneWidget);
-    expect(find.text('Password tidak boleh kosong.'), findsOneWidget);
+    expect(find.text('Kata sandi tidak boleh kosong.'), findsOneWidget);
     await enterField(tester, 'Email', 'nama@example.com trailing');
-    await enterField(tester, 'Password', '123');
+    await enterField(tester, 'Kata sandi', '123');
     await tapVisible(tester, submit('Masuk'));
     expect(find.text('Masukkan alamat email yang valid.'), findsOneWidget);
-    expect(find.text('Password minimal 8 karakter.'), findsOneWidget);
+    expect(find.text('Kata sandi minimal 8 karakter.'), findsOneWidget);
     await enterField(tester, 'Email', ' nama+camp@example.co.id ');
-    await enterField(tester, 'Password', 'perjalanan123');
+    await enterField(tester, 'Kata sandi', 'perjalanan123');
     await tapVisible(tester, submit('Masuk'));
     expect(
-      find.text('Email atau password tidak sesuai.'),
+      find.text('Email atau kata sandi tidak sesuai.'),
       findsOneWidget,
     );
     expect(find.byType(SignInScreen), findsOneWidget);
     expect(find.byType(HomeScreen, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('Login password toggles and recovery reports unavailability',
+  testWidgets('Login password toggles and unsupported recovery stays hidden',
       (tester) async {
     await pumpApp(tester, initialRoute: SignInScreen.routeName);
-    await enterField(tester, 'Password', 'perjalanan123');
+    await enterField(tester, 'Kata sandi', 'perjalanan123');
     expect(
       tester.widget<EditableText>(find.byType(EditableText).last).obscureText,
       isTrue,
     );
-    await tapVisible(tester, find.byTooltip('Tampilkan password'));
+    await tapVisible(tester, find.byTooltip('Tampilkan kata sandi'));
     expect(
       tester.widget<EditableText>(find.byType(EditableText).last).obscureText,
       isFalse,
     );
-    await tapVisible(tester, find.byTooltip('Sembunyikan password'));
+    await tapVisible(tester, find.byTooltip('Sembunyikan kata sandi'));
     expect(
       tester.widget<EditableText>(find.byType(EditableText).last).obscureText,
       isTrue,
     );
-    await tapVisible(tester, find.text('Lupa password?'));
-    expect(
-      find.text('Pemulihan password belum tersedia. Silakan coba lagi nanti.'),
-      findsOneWidget,
-    );
+    expect(find.text('Lupa kata sandi?'), findsNothing);
   });
 
   testWidgets('Register validates all fields and matching passwords',
@@ -231,28 +271,28 @@ void main() {
       'Nama lengkap tidak boleh kosong.',
       'Email tidak boleh kosong.',
       'Nomor telepon tidak boleh kosong.',
-      'Password tidak boleh kosong.',
-      'Ulangi password kamu.',
+      'Kata sandi tidak boleh kosong.',
+      'Ulangi kata sandi kamu.',
     ]) {
       expect(find.text(message), findsOneWidget);
     }
     await enterField(tester, 'Nama lengkap', 'Ayu Lestari');
     await enterField(tester, 'Email', 'ayu+camp@example.co.id');
     await enterField(tester, 'Nomor telepon', '123abc');
-    await enterField(tester, 'Password', 'perjalanan123');
-    await enterField(tester, 'Konfirmasi password', 'berbeda123');
+    await enterField(tester, 'Kata sandi', 'perjalanan123');
+    await enterField(tester, 'Konfirmasi kata sandi', 'berbeda123');
     await tapVisible(tester, submit('Buat akun'));
     expect(
       find.text('Gunakan nomor Indonesia yang valid, diawali 08 atau +62.'),
       findsOneWidget,
     );
-    expect(find.text('Konfirmasi password tidak cocok.'), findsOneWidget);
+    expect(find.text('Konfirmasi kata sandi tidak cocok.'), findsOneWidget);
     await enterField(tester, 'Nomor telepon', '+62 812-3456-7890');
-    await enterField(tester, 'Konfirmasi password', 'perjalanan123');
+    await enterField(tester, 'Konfirmasi kata sandi', 'perjalanan123');
     // Changing the first password must revalidate the confirmation as well.
-    await enterField(tester, 'Password', 'perjalanan456');
-    expect(find.text('Konfirmasi password tidak cocok.'), findsOneWidget);
-    await enterField(tester, 'Password', 'perjalanan123');
+    await enterField(tester, 'Kata sandi', 'perjalanan456');
+    expect(find.text('Konfirmasi kata sandi tidak cocok.'), findsOneWidget);
+    await enterField(tester, 'Kata sandi', 'perjalanan123');
     await tapVisible(tester, submit('Buat akun'));
     expect(
       find.text(
@@ -314,16 +354,16 @@ void main() {
     await enterField(tester, 'Nama lengkap', '   ');
     await enterField(tester, 'Email', 'ayu@-example.com');
     await enterField(tester, 'Nomor telepon', '0812');
-    await enterField(tester, 'Password', '1234567');
-    await enterField(tester, 'Konfirmasi password', 'different');
+    await enterField(tester, 'Kata sandi', '1234567');
+    await enterField(tester, 'Konfirmasi kata sandi', 'different');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     for (final error in [
       'Nama lengkap tidak boleh kosong.',
       'Masukkan alamat email yang valid.',
       'Gunakan nomor Indonesia yang valid, diawali 08 atau +62.',
-      'Password minimal 8 karakter.',
-      'Konfirmasi password tidak cocok.',
+      'Kata sandi minimal 8 karakter.',
+      'Konfirmasi kata sandi tidak cocok.',
     ]) {
       expect(find.text(error), findsOneWidget);
     }
@@ -331,8 +371,8 @@ void main() {
     await enterField(tester, 'Nama lengkap', 'Ayu Lestari');
     await enterField(tester, 'Email', 'ayu@example.com');
     await enterField(tester, 'Nomor telepon', '081234567890');
-    await enterField(tester, 'Password', 'camp2026');
-    await enterField(tester, 'Konfirmasi password', 'camp2026');
+    await enterField(tester, 'Kata sandi', 'camp2026');
+    await enterField(tester, 'Konfirmasi kata sandi', 'camp2026');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(
@@ -346,11 +386,11 @@ void main() {
   testWidgets('Register password visibility controls work independently',
       (tester) async {
     await pumpApp(tester, initialRoute: SignUpScreen.routeName);
-    await tapVisible(tester, find.byTooltip('Tampilkan password'));
+    await tapVisible(tester, find.byTooltip('Tampilkan kata sandi'));
     var editable = tester.widgetList<EditableText>(find.byType(EditableText));
     expect(editable.elementAt(3).obscureText, isFalse);
     expect(editable.elementAt(4).obscureText, isTrue);
-    await tapVisible(tester, find.byTooltip('Tampilkan konfirmasi password'));
+    await tapVisible(tester, find.byTooltip('Tampilkan konfirmasi kata sandi'));
     editable = tester.widgetList<EditableText>(find.byType(EditableText));
     expect(editable.elementAt(3).obscureText, isFalse);
     expect(editable.elementAt(4).obscureText, isFalse);
@@ -402,7 +442,7 @@ void main() {
       }
     });
     await enterField(tester, 'Email', DemoAccount.email);
-    await enterField(tester, 'Password', DemoAccount.password);
+    await enterField(tester, 'Kata sandi', DemoAccount.password);
     expect(tester.widget<TextFormField>(field('Email')).controller!.text,
         DemoAccount.email);
     await tapVisible(tester, submit('Masuk'));
@@ -421,10 +461,10 @@ void main() {
     addTearDown(restored.dispose);
     await pumpApp(tester, auth: restored, initialRoute: SignInScreen.routeName);
     expect(find.byType(HomeScreen), findsOneWidget);
-    await tapVisible(tester, find.text('Profil'));
+    await tapVisible(tester, find.byTooltip('Profil'));
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.text(DemoAccount.user.name), findsOneWidget);
-    await tapVisible(tester, find.text('Keluar Akun'));
+    await tapVisible(tester, find.text('Keluar akun'));
     await tapVisible(tester, find.widgetWithText(TextButton, 'Keluar'));
     expect(restored.isSignedIn, isFalse);
     expect(preferences.values, isEmpty);
@@ -487,14 +527,14 @@ void main() {
     expect(find.text('Isi akun demo'), findsNothing);
     expect(find.textContaining(DemoAccount.password), findsNothing);
     await enterField(tester, 'Email', DemoAccount.email);
-    await enterField(tester, 'Password', DemoAccount.password);
+    await enterField(tester, 'Kata sandi', DemoAccount.password);
     await tapVisible(tester, submit('Masuk'));
     expect(find.text('Layanan masuk belum tersedia.'), findsOneWidget);
     expect(auth.isSignedIn, isFalse);
     expect(find.byType(HomeScreen, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('Green palette is scoped to the welcome and auth screens',
+  testWidgets('Primary actions and focus use the shared teal palette',
       (tester) async {
     await pumpApp(tester);
     expect(

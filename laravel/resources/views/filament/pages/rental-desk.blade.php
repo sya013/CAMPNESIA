@@ -1,0 +1,82 @@
+<x-filament-panels::page>
+    @php
+        $r = $this->report;
+        $money = fn ($amount) => \App\Services\DashboardReport::rupiah((int) $amount);
+        $orderUrl = \App\Filament\Resources\Orders\OrderResource::getUrl();
+        $productUrl = \App\Filament\Resources\Products\ProductResource::getUrl();
+        $categoryUrl = \App\Filament\Resources\Categories\CategoryResource::getUrl();
+        $filteredOrders = fn ($filters) => \App\Filament\Resources\Orders\OrderResource::getUrl('index', ['filters' => $filters]);
+        $searchOrder = fn ($order) => \App\Filament\Resources\Orders\OrderResource::getUrl('index', ['search' => $order->order_number]);
+        $searchProduct = fn ($name) => \App\Filament\Resources\Products\ProductResource::getUrl('index', ['search' => $name]);
+        $statusUrl = fn ($status) => $filteredOrders(['status' => ['value' => $status]]);
+        $today = today()->toDateString();
+    @endphp
+    <div class="cn-desk cb-dashboard">
+        <header class="cn-desk-header">
+            <div><h1>Dashboard</h1><p>Sewa hari ini, <time datetime="{{ today()->toDateString() }}">{{ now()->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</time></p><p class="cn-user-role">{{ auth()->user()->role === 'admin' ? 'Administrator' : __('admin.operational_staff') }}</p></div>
+            <div class="cn-header-controls">@if($r)<span class="cn-updated">Diperbarui {{ $r['generated_at']->format('H:i') }} WIB</span>@endif<button class="cn-button" type="button" wire:click="refreshReport" wire:loading.attr="disabled" wire:target="refreshReport,period"><x-heroicon-o-arrow-path class="cn-refresh-icon" aria-hidden="true"/>Perbarui</button></div>
+        </header>
+        <div class="cn-loading" role="status" aria-live="polite" wire:loading wire:target="refreshReport,period,resetPeriod">Memuat laporan penyewaan. Tunggu sebentar.</div>
+        <div class="cn-offline" role="status" wire:offline>Koneksi terputus. Sambungkan kembali, lalu pilih Perbarui.</div>
+        @if(! $r)
+            <section class="cn-error-state" role="alert"><h2>Laporan belum dapat dimuat</h2><p>Data penyewaan tidak dapat diambil dari database. Pastikan MySQL berjalan, lalu coba lagi.</p><button class="cn-button cn-primary" type="button" wire:click="refreshReport" wire:loading.attr="disabled">Coba lagi</button></section>
+        @else
+            @php
+                $periodStatusUrl = fn ($status) => $filteredOrders(['status' => ['value' => $status], 'created' => ['from' => $r['from']->toDateString(), 'until' => $r['until']->toDateString()]]);
+                $pickupUrl = $filteredOrders(['status' => ['value' => 'confirmed'], 'dates' => ['from' => $today, 'until' => $today]]);
+                $returnUrl = $filteredOrders(['status' => ['value' => 'ongoing'], 'returns' => ['from' => $today, 'until' => $today]]);
+                $overdueUrl = $filteredOrders(['status' => ['value' => 'ongoing'], 'returns' => ['until' => today()->subDay()->toDateString()]]);
+                $latePickupUrl = $filteredOrders(['status' => ['value' => 'confirmed'], 'dates' => ['until' => today()->subDay()->toDateString()]]);
+            @endphp
+            <div class="cn-analysis-toolbar cb-report-toolbar"><div><label for="cn-period">Periode laporan</label><select id="cn-period" wire:model.live="period"><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="365">365 hari terakhir</option></select></div><button type="button" class="cn-button" wire:click="exportCsv" wire:loading.attr="disabled" wire:target="exportCsv"><span wire:loading.remove wire:target="exportCsv">Ekspor CSV</span><span wire:loading wire:target="exportCsv">Menyiapkan CSV…</span></button></div>
+            @error('period')<p class="cn-form-error" role="alert">{{ $message }}</p>@enderror
+            @if($exportError)<p class="cn-form-error" role="alert">{{ $exportError }}</p>@endif
+            @if(! $r['has_orders'])<p class="cn-notice">Belum ada transaksi penyewaan. Analisis akan terisi dari pesanan yang dibuat melalui aplikasi atau panel admin.</p>@elseif(! $r['order_count'])<div class="cn-notice"><p>Belum ada pesanan dalam periode ini. Data pesanan tersedia pada tanggal lain.</p><button type="button" class="cn-button" wire:click="resetPeriod" wire:loading.attr="disabled">Lihat 365 hari terakhir</button></div>@endif
+            @include('filament.pages.dashboard-overview')
+            @if($r['late_pickup_count'])<p class="cn-attention"><a href="{{ $latePickupUrl }}">{{ $r['late_pickup_count'] }} pesanan dikonfirmasi sudah melewati jadwal pengambilan.</a> Periksa apakah alat sudah diambil dan perbarui statusnya.</p>@endif
+            <details class="cb-detail-report">
+                <summary>Jadwal operasional dan laporan lengkap</summary>
+            <div class="cn-operational-layout">
+                <section class="cn-work-list" aria-labelledby="cn-agenda-heading">
+                    <div class="cn-section-heading"><div><h2 id="cn-agenda-heading">Jadwal terdekat</h2><p>Pengambilan dan pengembalian sampai {{ today()->addDays(6)->locale('id')->isoFormat('D MMMM') }}, termasuk yang terlambat.</p></div><a class="cn-link" href="{{ $orderUrl }}">Daftar pesanan</a></div>
+                    <div class="cn-table-scroll" role="region" aria-label="Jadwal pesanan" tabindex="0"><table class="cn-table cn-agenda-table">
+                        <caption class="cn-visually-hidden">Enam jadwal terdekat yang perlu ditangani</caption><thead><tr><th scope="col">Jadwal</th><th scope="col">Pelanggan dan pesanan</th><th scope="col">Pekerjaan</th></tr></thead><tbody>
+                            @forelse($r['upcoming'] as $order)
+                                @php
+                                    $eventDate = $order->status === 'ongoing' ? $order->end_date : $order->start_date;
+                                @endphp
+                                <tr><td><time datetime="{{ $eventDate->toDateString() }}">{{ $eventDate->locale('id')->isoFormat('D MMM YYYY') }}</time>@if($eventDate->isBefore(today()))<span class="cn-late">Terlambat {{ (int)$eventDate->diffInDays(today()) }} hari</span>@endif</td><td><strong>{{ $order->user?->name ?? 'Pengguna tidak tersedia' }}</strong><a class="cn-record-link" href="{{ $searchOrder($order) }}">{{ $order->order_number }}</a></td><td><a class="cn-button cn-agenda-action" href="{{ $searchOrder($order) }}">{{ $order->status === 'ongoing' ? 'Terima pengembalian' : 'Siapkan pengambilan' }}</a><span class="cn-cell-note">{{ \App\Models\Order::STATUSES[$order->status] }}</span></td></tr>
+                            @empty<tr><td colspan="3" class="cn-empty-cell"><strong>Agenda masih kosong</strong><p>Belum ada pesanan dikonfirmasi atau sewa berjalan untuk jadwal ini.</p><a class="cn-link" href="{{ $statusUrl('pending') }}">Periksa pesanan menunggu konfirmasi</a></td></tr>@endforelse
+                        </tbody></table></div>
+                </section>
+                <section class="cn-week-list" aria-labelledby="cn-week-heading"><h2 id="cn-week-heading">Agenda 7 hari ke depan</h2><table class="cn-table cn-week-table"><thead><tr><th scope="col">Tanggal</th><th scope="col">Ambil</th><th scope="col">Kembali</th></tr></thead><tbody>@foreach($r['schedule'] as $day)<tr class="{{ $day['pickups'] + $day['returns'] > 0 ? 'cn-day-active' : 'cn-day-empty' }}" @if($loop->first) aria-current="date" @endif><th scope="row">{{ $loop->first ? 'Hari ini' : $day['day'] }}, {{ $day['label'] }}</th><td>{{ $day['pickups'] }}</td><td>{{ $day['returns'] }}</td></tr>@endforeach</tbody></table><p class="cn-explanation">Pengambilan: order dikonfirmasi. Pengembalian: order masih disewa.</p></section>
+            </div>
+            <section class="cn-analysis" aria-labelledby="cn-analysis-heading">
+                <h2 id="cn-analysis-heading" class="cn-section-heading">Analisis usaha</h2>
+                <div class="cn-analysis-content">
+                    <p class="cn-period">{{ $r['from']->locale('id')->isoFormat('D MMM YYYY') }} sampai {{ $r['until']->locale('id')->isoFormat('D MMM YYYY') }}. Berdasarkan tanggal pesanan dibuat dan status terkini.</p>
+                        <details class="cn-data-details"><summary>Detail angka grafik</summary><div class="cn-table-scroll" role="region" aria-label="Detail angka grafik" tabindex="0"><table class="cn-table"><thead><tr><th scope="col">Periode</th><th scope="col" class="cn-number">Pesanan</th><th scope="col" class="cn-number">{{ __('admin.completed_order_value') }}</th></tr></thead><tbody>@foreach($r['chart'] as $point)<tr><th scope="row">{{ $point['label'] }}</th><td class="cn-number">{{ $point['count'] }}</td><td class="cn-number">{{ $money($point['revenue']) }}</td></tr>@endforeach</tbody></table></div></details>
+                    <dl class="cn-business-summary">@foreach($r['metrics'] as $index => $metric)@if(in_array($index,[0,1,2,5]))<div><dt>{{ $metric['label'] }}</dt><dd>{{ $metric['value'] }}</dd><p>{{ $metric['detail'] }}</p>@if($metric['change'] !== null)<span>{{ $metric['change'] > 0 ? '+' : '' }}{{ number_format($metric['change'],1,',','.') }}% dibanding periode sebelumnya</span>@elseif($index !== 5)<span>Periode sebelumnya belum memiliki nilai pembanding.</span>@endif</div>@endif@endforeach</dl>
+                    <section class="cn-inventory" aria-labelledby="cn-inventory-heading">
+                        <div class="cn-section-heading"><div><h2 id="cn-inventory-heading">Kesiapan alat</h2><p>Stok hari ini, hanya untuk produk dan kategori aktif.</p></div><a class="cn-link" href="{{ $productUrl }}">Kelola produk</a></div>
+                        <div class="cn-stock-overview"><p><strong>{{ max(0,$r['capacity']-$r['occupied']) }}</strong> unit tersedia <span>dari {{ $r['capacity'] }} unit</span></p><dl><div><dt>Terpesan</dt><dd>{{ $r['occupied'] }} unit ({{ $r['utilization'] }}%)</dd></div><div><dt>Jenis alat siap disewa</dt><dd>{{ $r['active_product_count'] }}</dd></div><div><dt>Produk nonaktif</dt><dd>{{ $r['inactive_product_count'] }}</dd></div><div><dt>Kategori aktif</dt><dd>{{ $r['active_category_count'] }} dari {{ $r['category_count'] }}</dd></div></dl></div>
+                        @if($r['low_stock']->isNotEmpty())<div class="cn-table-scroll" role="region" aria-label="Produk dengan stok rendah" tabindex="0"><table class="cn-table"><caption>Stok tersedia maksimal 2 unit. {{ $r['low_stock_count'] }} produk perlu dipantau.</caption><thead><tr><th scope="col">Produk</th><th scope="col">Kategori</th><th scope="col" class="cn-number">Terpesan</th><th scope="col" class="cn-number">Tersedia</th></tr></thead><tbody>@foreach($r['low_stock'] as $product)<tr><th scope="row"><a class="cn-record-link" href="{{ $searchProduct($product['name']) }}">{{ $product['name'] }}</a></th><td>{{ $product['category'] }}</td><td class="cn-number">{{ $product['reserved'] }} dari {{ $product['stock'] }}</td><td class="cn-number {{ $product['available'] === 0 ? 'cn-alert-text' : '' }}">{{ $product['available'] }} unit</td></tr>@endforeach</tbody></table></div>
+                        @elseif(! $r['active_product_count'])<div class="cn-empty-line"><strong>Belum ada produk siap disewa.</strong><p>Tambahkan kategori dan produk aktif untuk mulai memantau stok.</p><a class="cn-link" href="{{ $categoryUrl }}">Kelola kategori</a><a class="cn-link" href="{{ $productUrl }}">Tambahkan produk</a></div>
+                        @else<p class="cn-empty-line">Semua produk aktif memiliki lebih dari dua unit tersedia hari ini.</p>@endif
+                        <p class="cn-explanation">{{ __('admin.stock_reservation_note') }}</p>
+                    </section>
+                    <section class="cn-status-breakdown" aria-labelledby="cn-status-heading"><h3 id="cn-status-heading">Status pesanan dalam periode</h3><dl>@foreach($r['status'] as $status)<div><dt><a href="{{ $periodStatusUrl($status['key']) }}">{{ $status['label'] }}</a></dt><dd>{{ $status['count'] }} <span>({{ $status['percentage'] }}%)</span></dd></div>@endforeach</dl><p class="cn-explanation">{{ $r['completion'] }}% pesanan dalam periode sudah selesai.</p></section>
+                    <section class="cn-recent" aria-labelledby="cn-recent-heading"><div class="cn-section-heading"><h3 id="cn-recent-heading">Pesanan terbaru dalam periode</h3><a class="cn-link" href="{{ $orderUrl }}">Semua pesanan</a></div><div class="cn-table-scroll" role="region" aria-label="Pesanan terbaru" tabindex="0"><table class="cn-table"><thead><tr><th scope="col">Pesanan</th><th scope="col">Pelanggan</th><th scope="col">Tanggal sewa</th><th scope="col">Status</th><th scope="col" class="cn-number">Total</th></tr></thead><tbody>@forelse($r['latest'] as $order)<tr><th scope="row"><a class="cn-record-link" href="{{ $searchOrder($order) }}">{{ $order->order_number }}</a><span class="cn-cell-note">{{ $order->created_at->format('d M, H:i') }}</span></th><td>{{ $order->user?->name ?? 'Pengguna tidak tersedia' }}<span class="cn-cell-note">{{ $order->items_count }} jenis alat</span></td><td>{{ $order->start_date->format('d M Y') }} sampai {{ $order->end_date->format('d M Y') }}<span class="cn-cell-note">{{ (int)$order->start_date->diffInDays($order->end_date)+1 }} hari</span></td><td><span class="cn-status-label cn-status-{{ $order->status }}">{{ \App\Models\Order::STATUSES[$order->status] }}</span></td><td class="cn-number">{{ $money($order->total_price) }}</td></tr>@empty<tr><td colspan="5" class="cn-empty-cell">Belum ada pesanan dalam periode ini. Pilih periode lain atau buka daftar pesanan.</td></tr>@endforelse</tbody></table></div></section>
+                    <div class="cn-performance-tables">
+                        <section><h3>Produk paling banyak dipesan</h3><p class="cn-explanation">{{ __('admin.product_ranking_note') }}</p><div class="cn-table-scroll" role="region" aria-label="Produk paling banyak dipesan" tabindex="0"><table class="cn-table"><thead><tr><th scope="col">Produk</th><th scope="col" class="cn-number">Unit</th><th scope="col" class="cn-number">Unit-hari</th><th scope="col" class="cn-number">Nilai</th></tr></thead><tbody>@forelse($r['top_products'] as $product)<tr><th scope="row"><a class="cn-record-link" href="{{ $searchProduct($product->name) }}">{{ $product->name }}</a></th><td class="cn-number">{{ $product->units }}</td><td class="cn-number">{{ $product->unit_days }}</td><td class="cn-number">{{ $money($product->amount) }}</td></tr>@empty<tr><td colspan="4" class="cn-empty-cell">Belum ada item pesanan dalam periode ini.</td></tr>@endforelse</tbody></table></div></section>
+                        <section><h3>Nilai sewa per kategori</h3><p class="cn-explanation">{{ __('admin.category_value_note') }}</p><div class="cn-table-scroll" role="region" aria-label="Nilai sewa per kategori" tabindex="0"><table class="cn-table"><thead><tr><th scope="col">Kategori</th><th scope="col" class="cn-number">Unit</th><th scope="col" class="cn-number">Nilai</th></tr></thead><tbody>@forelse($r['category_performance'] as $category)<tr><th scope="row">{{ $category->category_name }}</th><td class="cn-number">{{ $category->units }}</td><td class="cn-number">{{ $money($category->amount) }}</td></tr>@empty<tr><td colspan="3" class="cn-empty-cell">Belum ada item pesanan dalam periode ini.</td></tr>@endforelse</tbody></table></div></section>
+                    </div>
+                    <section class="cn-account-summary"><h3>Pelanggan dan tim</h3><p>{{ $r['customer_count'] }} pelanggan, {{ $r['staff_count'] }} staf dan {{ $r['admin_count'] }} administrator terdaftar, seluruh periode.</p>@can('viewAny',\App\Models\User::class)<a class="cn-link" href="{{ \App\Filament\Resources\Users\UserResource::getUrl() }}">Kelola pengguna</a>@else<p class="cn-explanation">Pengelolaan akun dilakukan administrator.</p>@endcan</section>
+                    <dl class="cn-financial-facts"><div><dt>Total nilai semua pesanan</dt><dd>{{ $money($r['order_value']) }}</dd></div><div><dt>Nilai pesanan aktif</dt><dd>{{ $money($r['pipeline']) }}</dd></div><div><dt>Rata-rata nilai pesanan</dt><dd>{{ $money($r['average']) }}</dd></div><div><dt>Sewa masih berlangsung</dt><dd>{{ $r['metrics'][3]['value'] }} pesanan, seluruh periode</dd></div></dl>
+                    <p class="cn-explanation">{{ __('admin.financial_note') }}</p>
+                </div>
+            </section>
+            </details>
+        @endif
+    </div>
+</x-filament-panels::page>

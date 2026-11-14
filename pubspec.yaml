@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -39,6 +41,7 @@ dependencies:
   shared_preferences: ^2.5.6
   http: ^1.6.0
   flutter_secure_storage: ^11.2.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -65,14 +68,31 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/fonts/lato/OFL.txt
+    - assets/fonts/raleway/OFL.txt
+    - assets/fonts/montserrat/OFL.txt
   fonts:
-    - family: Plus Jakarta Sans
+    - family: Montserrat
       fonts:
-        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf
+        - asset: assets/fonts/montserrat/Montserrat-Regular.ttf
           weight: 400
-        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf
+        - asset: assets/fonts/montserrat/Montserrat-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf
+        - asset: assets/fonts/montserrat/Montserrat-Bold.ttf
+          weight: 700
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/lato/Lato-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/lato/Lato-Bold.ttf
+          weight: 700
+    - family: Raleway
+      fonts:
+        - asset: assets/fonts/raleway/Raleway-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/raleway/Raleway-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/raleway/Raleway-Bold.ttf
           weight: 700
   #   - family: Trajan Pro
   #     fonts:

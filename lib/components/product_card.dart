@@ -1,118 +1,96 @@
 import 'package:flutter/material.dart';
-
 import '../constants.dart';
 import '../helper/display_format.dart';
 import '../models/Product.dart';
+import 'price_text.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard(
       {super.key,
       this.width = 140,
-      this.aspectRetio = 1.3,
+      this.aspectRetio = 4 / 3,
       required this.product,
       required this.onPress});
   final double width, aspectRetio;
   final Product product;
   final VoidCallback onPress;
 
+  Widget _photo(BuildContext context) => ClipRRect(
+        borderRadius: context.layout.cardRadius,
+        child: product.images.isEmpty
+            ? ColoredBox(
+                color: Theme.of(context).colorScheme.secondary,
+                child: const Center(
+                    child: Icon(Icons.image_not_supported_outlined,
+                        semanticLabel: 'Foto belum tersedia')))
+            : Image.network(product.images.first,
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                frameBuilder: (context, child, frame, synchronous) => frame ==
+                        null
+                    ? ColoredBox(
+                        color: Theme.of(context).colorScheme.secondary,
+                        child: const Center(child: Icon(Icons.image_outlined)))
+                    : child,
+                errorBuilder: (context, error, stackTrace) => ColoredBox(
+                    color: Theme.of(context).colorScheme.secondary,
+                    child: const Center(
+                        child: Icon(Icons.image_not_supported_outlined,
+                            semanticLabel: 'Foto belum dapat dimuat')))),
+      );
+
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: width,
-        child: Tooltip(
-          message: 'Lihat detail ${product.title}',
-          child: Material(
-            color: CampnesiaColors.surface,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: CampnesiaColors.border)),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
+      width: width,
+      child: Tooltip(
+        message: 'Lihat detail ${product.title}',
+        child: Material(
+          color: CampnesiaColors.panel,
+          borderRadius: context.layout.cardRadius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
               onTap: onPress,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AspectRatio(
-                      aspectRatio: aspectRetio,
-                      child: Image.network(
-                        product.images.first,
-                        fit: BoxFit.cover,
-                        excludeFromSemantics: true,
-                        frameBuilder: (context, child, frame, synchronous) =>
-                            frame == null
-                                ? const ColoredBox(
-                                    color: CampnesiaColors.softGreen,
-                                    child: Center(
-                                        child: Icon(Icons.terrain_outlined,
-                                            color: CampnesiaColors.muted,
-                                            size: 32)))
-                                : child,
-                        errorBuilder: (_, __, ___) => const ColoredBox(
-                            color: CampnesiaColors.softGreen,
-                            child: Center(
-                                child: Icon(Icons.terrain_outlined,
-                                    color: CampnesiaColors.muted, size: 32))),
-                      ),
-                    ),
                     Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(product.category,
-                                style: const TextStyle(
-                                    color: CampnesiaColors.muted,
-                                    fontSize: 12)),
-                            const SizedBox(height: 6),
-                            Text(product.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: CampnesiaColors.text,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.35)),
-                            const SizedBox(height: 12),
-                            Wrap(
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 4,
-                                children: [
-                                  Text(rupiah(product.price),
-                                      style: const TextStyle(
-                                          color: CampnesiaColors.primary,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700)),
-                                  const Text('/ hari',
-                                      style: TextStyle(
-                                          color: CampnesiaColors.muted,
-                                          fontSize: 12)),
-                                ]),
-                            const SizedBox(height: 10),
-                            Text(
-                                product.stock > 0
-                                    ? 'Stok katalog: ${product.stock} unit'
-                                    : 'Stok habis',
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    height: 1.4,
-                                    color: product.stock > 0
-                                        ? CampnesiaColors.muted
-                                        : CampnesiaColors.error)),
-                            const SizedBox(height: 14),
-                            const Row(children: [
-                              Expanded(
-                                  child: Text('Lihat detail',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          color: CampnesiaColors.primary,
-                                          fontWeight: FontWeight.w700))),
-                              Icon(Icons.arrow_forward,
-                                  size: 16, color: CampnesiaColors.primary),
-                            ]),
-                          ]),
-                    ),
-                  ]),
-            ),
-          ),
+                        padding: EdgeInsets.all(context.layout.space(2)),
+                        child: AspectRatio(
+                            aspectRatio: aspectRetio, child: _photo(context))),
+                    Padding(
+                        padding: EdgeInsets.fromLTRB(
+                            context.layout.space(3),
+                            context.layout.space(1),
+                            context.layout.space(3),
+                            context.layout.space(3)),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(product.title,
+                                  style:
+                                      Theme.of(context).textTheme.titleSmall),
+                              SizedBox(height: context.layout.space(1)),
+                              Wrap(
+                                  spacing: context.layout.space(1),
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    PriceText(rupiah(product.price),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge),
+                                    Text('/ hari',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelMedium),
+                                  ]),
+                              SizedBox(height: context.layout.space(1)),
+                              Text(product.category,
+                                  style: Theme.of(context).textTheme.bodySmall),
+                              Text('Stok ${product.stock} unit',
+                                  style: Theme.of(context).textTheme.bodySmall),
+                            ])),
+                  ])),
         ),
-      );
+      ));
 }

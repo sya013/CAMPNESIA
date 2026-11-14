@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'support/app_fonts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_app/auth/demo/demo_account.dart';
@@ -10,27 +10,58 @@ import 'package:shop_app/models/Product.dart';
 import 'package:shop_app/screens/cart/cart_screen.dart';
 import 'package:shop_app/screens/cart/components/cart_card.dart';
 import 'package:shop_app/screens/details/details_screen.dart';
+import 'package:shop_app/screens/details/components/product_images.dart';
 import 'package:shop_app/screens/profile/profile_screen.dart';
 
 import 'support/auth_test_support.dart';
 import 'widget_test.dart' show pumpApp, tapVisible;
 
-Future<void> selectDate(WidgetTester tester, String key, DateTime date) async {
+Future<void> selectDate(WidgetTester tester, String key, DateTime date,
+    {bool settle = true}) async {
   await tapVisible(tester, find.byKey(Key(key)));
   await tester.tap(find.byIcon(Icons.edit_outlined));
   await tester.pumpAndSettle();
+  final locale =
+      MaterialLocalizations.of(tester.element(find.byType(DatePickerDialog)));
   await tester.enterText(
-      find.byType(TextFormField), '${date.month}/${date.day}/${date.year}');
-  await tester.tap(find.text('OK'));
-  await tester.pumpAndSettle();
+      find.byType(TextFormField), locale.formatCompactDate(date));
+  await tester.tap(find.text('Pilih'));
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 400));
+  }
 }
 
 void main() {
+  testWidgets('Gallery thumbnails select the requested product image',
+      (tester) async {
+    final product = Product(
+        id: 77,
+        title: 'Tenda dua foto',
+        description: 'Peralatan pengujian',
+        price: 75000,
+        stock: 2,
+        category: 'Tenda',
+        colors: const [],
+        images: const [
+          'https://example.test/one.jpg',
+          'https://example.test/two.jpg'
+        ]);
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: SingleChildScrollView(
+                child: ProductImages(product: product)))));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byTooltip('Pilih foto 2'));
+    final image =
+        tester.widget<Image>(find.byType(Image).first).image as NetworkImage;
+    expect(image.url, product.images[1]);
+    expect(tester.takeException(), isNull);
+  });
+
   setUpAll(() async {
-    await (FontLoader('Plus Jakarta Sans')
-          ..addFont(rootBundle
-              .load('assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf')))
-        .load();
+    await loadAppFonts();
   });
 
   testWidgets(
@@ -46,25 +77,29 @@ void main() {
     Navigator.pushNamed(context, CartScreen.routeName);
     await tester.pumpAndSettle();
     expect(find.text('Keranjangmu masih kosong'), findsOneWidget);
-    await tapVisible(tester, find.text('Jelajahi katalog'));
+    await tapVisible(tester, find.text('Pilih alat'));
     await tapVisible(tester, find.text(demoProducts.first.title));
     expect(find.byType(DetailsScreen), findsOneWidget);
     expect(find.text(demoProducts.first.title), findsOneWidget);
-    await tapVisible(tester, find.text('Tambah ke Keranjang'));
     expect(
-        find.text('Pilih tanggal mulai dan tanggal kembali.'), findsOneWidget);
+        tester
+            .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Tambah ke keranjang'))
+            .onPressed,
+        isNull);
+    expect(find.text('Pilih tanggal dulu'), findsOneWidget);
     final start = Cart.dateOnly(DateTime.now()).add(const Duration(days: 5));
     final end = start.add(const Duration(days: 2));
     await selectDate(tester, 'start-date', start);
     await selectDate(tester, 'end-date', end);
     await tapVisible(tester, find.byTooltip('Tambah jumlah'));
-    expect(find.text('Estimasi Rp300.000'), findsOneWidget);
-    await tapVisible(tester, find.text('Tambah ke Keranjang'));
+    expect(find.text('Estimasi Rp450.000'), findsOneWidget);
+    await tapVisible(tester, find.text('Tambah ke keranjang'));
     expect(state.carts.single.product.id, 1);
     expect(state.carts.single.numOfItem, 2);
     expect(state.carts.single.startDate, start);
     expect(state.carts.single.endDate, end);
-    expect(find.text('Subtotal Rp300.000'), findsOneWidget);
+    expect(find.text('Subtotal Rp450.000'), findsOneWidget);
     state.addToCart(
         product: demoProducts[1],
         quantity: 1,
@@ -72,20 +107,15 @@ void main() {
         endDate: end.add(const Duration(days: 1)));
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byTooltip('Tambah jumlah').first);
-    expect(state.cartTotal, 585000);
-    await tapVisible(tester, find.text('Lihat rincian checkout'));
-    expect(find.text('Rincian checkout'), findsOneWidget);
-    expect(find.text('Mulai: ${shortDate(start)}'), findsNWidgets(2));
-    expect(find.text('3 unit × 2 hari × Rp75.000 / hari'), findsOneWidget);
-    expect(find.text('1 unit × 3 hari × Rp45.000 / hari'), findsOneWidget);
-    expect(find.text('Rp585.000').last, findsOneWidget);
-    expect(find.text('Rp292.500').last, findsOneWidget);
-    expect(
-        find.text(
-            'Periksa periode dan biaya sebelum mengajukan sewa.'),
-        findsOneWidget);
+    expect(state.cartTotal, 855000);
+    expect(find.text(dateRange(start, end)), findsOneWidget);
+    expect(find.text('3 unit × 3 hari × Rp75.000'), findsOneWidget);
+    expect(find.text('1 unit × 4 hari × Rp45.000'), findsOneWidget);
+    expect(state.cartTotal, 855000);
+    await tapVisible(tester, find.text('DP 50%'));
+    expect(find.byKey(const Key('checkout-due-now')), findsOneWidget);
+    expect(state.minimumDp, 427500);
     expect(state.orders, isEmpty);
-    await tapVisible(tester, find.text('Kembali ke keranjang'));
     await tapVisible(tester, find.text('Hapus alat').last);
     await tester.tap(find.text('Hapus'));
     await tester.pumpAndSettle();
@@ -93,15 +123,17 @@ void main() {
     await tapVisible(tester, find.text('Ubah periode'));
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0),
-        '${start.month}/${start.day}/${start.year}');
+    final locale = MaterialLocalizations.of(
+        tester.element(find.byType(DateRangePickerDialog)));
+    await tester.enterText(
+        find.byType(TextField).at(0), locale.formatCompactDate(start));
     final newEnd = end.add(const Duration(days: 1));
-    await tester.enterText(find.byType(TextField).at(1),
-        '${newEnd.month}/${newEnd.day}/${newEnd.year}');
+    await tester.enterText(
+        find.byType(TextField).at(1), locale.formatCompactDate(newEnd));
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     expect(state.carts.single.endDate, newEnd);
-    expect(state.cartTotal, 675000);
+    expect(state.cartTotal, 900000);
     final navigator = Navigator.of(tester.element(find.byType(CartScreen)));
     navigator.pop();
     await tester.pumpAndSettle();
@@ -112,7 +144,7 @@ void main() {
     await tester.tap(find.text('Hapus'));
     await tester.pumpAndSettle();
     expect(find.text('Keranjangmu masih kosong'), findsOneWidget);
-    expect(find.text('Lihat rincian checkout'), findsNothing);
+    expect(find.text('Periksa rincian biaya'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -135,7 +167,7 @@ void main() {
         Navigator.pushNamed(context, DetailsScreen.routeName,
             arguments: ProductDetailsArguments(product: demoProducts.first));
         await tester.pumpAndSettle();
-        await tapVisible(tester, find.text('Tambah ke Keranjang'));
+        await tapVisible(tester, find.text('Tambah ke keranjang'));
         expect(tester.takeException(), isNull);
         final start =
             Cart.dateOnly(DateTime.now()).add(const Duration(days: 4));
@@ -148,9 +180,9 @@ void main() {
             tester.element(find.byType(DetailsScreen)), CartScreen.routeName);
         await tester.pumpAndSettle();
         expect(find.byType(CartCard), findsOneWidget);
-        await tapVisible(tester, find.text('Lihat rincian checkout'));
-        expect(find.text('Rincian checkout'), findsOneWidget);
-        await tapVisible(tester, find.text('Kembali ke keranjang'));
+        await tapVisible(tester, find.text('DP 50%'));
+        expect(find.byKey(const Key('checkout-due-now')), findsOneWidget);
+        expect(find.byKey(const Key('checkout-remaining')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

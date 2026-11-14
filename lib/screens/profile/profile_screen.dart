@@ -22,63 +22,47 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthController>().user;
     final identity = Container(
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-          color: CampnesiaColors.surface,
-          border: Border.all(color: CampnesiaColors.border),
-          borderRadius: BorderRadius.circular(16)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ProfilePic(name: user?.name ?? 'Penyewa'),
+      padding: EdgeInsets.all(context.layout.space(7)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        ProfilePic(name: user?.name ?? 'Penyewa', size: 92),
         const SizedBox(height: 20),
         Text(user?.name ?? 'Penyewa',
-            style: const TextStyle(
-                fontSize: 23, height: 1.3, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        const Text('Akun penyewa',
-            style: TextStyle(color: CampnesiaColors.muted, height: 1.5)),
-        const Divider(height: 36),
-        const Text('Siap untuk perjalanan berikutnya?',
-            style: TextStyle(fontWeight: FontWeight.w700, height: 1.5)),
-        const SizedBox(height: 8),
-        const Text(
-            'Data akunmu digunakan untuk proses penyewaan dan pengambilan peralatan.',
-            style: TextStyle(
-                color: CampnesiaColors.muted, fontSize: 13, height: 1.6)),
+            style: Theme.of(context).textTheme.titleLarge),
       ]),
     );
     final content =
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(context.layout.space(6)),
         decoration: BoxDecoration(
-            color: CampnesiaColors.surface,
-            border: Border.all(color: CampnesiaColors.border),
-            borderRadius: BorderRadius.circular(16)),
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: context.layout.cardRadius),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Informasi akun',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          Text('Informasi akun', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 24),
-          const Text('Email',
-              style: TextStyle(color: CampnesiaColors.muted, fontSize: 12)),
+          Text('Email', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 6),
-          Text(user?.email ?? '—', style: const TextStyle(height: 1.5)),
+          Text(user?.email ?? 'Belum diisi',
+              style: Theme.of(context).textTheme.bodyMedium),
           const Divider(height: 32),
-          const Text('Nomor telepon',
-              style: TextStyle(color: CampnesiaColors.muted, fontSize: 12)),
+          Text('Nomor telepon', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 6),
-          Text(user?.phone ?? '—', style: const TextStyle(height: 1.5)),
+          Text(
+              user?.phone.trim().isNotEmpty == true
+                  ? user!.phone
+                  : 'Belum diisi',
+              style: Theme.of(context).textTheme.bodyMedium),
         ]),
       ),
       const SizedBox(height: 20),
       Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-            color: CampnesiaColors.surface,
-            border: Border.all(color: CampnesiaColors.border),
-            borderRadius: BorderRadius.circular(16)),
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: context.layout.cardRadius),
         child: Column(children: [
           ProfileMenu(
-              text: 'Ubah Profil',
+              text: 'Ubah profil',
               subtitle: 'Perbarui nama dan nomor telepon.',
               icon: Icons.edit_outlined,
               press: user == null
@@ -114,9 +98,9 @@ class ProfileScreen extends StatelessWidget {
               press: () => showRentalGuide(context)),
           const Divider(height: 1, indent: 20, endIndent: 20),
           ProfileMenu(
-              text: 'Keluar Akun',
+              text: 'Keluar akun',
               icon: Icons.logout,
-              textColor: CampnesiaColors.error,
+              textColor: Theme.of(context).colorScheme.error,
               press: () => _showLogoutDialog(context)),
         ]),
       ),
@@ -125,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
       embedded: embedded,
       title: 'Profil saya',
       maxWidth: 1040,
-      description: 'Informasi akun dan pengaturan untuk penyewaanmu.',
+      description: '',
       child: LayoutBuilder(builder: (context, bounds) {
         if (bounds.maxWidth < 760) {
           return Column(
@@ -141,7 +125,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // Fungsi Dialog Konfirmasi Logout yang Bersih
   void _showLogoutDialog(BuildContext context) {
     final auth = context.read<AuthController>();
     final navigator = Navigator.of(context);
@@ -152,11 +135,13 @@ class ProfileScreen extends StatelessWidget {
       builder: (BuildContext dialogContext) {
         return StatefulBuilder(builder: (context, setDialogState) {
           return AlertDialog(
-            title: const Text("Keluar Akun"),
+            scrollable: true,
+            title: const Text("Keluar akun"),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('Apakah Anda yakin ingin keluar?'),
+                if (busy) const Text('Tunggu hingga proses keluar selesai.'),
                 if (error != null)
                   Semantics(liveRegion: true, child: Text(error!)),
               ],
@@ -164,8 +149,7 @@ class ProfileScreen extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: busy ? null : () => Navigator.pop(dialogContext),
-                child:
-                    const Text("Batal", style: TextStyle(color: Colors.grey)),
+                child: const Text("Batal"),
               ),
               TextButton(
                 onPressed: busy
@@ -191,8 +175,7 @@ class ProfileScreen extends StatelessWidget {
                           }
                         }
                       },
-                child: Text(busy ? 'Keluar…' : 'Keluar',
-                    style: const TextStyle(color: Colors.red)),
+                child: Text(busy ? 'Keluar…' : 'Keluar'),
               ),
             ],
           );

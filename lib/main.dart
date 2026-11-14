@@ -1,4 +1,6 @@
+import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_app/screens/splash/splash_screen.dart';
 
@@ -8,7 +10,9 @@ import 'auth/demo/demo_account.dart';
 import 'auth/demo/demo_auth_repository.dart';
 import 'auth/demo/demo_session_store.dart';
 import 'helper/global_state.dart';
+import 'helper/product_api_service.dart';
 import 'helper/rental_repository.dart';
+import 'models/Product.dart';
 import 'constants.dart';
 import 'routes.dart';
 import 'screens/init_screen.dart';
@@ -41,8 +45,14 @@ Future<void> main() async {
 
 /// Shared app composition, also used by the authentication integration tests.
 class AppSessionScope extends StatelessWidget {
-  const AppSessionScope({super.key, required this.auth});
+  const AppSessionScope(
+      {super.key,
+      required this.auth,
+      this.productApiService,
+      this.initialProducts});
   final AuthController auth;
+  final ProductApiService? productApiService;
+  final Iterable<Product>? initialProducts;
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +60,19 @@ class AppSessionScope extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProxyProvider<AuthController, GlobalState>(
-          create: (_) => GlobalState(
-              rentalRepository: auth.repository is RentalRepository
-                  ? auth.repository as RentalRepository
-                  : null),
+          create: (_) {
+            final state = GlobalState(
+                rentalRepository: auth.repository is RentalRepository
+                    ? auth.repository as RentalRepository
+                    : null,
+                productApiService: productApiService,
+                initialProducts: initialProducts ??
+                    (DemoAccount.enabled ? demoProducts : const []));
+            if (!DemoAccount.enabled || productApiService != null) {
+              state.loadProducts();
+            }
+            return state;
+          },
           update: (_, session, state) => state!..setSessionUser(session.user),
         ),
       ],
@@ -72,7 +91,36 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'CAMPNESIA',
+      locale: const Locale('id', 'ID'),
+      supportedLocales: const [Locale('id', 'ID')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AppTheme.lightTheme(context),
+      scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+      }),
+      builder: (context, child) => LayoutBuilder(builder: (context, bounds) {
+        final size =
+            Size(bounds.maxWidth.clamp(0, 430).toDouble(), bounds.maxHeight);
+        return ColoredBox(
+          color: CampnesiaColors.panel,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: size.width,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(size: size),
+                child: Theme(
+                    data: AppTheme.commerceTheme(context),
+                    child: child ?? const SizedBox.shrink()),
+              ),
+            ),
+          ),
+        );
+      }),
       initialRoute: signedIn ? InitScreen.routeName : SplashScreen.routeName,
       onGenerateInitialRoutes: (name) => generateInitialRoutes(
         name,

@@ -32,8 +32,10 @@ class Cart {
   /// UTC calendar arithmetic avoids daylight-saving shifts on other devices.
   static int durationDays(DateTime start, DateTime end) {
     final days = DateTime.utc(end.year, end.month, end.day)
-        .difference(DateTime.utc(start.year, start.month, start.day))
-        .inDays;
+            .difference(DateTime.utc(start.year, start.month, start.day))
+            .inDays +
+        1;
+
     return days < 1 ? 1 : days;
   }
 

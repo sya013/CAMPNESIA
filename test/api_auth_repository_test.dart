@@ -31,6 +31,27 @@ class NoWebTokenStorage implements SessionTokenStore {
 }
 
 void main() {
+  test('Server errors show a recovery message without database details',
+      () async {
+    for (final body in [
+      jsonEncode({'message': 'SQLSTATE secret database details'}),
+      '<html>Service unavailable</html>',
+    ]) {
+      final repo = ApiAuthRepository(
+        baseUri: Uri.parse('http://localhost/api/v1/'),
+        tokenStore: MemorySessionTokenStore(),
+        client: MockClient((_) async => http.Response(body, 503)),
+      );
+      await expectLater(
+        repo.signIn('ayu@example.com', 'CampingBaru2026!'),
+        throwsA(isA<AuthFailure>()
+            .having((error) => error.statusCode, 'status', 503)
+            .having((error) => error.message, 'message',
+                'Layanan sedang bermasalah. Coba lagi sebentar, ya.')),
+      );
+    }
+  });
+
   test('Custom API URLs retain their prefix without a trailing slash',
       () async {
     final repo = ApiAuthRepository(
@@ -39,7 +60,7 @@ void main() {
       tokenStore: MemorySessionTokenStore(),
       client: MockClient((request) async {
         expect(request.url.toString(),
-            'https://api.campnesia.test/development/api/v1/auth/register');
+            'https://api.campnesia.test/development/api/v1/register');
         return http.Response(jsonEncode({'user': user}), 201);
       }),
     );
@@ -92,7 +113,7 @@ void main() {
         tokenStore: store,
         useCookies: false,
         client: MockClient((request) async {
-          expect(request.url.path, '/api/v1/auth/register');
+          expect(request.url.path, '/api/v1/register');
           expect(jsonDecode(request.body), {
             'name': 'Ayu',
             'email': 'ayu@example.com',
@@ -112,7 +133,10 @@ void main() {
     final client = MockClient((request) async {
       if (request.url.path.endsWith('/login')) {
         return http.Response(
-            jsonEncode({'user': user, 'token': 'server-session-value'}), 200);
+            jsonEncode({
+              'data': {'user': user, 'token': 'server-session-value'}
+            }),
+            200);
       }
       expect(request.headers['authorization'], 'Bearer server-session-value');
       if (request.url.path.endsWith('/logout')) return http.Response('', 204);

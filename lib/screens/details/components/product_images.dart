@@ -31,13 +31,14 @@ class _ProductImagesState extends State<ProductImages> {
       children: [
         // Gambar Utama Dibuat Responsif
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+          padding: const EdgeInsets.only(bottom: 20),
           child: AspectRatio(
             aspectRatio: 1,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: context.layout.cardRadius,
               child: Image.network(
                 widget.product.images[selectedImage],
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                 fit: BoxFit.cover,
                 loadingBuilder: (context, child, loadingProgress) =>
                     loadingProgress == null
@@ -65,15 +66,17 @@ class _ProductImagesState extends State<ProductImages> {
             children: [
               ...List.generate(
                 widget.product.images.length,
-                (index) => SmallProductImage(
-                  isSelected: index == selectedImage,
-                  press: () {
-                    setState(() {
-                      selectedImage = index;
-                    });
-                  },
-                  image: widget.product.images[index],
-                ),
+                (index) => Tooltip(
+                    message: 'Pilih foto ${index + 1}',
+                    child: SmallProductImage(
+                      isSelected: index == selectedImage,
+                      press: () {
+                        setState(() {
+                          selectedImage = index;
+                        });
+                      },
+                      image: widget.product.images[index],
+                    )),
               ),
             ],
           ),
@@ -103,36 +106,41 @@ class SmallProductImage extends StatefulWidget {
 class _SmallProductImageState extends State<SmallProductImage> {
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.press,
-      child: AnimatedContainer(
-        duration: defaultDuration,
-        margin:
-            const EdgeInsets.symmetric(horizontal: 8), // Jarak antar thumbnail
-        padding: const EdgeInsets.all(8),
-        height: 50,
-        width: 50,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: kPrimaryColor.withValues(alpha: widget.isSelected ? 1 : 0),
-              width: 2), // Border lebih tebal saat dipilih
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: OutlinedButton(
+        onPressed: widget.press,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(56, 56),
+          padding: const EdgeInsets.all(6),
+          backgroundColor: CampnesiaColors.panel,
+          side: BorderSide(
+              color: widget.isSelected
+                  ? CampnesiaColors.primary
+                  : CampnesiaColors.border,
+              width: widget.isSelected ? 2 : 1),
+          shape: RoundedRectangleBorder(
+              borderRadius: context.layout.controlRadius),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.network(
-            widget.image,
-            fit: BoxFit.cover,
-            loadingBuilder: (context, child, loadingProgress) =>
-                loadingProgress == null
-                    ? child
-                    : const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.broken_image_outlined, size: 16),
-          ),
+          borderRadius: context.layout.cardRadius,
+          child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Image.network(
+                widget.image,
+                excludeFromSemantics: true,
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) =>
+                    loadingProgress == null
+                        ? child
+                        : const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.broken_image_outlined, size: 16),
+              )),
         ),
       ),
     );

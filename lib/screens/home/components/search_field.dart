@@ -42,9 +42,9 @@ class _SearchFieldState extends State<SearchField> {
   @override
   Widget build(BuildContext context) {
     final query = context.watch<GlobalState>().searchQuery;
-    const border = OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: CampnesiaColors.border));
+    final border = OutlineInputBorder(
+        borderRadius: context.layout.controlRadius,
+        borderSide: BorderSide.none);
     return TextField(
       controller: _controller,
       onChanged: _store.setSearchQuery,
@@ -52,7 +52,7 @@ class _SearchFieldState extends State<SearchField> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: 'Cari tenda, carrier, atau alat camping',
-        hintStyle: const TextStyle(fontSize: 13, color: CampnesiaColors.muted),
+        hintStyle: Theme.of(context).textTheme.bodySmall,
         prefixIcon: const Icon(Icons.search, color: CampnesiaColors.muted),
         suffixIcon: query.isEmpty
             ? null
@@ -61,9 +61,9 @@ class _SearchFieldState extends State<SearchField> {
                 onPressed: () => _store.setSearchQuery(''),
                 icon: const Icon(Icons.close, size: 18)),
         filled: true,
-        fillColor: CampnesiaColors.surface,
+        fillColor: CampnesiaColors.panel,
         contentPadding:
-            const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
+            const EdgeInsets.symmetric(vertical: 20, horizontal: 18),
         enabledBorder: border,
         border: border,
         focusedBorder: border.copyWith(

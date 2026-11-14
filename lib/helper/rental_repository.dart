@@ -1,7 +1,21 @@
 import '../models/Cart.dart';
 import '../models/Order.dart';
+import '../models/pickup_info.dart';
+import 'dart:typed_data';
 
 abstract interface class RentalRepository {
   Future<List<Order>> loadOrders();
-  Future<Order> submitOrder(List<Cart> items, String requestKey);
+  Future<Order> submitOrder(List<Cart> items, String requestKey,
+      {bool fullPayment = true});
+}
+
+abstract interface class PaymentRepository {
+  Future<Order> loadOrder(String id);
+  Future<Order> submitPayment(String orderId, int amount, Uint8List proof,
+      String filename, String requestKey,
+      {void Function(int sent, int total)? onProgress});
+}
+
+abstract interface class PickupInfoRepository {
+  Future<PickupInfo> loadPickupInfo();
 }

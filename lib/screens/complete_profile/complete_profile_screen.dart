@@ -11,7 +11,7 @@ class CompleteProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sign Up'),
+        title: const Text('Daftar akun'),
       ),
       body: SafeArea(
         child: SizedBox(
@@ -22,16 +22,16 @@ class CompleteProfileScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 16),
-                  const Text("Complete Profile", style: headingStyle),
+                  const Text("Lengkapi profil", style: headingStyle),
                   const Text(
-                    "Complete your details or continue  \nwith social media",
+                    "Lengkapi informasi profil Anda.",
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
                   const CompleteProfileForm(),
                   const SizedBox(height: 30),
                   Text(
-                    "By continuing your confirm that you agree \nwith our Term and Condition",
+                    "Dengan melanjutkan, Anda menyetujui syarat dan ketentuan.",
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),

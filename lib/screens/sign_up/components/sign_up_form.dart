@@ -45,7 +45,7 @@ class _SignUpFormState extends State<SignUpForm> {
     });
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    _submitting = true;
+    setState(() => _submitting = true);
     try {
       final user =
           await context.read<AuthController>().register(RegistrationInput(
@@ -67,15 +67,15 @@ class _SignUpFormState extends State<SignUpForm> {
         });
       }
     } finally {
-      _submitting = false;
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
   String? _validateConfirmation(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Ulangi password kamu.';
+      return 'Ulangi kata sandi kamu.';
     }
-    if (value != _password.text) return 'Konfirmasi password tidak cocok.';
+    if (value != _password.text) return 'Konfirmasi kata sandi tidak cocok.';
     return null;
   }
 
@@ -119,7 +119,8 @@ class _SignUpFormState extends State<SignUpForm> {
             const SizedBox(height: 24),
             AuthField(
               label: 'Nomor telepon',
-              hint: '08xxxxxxxxxx atau +628xxxxxxxxxx',
+              hint: '',
+              helperText: 'Gunakan nomor Indonesia yang diawali 08 atau +62.',
               controller: _phone,
               validator: AuthValidators.phone,
               serverError: _serverErrors['phone'],
@@ -128,8 +129,9 @@ class _SignUpFormState extends State<SignUpForm> {
             ),
             const SizedBox(height: 24),
             AuthField(
-              label: 'Password',
-              hint: 'Minimal 8 karakter',
+              label: 'Kata sandi',
+              hint: '',
+              helperText: 'Panjang kata sandi: minimal 8 karakter.',
               controller: _password,
               validator: AuthValidators.password,
               serverError: _serverErrors['password'],
@@ -138,8 +140,8 @@ class _SignUpFormState extends State<SignUpForm> {
             ),
             const SizedBox(height: 24),
             AuthField(
-              label: 'Konfirmasi password',
-              hint: 'Ulangi password kamu',
+              label: 'Konfirmasi kata sandi',
+              hint: 'Ulangi kata sandi kamu',
               controller: _confirmation,
               validator: _validateConfirmation,
               serverError: _serverErrors['password_confirmation'],
@@ -151,6 +153,7 @@ class _SignUpFormState extends State<SignUpForm> {
             const SizedBox(height: 24),
             AuthNotice(_notice),
             AuthSubmitButton(
+              loading: _submitting,
               onSubmit: _submit,
               label: 'Buat akun',
             ),

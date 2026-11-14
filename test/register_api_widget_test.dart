@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'support/app_fonts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -15,18 +15,15 @@ import 'widget_test.dart' show pumpApp, field, enterField, tapVisible, submit;
 
 void main() {
   setUpAll(() async {
-    await (FontLoader('Plus Jakarta Sans')
-          ..addFont(rootBundle
-              .load('assets/fonts/plus_jakarta_sans/PlusJakartaSans.ttf')))
-        .load();
+    await loadAppFonts();
   });
   Future<void> fillForm(WidgetTester tester) async {
     for (final entry in {
       'Nama lengkap': 'Ayu Lestari',
       'Email': 'ayu@example.test',
       'Nomor telepon': '081234567890',
-      'Password': 'CampingBaru2026!',
-      'Konfirmasi password': 'CampingBaru2026!',
+      'Kata sandi': 'CampingBaru2026!',
+      'Konfirmasi kata sandi': 'CampingBaru2026!',
     }.entries) {
       await enterField(tester, entry.key, entry.value);
     }
@@ -41,7 +38,7 @@ void main() {
       useCookies: false,
       tokenStore: store,
       client: MockClient((request) async {
-        expect(request.url.path, '/api/v1/auth/register');
+        expect(request.url.path, '/api/v1/register');
         final data = jsonDecode(request.body) as Map;
         return http.Response(
             jsonEncode({
@@ -64,7 +61,7 @@ void main() {
     expect(find.text('Akun berhasil dibuat. Silakan masuk.'), findsOneWidget);
     expect(tester.widget<TextFormField>(field('Email')).controller!.text,
         'ayu@example.test');
-    expect(tester.widget<TextFormField>(field('Password')).controller!.text,
+    expect(tester.widget<TextFormField>(field('Kata sandi')).controller!.text,
         isEmpty);
     expect(auth.isSignedIn, isFalse);
     expect(await store.read(), isNull);

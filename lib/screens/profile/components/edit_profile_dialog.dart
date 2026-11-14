@@ -57,7 +57,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   Widget build(BuildContext context) => PopScope(
       canPop: !_busy,
       child: AlertDialog(
-        title: const Text('Ubah Profil'),
+        title: const Text('Ubah profil'),
         content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -68,45 +68,93 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(widget.user.email,
-                              style: const TextStyle(
-                                  color: CampnesiaColors.muted)),
-                          const SizedBox(height: 24),
-                          TextFormField(
-                              controller: _name,
-                              enabled: !_busy,
-                              maxLength: 100,
-                              decoration: InputDecoration(
-                                  labelText: 'Nama lengkap',
-                                  errorText: _fieldErrors['name']),
-                              validator: AuthValidators.name,
-                              textInputAction: TextInputAction.next,
-                              onChanged: (_) => setState(() {
-                                    _fieldErrors.remove('name');
-                                    _error = null;
-                                  })),
-                          const SizedBox(height: 20),
-                          TextFormField(
-                              controller: _phone,
-                              enabled: !_busy,
-                              keyboardType: TextInputType.phone,
-                              decoration: InputDecoration(
-                                  labelText: 'Nomor telepon',
-                                  errorText: _fieldErrors['phone']),
-                              validator: AuthValidators.phone,
-                              textInputAction: TextInputAction.done,
-                              onFieldSubmitted: (_) => _save(),
-                              onChanged: (_) => setState(() {
-                                    _fieldErrors.remove('phone');
-                                    _error = null;
-                                  })),
+                          Text('Email',
+                              style: Theme.of(context).textTheme.bodySmall),
+                          SelectableText(widget.user.email),
+                          Text('Email tidak bisa diubah.',
+                              style: Theme.of(context).textTheme.bodySmall),
+                          SizedBox(height: context.layout.space(6)),
+                          Text('Nama lengkap',
+                              style: Theme.of(context).textTheme.bodySmall),
+                          SizedBox(height: context.layout.space(2)),
+                          Semantics(
+                              label: 'Nama lengkap',
+                              child: TextFormField(
+                                  controller: _name,
+                                  enabled: !_busy,
+                                  maxLength: 100,
+                                  buildCounter: (context,
+                                          {required currentLength,
+                                          required isFocused,
+                                          required maxLength}) =>
+                                      currentLength >= 90
+                                          ? Text('$currentLength/$maxLength',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall)
+                                          : null,
+                                  errorBuilder: (context, error) => Text(error,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .error)),
+                                  validator: (value) =>
+                                      _fieldErrors['name'] ??
+                                      AuthValidators.name(value),
+                                  textInputAction: TextInputAction.next,
+                                  onChanged: (_) => setState(() {
+                                        _fieldErrors.remove('name');
+                                        _error = null;
+                                      }))),
+                          SizedBox(height: context.layout.space(5)),
+                          Text('Nomor telepon',
+                              style: Theme.of(context).textTheme.bodySmall),
+                          SizedBox(height: context.layout.space(2)),
+                          Semantics(
+                              label: 'Nomor telepon',
+                              child: TextFormField(
+                                  controller: _phone,
+                                  enabled: !_busy,
+                                  keyboardType: TextInputType.phone,
+                                  errorBuilder: (context, error) => Text(error,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .error)),
+                                  validator: (value) =>
+                                      _fieldErrors['phone'] ??
+                                      AuthValidators.phone(value),
+                                  textInputAction: TextInputAction.done,
+                                  onFieldSubmitted: (_) => _save(),
+                                  onChanged: (_) => setState(() {
+                                        _fieldErrors.remove('phone');
+                                        _error = null;
+                                      }))),
+                          SizedBox(height: context.layout.space(2)),
+                          Text(
+                              'Gunakan nomor Indonesia yang diawali 08 atau +62.',
+                              style: Theme.of(context).textTheme.bodySmall),
+                          if (_busy)
+                            Text('Tunggu hingga perubahan selesai disimpan.',
+                                style: Theme.of(context).textTheme.bodySmall),
                           if (_error != null) ...[
                             const SizedBox(height: 16),
                             Semantics(
                                 liveRegion: true,
                                 child: Text(_error!,
-                                    style: const TextStyle(
-                                        color: CampnesiaColors.error)))
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .error)))
                           ],
                         ])))),
         actions: [

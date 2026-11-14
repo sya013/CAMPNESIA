@@ -10,10 +10,12 @@ class AuthSubmitButton extends StatefulWidget {
     super.key,
     required this.label,
     required this.onSubmit,
+    this.loading = false,
   });
 
   final String label;
   final Future<void> Function() onSubmit;
+  final bool loading;
 
   @override
   State<AuthSubmitButton> createState() => _AuthSubmitButtonState();
@@ -44,6 +46,7 @@ class _AuthSubmitButtonState extends State<AuthSubmitButton> {
 
   @override
   Widget build(BuildContext context) {
+    final busy = _busy || widget.loading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -60,11 +63,11 @@ class _AuthSubmitButtonState extends State<AuthSubmitButton> {
             ),
           ),
         Semantics(
-          liveRegion: _busy,
+          liveRegion: busy,
           child: ElevatedButton(
-            style: AuthStyle.primaryButton,
-            onPressed: _busy ? null : _submit,
-            child: _busy
+            style: AuthStyle.primaryButton(context),
+            onPressed: busy ? null : _submit,
+            child: busy
                 ? const Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -76,7 +79,7 @@ class _AuthSubmitButtonState extends State<AuthSubmitButton> {
                           dimension: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: CampnesiaColors.surface,
+                            color: CampnesiaColors.muted,
                           ),
                         ),
                       ),
@@ -86,6 +89,9 @@ class _AuthSubmitButtonState extends State<AuthSubmitButton> {
                 : Text(widget.label),
           ),
         ),
+        if (busy)
+          Text('Tunggu hingga proses selesai.',
+              style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

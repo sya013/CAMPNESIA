@@ -57,7 +57,7 @@ class DemoAuthRepository implements AuthRepository {
     if (email.trim().toLowerCase() != DemoAccount.email ||
         password != DemoAccount.password) {
       throw const AuthFailure(
-        'Email atau password tidak sesuai.',
+        'Email atau kata sandi tidak sesuai.',
       );
     }
     // No submitted credential is serialized, logged, hashed or persisted.

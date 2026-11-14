@@ -10,30 +10,26 @@ class ForgotPasswordScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Forgot Password"),
+        title: const Text("Lupa kata sandi"),
       ),
-      body: const SizedBox(
+      body: SizedBox(
         width: double.infinity,
         child: SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
-                  "Forgot Password",
-                  style: TextStyle(
-                    fontSize: 24,
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  "Lupa kata sandi",
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                Text(
-                  "Please enter your email and we will send \nyou a link to return to your account",
+                const Text(
+                  "Pemulihan kata sandi belum terhubung ke layanan.",
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 32),
-                ForgotPassForm(),
+                const SizedBox(height: 32),
+                const ForgotPassForm(),
               ],
             ),
           ),

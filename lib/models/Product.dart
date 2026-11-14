@@ -23,6 +23,26 @@ class Product {
     this.category = 'Peralatan Camping',
     this.stock = 0,
   });
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    final imageUrl = json['image_url'];
+    final categoryData = json['category'];
+
+    return Product(
+      id: (json['id'] as num).toInt(),
+      title: json['name'] as String,
+      description: (json['description'] as String?) ?? '',
+      price: (json['price_per_day'] as num).toDouble(),
+      stock: (json['stock'] as num).toInt(),
+      category: categoryData is Map<String, dynamic>
+          ? ((categoryData['name'] as String?) ?? 'Peralatan Camping')
+          : 'Peralatan Camping',
+      images: imageUrl is String && imageUrl.isNotEmpty
+          ? [imageUrl]
+          : const <String>[],
+      colors: const <Color>[],
+    );
+  }
 }
 
 const String description =

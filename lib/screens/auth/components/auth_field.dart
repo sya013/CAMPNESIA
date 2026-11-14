@@ -42,9 +42,9 @@ abstract final class AuthValidators {
 
   static String? password(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Password tidak boleh kosong.';
+      return 'Kata sandi tidak boleh kosong.';
     }
-    if (value.length < 8) return 'Password minimal 8 karakter.';
+    if (value.length < 8) return 'Kata sandi minimal 8 karakter.';
     return null;
   }
 }
@@ -62,6 +62,7 @@ class AuthField extends StatefulWidget {
     this.textInputAction = TextInputAction.next,
     this.onSubmitted,
     this.serverError,
+    this.helperText,
   });
 
   final String label;
@@ -74,6 +75,7 @@ class AuthField extends StatefulWidget {
   final TextInputAction textInputAction;
   final ValueChanged<String>? onSubmitted;
   final String? serverError;
+  final String? helperText;
 
   @override
   State<AuthField> createState() => _AuthFieldState();
@@ -84,68 +86,76 @@ class _AuthFieldState extends State<AuthField> {
 
   OutlineInputBorder border(Color color, [double width = 1]) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.layout.controlRadius,
       borderSide: BorderSide(color: color, width: width),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controller,
-      validator: widget.validator,
-      forceErrorText: widget.serverError,
-      keyboardType: widget.isPassword
-          ? TextInputType.visiblePassword
-          : widget.keyboardType,
-      textInputAction: widget.textInputAction,
-      onFieldSubmitted: widget.onSubmitted,
-      textCapitalization: widget.keyboardType == TextInputType.name
-          ? TextCapitalization.words
-          : TextCapitalization.none,
-      autofillHints: widget.autofillHints,
-      obscureText: widget.isPassword && _hidden,
-      autocorrect: false,
-      enableSuggestions: !widget.isPassword,
-      style: const TextStyle(color: AuthStyle.ink, fontSize: 15),
-      cursorColor: CampnesiaColors.primary,
-      decoration: InputDecoration(
-        labelText: widget.label,
-        labelStyle: const TextStyle(color: AuthStyle.muted, fontSize: 14),
-        floatingLabelStyle: const TextStyle(
-          color: CampnesiaColors.primary,
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      TextFormField(
+        controller: widget.controller,
+        validator: widget.validator,
+        forceErrorText: widget.serverError,
+        errorBuilder: (context, error) => Text(error,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.error)),
+        keyboardType: widget.isPassword
+            ? TextInputType.visiblePassword
+            : widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        onFieldSubmitted: widget.onSubmitted,
+        textCapitalization: widget.keyboardType == TextInputType.name
+            ? TextCapitalization.words
+            : TextCapitalization.none,
+        autofillHints: widget.autofillHints,
+        obscureText: widget.isPassword && _hidden,
+        autocorrect: false,
+        enableSuggestions: !widget.isPassword,
+        style: Theme.of(context).textTheme.bodyLarge,
+        cursorColor: Theme.of(context).colorScheme.primary,
+        decoration: InputDecoration(
+          labelText: widget.label,
+          labelStyle: Theme.of(context).textTheme.bodySmall,
+          floatingLabelStyle: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.primary),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          hintText: widget.hint,
+          hintStyle: Theme.of(context).textTheme.bodySmall,
+          filled: true,
+          fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+          contentPadding: EdgeInsets.all(context.layout.space(4)),
+          border: border(AuthStyle.line),
+          enabledBorder: border(AuthStyle.line),
+          focusedBorder: border(CampnesiaColors.primary, 1.5),
+          errorBorder: border(Theme.of(context).colorScheme.error),
+          focusedErrorBorder: border(Theme.of(context).colorScheme.error, 1.5),
+          suffixIcon: widget.isPassword
+              ? IconButton(
+                  tooltip: '${_hidden ? 'Tampilkan' : 'Sembunyikan'} '
+                      '${widget.label.toLowerCase()}',
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                  icon: Icon(
+                    _hidden
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                )
+              : null,
         ),
-        floatingLabelBehavior: FloatingLabelBehavior.always,
-        hintText: widget.hint,
-        hintStyle: const TextStyle(color: AuthStyle.muted, fontSize: 14),
-        filled: true,
-        fillColor: CampnesiaColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-        border: border(AuthStyle.line),
-        enabledBorder: border(AuthStyle.line),
-        focusedBorder: border(CampnesiaColors.primary, 1.5),
-        errorBorder: border(Theme.of(context).colorScheme.error),
-        focusedErrorBorder: border(Theme.of(context).colorScheme.error, 1.5),
-        errorMaxLines: 3,
-        suffixIcon: widget.isPassword
-            ? IconButton(
-                tooltip: '${_hidden ? 'Tampilkan' : 'Sembunyikan'} '
-                    '${widget.label.toLowerCase()}',
-                onPressed: () => setState(() => _hidden = !_hidden),
-                icon: Icon(
-                  _hidden
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                  size: 21,
-                  color: AuthStyle.muted,
-                ),
-              )
-            : null,
       ),
-    );
+      if (widget.helperText != null)
+        Padding(
+            padding: EdgeInsets.only(top: context.layout.space(2)),
+            child: Text(widget.helperText!,
+                style: Theme.of(context).textTheme.bodySmall)),
+    ]);
   }
 }
 
@@ -164,11 +174,10 @@ class AuthNotice extends StatelessWidget {
         container: true,
         child: Text(
           message!,
-          style: const TextStyle(
-            color: CampnesiaColors.error,
-            fontSize: 14,
-            height: 1.5,
-          ),
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.error),
         ),
       ),
     );
@@ -195,7 +204,7 @@ class AuthSwitch extends StatelessWidget {
       children: [
         Text(prompt, style: const TextStyle(color: AuthStyle.muted)),
         TextButton(
-          style: AuthStyle.textButton,
+          style: AuthStyle.textButton(context),
           onPressed: onPressed,
           child: Text(label),
         ),

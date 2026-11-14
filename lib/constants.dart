@@ -1,24 +1,6 @@
 import 'package:flutter/material.dart';
-
-/// Shared identity tokens for the welcome, auth, and commerce screens.
-abstract final class CampnesiaColors {
-  static const primary = Color(0xFF166534);
-  static const secondary = Color(0xFF22A06B);
-  static const background = Color(0xFFF7F9F5);
-  static const surface = Color(0xFFFFFFFF);
-  static const text = Color(0xFF1C2520);
-  static const muted = Color(0xFF66756B);
-  static const border = Color(0xFFE4EDE5);
-  static const error = Color(0xFFB42318);
-  static const photoScrim = Color(0x991C2520);
-  static const softGreen = Color(0xFFEDF4EC);
-  static const warning = Color(0xFF8F5B13);
-  static const warningSurface = Color(0xFFFFF5DF);
-}
-
-abstract final class CampnesiaTypography {
-  static const family = 'Plus Jakarta Sans';
-}
+import 'theme_tokens.dart';
+export 'theme_tokens.dart';
 
 // Existing components share the same outdoor identity as the app shell.
 const kPrimaryColor = CampnesiaColors.primary;
@@ -35,6 +17,7 @@ const kBackgroundColor = CampnesiaColors.background;
 const kAnimationDuration = Duration(milliseconds: 200);
 
 const headingStyle = TextStyle(
+  fontFamily: CampnesiaTypography.heading,
   fontSize: 24,
   fontWeight: FontWeight.bold,
   color: kTextColor,
@@ -48,9 +31,9 @@ final RegExp emailValidatorRegExp =
     RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
 const String kEmailNullError = "Email tidak boleh kosong";
 const String kInvalidEmailError = "Format email tidak valid";
-const String kPassNullError = "Password tidak boleh kosong";
-const String kShortPassError = "Password terlalu pendek";
-const String kMatchPassError = "Password tidak cocok";
+const String kPassNullError = "Kata sandi tidak boleh kosong";
+const String kShortPassError = "Kata sandi terlalu pendek";
+const String kMatchPassError = "Kata sandi tidak cocok";
 const String kNamelNullError = "Nama tidak boleh kosong";
 const String kPhoneNumberNullError = "Nomor HP tidak boleh kosong";
 const String kAddressNullError = "Alamat tidak boleh kosong";
@@ -63,9 +46,9 @@ final otpInputDecoration = InputDecoration(
 );
 
 OutlineInputBorder outlineInputBorder() {
-  return OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
-    borderSide: const BorderSide(
-        color: Colors.grey, width: 0.5), // Border abu-abu tipis
+  return const OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+    borderSide:
+        BorderSide(color: Colors.grey, width: 0.5), // Border abu-abu tipis
   );
 }
