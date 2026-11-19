@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'dart:math';
 
 import '../auth/auth_repository.dart';
-import '../models/Order.dart';
-import '../models/Product.dart';
-import '../models/Cart.dart';
+import '../models/order.dart';
+import '../models/product.dart';
+import '../models/cart.dart';
 import 'rental_repository.dart';
 import 'product_api_service.dart';
 import '../models/product_availability.dart';

@@ -8,8 +8,8 @@ import '../../components/shop_layout.dart';
 import '../../constants.dart';
 import '../../helper/display_format.dart';
 import '../../helper/global_state.dart';
-import '../../models/Cart.dart';
-import '../../models/Product.dart';
+import '../../models/cart.dart';
+import '../../models/product.dart';
 import '../home/components/categories.dart';
 import '../home/components/search_field.dart';
 

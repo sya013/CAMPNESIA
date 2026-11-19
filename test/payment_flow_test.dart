@@ -10,7 +10,7 @@ import 'package:shop_app/auth/api/api_auth_repository.dart';
 import 'package:shop_app/auth/api/session_token_store.dart';
 import 'package:shop_app/auth/auth_repository.dart';
 import 'package:shop_app/helper/global_state.dart';
-import 'package:shop_app/models/Order.dart';
+import 'package:shop_app/models/order.dart';
 import 'package:shop_app/screens/orders/order_detail_screen.dart';
 import 'package:shop_app/theme.dart';
 import 'laravel_contract_test.dart' show orderJson;

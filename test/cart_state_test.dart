@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/auth/auth_repository.dart';
 import 'package:shop_app/helper/global_state.dart';
-import 'package:shop_app/models/Cart.dart';
-import 'package:shop_app/models/Product.dart';
+import 'package:shop_app/models/cart.dart';
+import 'package:shop_app/models/product.dart';
 
 const user = AuthUser(
     id: 1, name: 'Ayu', email: 'ayu@example.com', phone: '081234567890');

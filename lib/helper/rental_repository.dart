@@ -1,5 +1,5 @@
-import '../models/Cart.dart';
-import '../models/Order.dart';
+import '../models/cart.dart';
+import '../models/order.dart';
 import '../models/pickup_info.dart';
 import 'dart:typed_data';
 

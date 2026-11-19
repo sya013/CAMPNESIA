@@ -1,4 +1,4 @@
-import 'Product.dart';
+import 'product.dart';
 
 /// Immutable rental selection with a price snapshot in integer Rupiah.
 class Cart {

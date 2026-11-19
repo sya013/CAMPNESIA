@@ -6,7 +6,7 @@ import '../../components/price_text.dart';
 import '../../constants.dart';
 import '../../helper/display_format.dart';
 import '../../helper/global_state.dart';
-import '../../models/Order.dart';
+import '../../models/order.dart';
 import '../products/products_screen.dart';
 import 'order_detail_screen.dart';
 

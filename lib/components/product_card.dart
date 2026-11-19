@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
 import '../helper/display_format.dart';
-import '../models/Product.dart';
+import '../models/product.dart';
 import 'price_text.dart';
 
 class ProductCard extends StatelessWidget {

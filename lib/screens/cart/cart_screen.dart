@@ -8,7 +8,7 @@ import '../../constants.dart';
 import '../../helper/display_format.dart';
 import '../../helper/global_state.dart';
 import '../../helper/stock_unavailable.dart';
-import '../../models/Cart.dart';
+import '../../models/cart.dart';
 import '../details/components/rental_quantity_selector.dart';
 import '../init_screen.dart';
 import '../orders/order_confirmation_screen.dart';

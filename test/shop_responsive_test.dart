@@ -5,8 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:shop_app/auth/demo/demo_account.dart';
 import 'package:shop_app/components/product_card.dart';
 import 'package:shop_app/helper/global_state.dart';
-import 'package:shop_app/models/Order.dart';
-import 'package:shop_app/models/Product.dart';
+import 'package:shop_app/models/order.dart';
+import 'package:shop_app/models/product.dart';
 import 'package:shop_app/screens/profile/profile_screen.dart';
 
 import 'support/auth_test_support.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
-import '../models/Order.dart';
+import '../models/order.dart';
 
 OrderTone orderTone(Order order) {
   if (order.status == OrderStatus.completed) return OrderTone.completed;

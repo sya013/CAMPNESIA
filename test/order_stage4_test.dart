@@ -14,7 +14,7 @@ import 'package:shop_app/components/order_status_badge.dart';
 import 'package:shop_app/helper/display_format.dart';
 import 'package:shop_app/helper/global_state.dart';
 import 'package:shop_app/helper/transfer_proof.dart';
-import 'package:shop_app/models/Order.dart';
+import 'package:shop_app/models/order.dart';
 import 'package:shop_app/models/pickup_info.dart';
 import 'package:shop_app/screens/orders/order_detail_screen.dart';
 import 'package:shop_app/screens/orders/order_history_screen.dart';

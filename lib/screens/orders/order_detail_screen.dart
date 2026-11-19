@@ -12,7 +12,7 @@ import '../../constants.dart';
 import '../../helper/display_format.dart';
 import '../../helper/global_state.dart';
 import '../../helper/transfer_proof.dart';
-import '../../models/Order.dart';
+import '../../models/order.dart';
 import 'pickup_info_section.dart';
 
 class OrderDetailScreen extends StatefulWidget {

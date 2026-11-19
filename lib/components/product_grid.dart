@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../constants.dart';
 
-import '../models/Product.dart';
+import '../models/product.dart';
 import '../screens/details/details_screen.dart';
 import 'product_card.dart';
 

@@ -3,7 +3,7 @@ import '../../components/price_text.dart';
 import '../../components/shop_layout.dart';
 import '../../constants.dart';
 import '../../helper/display_format.dart';
-import '../../models/Order.dart';
+import '../../models/order.dart';
 import '../init_screen.dart';
 import 'order_detail_screen.dart';
 import 'order_history_screen.dart';

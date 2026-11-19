@@ -15,7 +15,7 @@ import 'package:shop_app/auth/auth_controller.dart';
 import 'package:shop_app/auth/auth_repository.dart';
 import 'package:shop_app/helper/global_state.dart';
 import 'package:shop_app/helper/product_api_service.dart';
-import 'package:shop_app/models/Product.dart';
+import 'package:shop_app/models/product.dart';
 import 'package:shop_app/screens/cart/cart_screen.dart';
 import 'package:shop_app/screens/profile/profile_screen.dart';
 import 'package:shop_app/screens/sign_in/sign_in_screen.dart';

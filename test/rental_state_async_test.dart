@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_app/auth/auth_repository.dart';
 import 'package:shop_app/helper/global_state.dart';
 import 'package:shop_app/helper/rental_repository.dart';
-import 'package:shop_app/models/Cart.dart';
-import 'package:shop_app/models/Order.dart';
-import 'package:shop_app/models/Product.dart';
+import 'package:shop_app/models/cart.dart';
+import 'package:shop_app/models/order.dart';
+import 'package:shop_app/models/product.dart';
 
 class DeferredRentals implements RentalRepository {
   final lists = <Completer<List<Order>>>[];

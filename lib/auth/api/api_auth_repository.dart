@@ -5,8 +5,8 @@ import '../auth_repository.dart';
 import 'auth_api_service.dart';
 import 'session_token_store.dart';
 import '../../helper/rental_repository.dart';
-import '../../models/Cart.dart';
-import '../../models/Order.dart';
+import '../../models/cart.dart';
+import '../../models/order.dart';
 import '../../models/pickup_info.dart';
 import '../../helper/display_format.dart';
 

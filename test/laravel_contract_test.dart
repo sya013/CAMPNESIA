@@ -6,9 +6,9 @@ import 'package:shop_app/auth/api/api_auth_repository.dart';
 import 'package:shop_app/auth/api/session_token_store.dart';
 import 'package:shop_app/auth/auth_repository.dart';
 import 'package:shop_app/helper/product_api_service.dart';
-import 'package:shop_app/models/Cart.dart';
-import 'package:shop_app/models/Order.dart';
-import 'package:shop_app/models/Product.dart';
+import 'package:shop_app/models/cart.dart';
+import 'package:shop_app/models/order.dart';
+import 'package:shop_app/models/product.dart';
 
 Map<String, dynamic> orderJson({int id = 1, String status = 'pending'}) => {
       'id': id,

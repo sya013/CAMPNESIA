@@ -3,7 +3,7 @@ import '../../../components/price_text.dart';
 
 import '../../../constants.dart';
 import '../../../helper/display_format.dart';
-import '../../../models/Product.dart';
+import '../../../models/product.dart';
 
 class ProductDescription extends StatelessWidget {
   const ProductDescription(

@@ -8,7 +8,7 @@ import 'package:shop_app/components/data_state.dart';
 import 'package:shop_app/components/product_card.dart';
 import 'package:shop_app/helper/display_format.dart';
 import 'package:shop_app/helper/global_state.dart';
-import 'package:shop_app/models/Product.dart';
+import 'package:shop_app/models/product.dart';
 import 'package:shop_app/screens/cart/cart_screen.dart';
 import 'package:shop_app/theme.dart';
 import 'package:shop_app/theme_tokens.dart';

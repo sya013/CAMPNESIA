@@ -12,7 +12,7 @@ import 'auth/demo/demo_session_store.dart';
 import 'helper/global_state.dart';
 import 'helper/product_api_service.dart';
 import 'helper/rental_repository.dart';
-import 'models/Product.dart';
+import 'models/product.dart';
 import 'routes.dart';
 import 'screens/init_screen.dart';
 import 'screens/sign_in/sign_in_screen.dart';

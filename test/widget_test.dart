@@ -9,7 +9,7 @@ import 'package:shop_app/auth/auth_controller.dart';
 import 'package:shop_app/auth/demo/demo_account.dart';
 import 'package:shop_app/constants.dart';
 import 'package:shop_app/main.dart';
-import 'package:shop_app/models/Product.dart';
+import 'package:shop_app/models/product.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_app/helper/global_state.dart';
 import 'package:shop_app/helper/product_api_service.dart';

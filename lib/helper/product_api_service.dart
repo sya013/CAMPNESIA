@@ -1,7 +1,7 @@
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
-import '../models/Product.dart';
+import '../models/product.dart';
 import '../models/product_availability.dart';
 import '../auth/auth_repository.dart';
 import '../auth/api/auth_api_service.dart';

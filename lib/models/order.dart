@@ -1,5 +1,5 @@
-import 'Product.dart';
-import 'Cart.dart';
+import 'product.dart';
+import 'cart.dart';
 
 class OrderItem {
   final int productId;

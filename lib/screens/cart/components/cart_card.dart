@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../constants.dart';
 import '../../../helper/display_format.dart';
 import '../../../helper/global_state.dart';
-import '../../../models/Cart.dart';
+import '../../../models/cart.dart';
 import '../../details/components/rental_quantity_selector.dart';
 
 class CartCard extends StatelessWidget {
