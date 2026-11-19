@@ -8,6 +8,13 @@ class AuthFailure implements Exception {
   final String message;
   final int? statusCode;
   final Map<String, String> fieldErrors;
+  bool get canRetry => statusCode == null || statusCode! >= 500;
+}
+
+const sessionExpiredMessage = 'Sesi berakhir, silakan masuk lagi';
+
+abstract interface class SessionExpiryRepository {
+  void Function()? onSessionExpired;
 }
 
 class RegistrationInput {

@@ -130,9 +130,9 @@ class _AuthFieldState extends State<AuthField> {
           filled: true,
           fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
           contentPadding: EdgeInsets.all(context.layout.space(4)),
-          border: border(AuthStyle.line),
-          enabledBorder: border(AuthStyle.line),
-          focusedBorder: border(CampnesiaColors.primary, 1.5),
+          border: border(Theme.of(context).colorScheme.outline),
+          enabledBorder: border(Theme.of(context).colorScheme.outline),
+          focusedBorder: border(Theme.of(context).colorScheme.primary, 1.5),
           errorBorder: border(Theme.of(context).colorScheme.error),
           focusedErrorBorder: border(Theme.of(context).colorScheme.error, 1.5),
           suffixIcon: widget.isPassword
@@ -202,7 +202,7 @@ class AuthSwitch extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(prompt, style: const TextStyle(color: AuthStyle.muted)),
+        Text(prompt, style: Theme.of(context).textTheme.bodySmall),
         TextButton(
           style: AuthStyle.textButton(context),
           onPressed: onPressed,

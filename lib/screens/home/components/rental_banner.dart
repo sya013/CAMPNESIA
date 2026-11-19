@@ -32,7 +32,9 @@ class RentalBanner extends StatelessWidget {
                         padding: EdgeInsets.all(context.layout.space(3)),
                         margin: EdgeInsets.only(right: context.layout.space(3)),
                         decoration: BoxDecoration(
-                            color: CampnesiaColors.panel,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerLow,
                             borderRadius: context.layout.cardRadius),
                         child: Row(children: [
                           ClipRRect(

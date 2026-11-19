@@ -47,10 +47,11 @@ class _ProductImagesState extends State<ProductImages> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                 errorBuilder: (context, error, stackTrace) => Container(
-                  color: Colors.grey.shade200,
-                  child: const Center(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  child: Center(
                     child: Icon(Icons.broken_image_outlined,
-                        size: 50, color: Colors.grey),
+                        size: 50,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ),
               ),
@@ -113,11 +114,11 @@ class _SmallProductImageState extends State<SmallProductImage> {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(56, 56),
           padding: const EdgeInsets.all(6),
-          backgroundColor: CampnesiaColors.panel,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
           side: BorderSide(
               color: widget.isSelected
-                  ? CampnesiaColors.primary
-                  : CampnesiaColors.border,
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.outline,
               width: widget.isSelected ? 2 : 1),
           shape: RoundedRectangleBorder(
               borderRadius: context.layout.controlRadius),

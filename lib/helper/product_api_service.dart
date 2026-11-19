@@ -1,11 +1,10 @@
-import 'dart:convert';
-
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../models/Product.dart';
 import '../models/product_availability.dart';
 import '../auth/auth_repository.dart';
+import '../auth/api/auth_api_service.dart';
 import 'display_format.dart';
 
 class ProductApiService {
@@ -30,29 +29,14 @@ class ProductApiService {
 
     try {
       do {
-        final uri = baseUri.resolve('products').replace(
-          queryParameters: {
-            'page': '$page',
-            if (start != null && end != null) 'start_date': apiDate(start),
-            if (start != null && end != null) 'end_date': apiDate(end)
-          },
-        );
+        final decoded = await AuthApiService(baseUri: baseUri, client: client)
+            .request('GET', 'products', query: {
+          'page': '$page',
+          if (start != null && end != null) 'start_date': apiDate(start),
+          if (start != null && end != null) 'end_date': apiDate(end)
+        });
 
-        final response = await client.get(
-          uri,
-          headers: {'Accept': 'application/json'},
-        ).timeout(const Duration(seconds: 30));
-
-        if (response.statusCode != 200) {
-          throw Exception(
-            'Produk gagal dimuat. HTTP ${response.statusCode}.',
-          );
-        }
-
-        final decoded = jsonDecode(response.body);
-
-        if (decoded is! Map<String, dynamic> ||
-            decoded['data'] is! List ||
+        if (decoded['data'] is! List ||
             decoded['meta'] is! Map<String, dynamic>) {
           throw const FormatException('Format daftar produk tidak valid.');
         }
@@ -98,19 +82,12 @@ class ProductApiService {
       String path, Map<String, String> query) async {
     final client = _client ?? http.Client();
     try {
-      final uri = normalizeApiBaseUri(_baseUri ?? defaultAuthBaseUri())
-          .resolve(path)
-          .replace(queryParameters: query);
-      final response = await client.get(uri, headers: {
-        'Accept': 'application/json'
-      }).timeout(const Duration(seconds: 30));
-      if (response.statusCode != 200) {
-        throw const AuthFailure(
-            'Ketersediaan belum dapat dimuat. Silakan coba lagi.');
-      }
-      final json = jsonDecode(response.body);
-      if (json is! Map<String, dynamic> ||
-          json['data'] is! Map<String, dynamic>) {
+      final json = await AuthApiService(baseUri: _baseUri, client: client)
+          .request('GET', path,
+              query: query,
+              serverErrorMessage:
+                  'Ketersediaan belum dapat dimuat. Silakan coba lagi.');
+      if (json['data'] is! Map<String, dynamic>) {
         throw const FormatException('Respons ketersediaan tidak valid.');
       }
       return json['data'] as Map<String, dynamic>;

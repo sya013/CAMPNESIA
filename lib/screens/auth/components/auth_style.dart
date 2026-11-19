@@ -34,20 +34,22 @@ class CampnesiaWordmark extends StatelessWidget {
       children: [
         Icon(
           Icons.terrain_rounded,
-          color: onPhoto ? CampnesiaColors.surface : CampnesiaColors.primary,
+          color: onPhoto
+              ? Theme.of(context).colorScheme.onPrimary
+              : Theme.of(context).colorScheme.primary,
           size: 30,
         ),
         const SizedBox(width: 10),
         Flexible(
           child: Text(
             'CAMPNESIA',
-            style: TextStyle(
-              color: onPhoto ? CampnesiaColors.surface : AuthStyle.ink,
-              fontFamily: CampnesiaTypography.heading,
-              fontSize: Theme.of(context).textTheme.labelLarge?.fontSize,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2,
-            ),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: onPhoto
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : Theme.of(context).colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                ),
           ),
         ),
       ],
@@ -70,7 +72,8 @@ class MountainBackdrop extends StatelessWidget {
           excludeFromSemantics: true,
         ),
         // A single scrim keeps white copy legible over sky and clouds.
-        const ColoredBox(color: CampnesiaColors.photoScrim),
+        ColoredBox(
+            color: Theme.of(context).extension<CampnesiaBrand>()!.photoScrim),
       ],
     );
   }

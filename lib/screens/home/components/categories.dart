@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../constants.dart';
 import '../../../helper/global_state.dart';
 
 class Categories extends StatelessWidget {
@@ -18,8 +17,8 @@ class Categories extends StatelessWidget {
                 label: Text(label),
                 labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: state.selectedCategory == label
-                        ? CampnesiaColors.surface
-                        : CampnesiaColors.text),
+                        ? Theme.of(context).colorScheme.onPrimary
+                        : Theme.of(context).colorScheme.onSurface),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 selected: state.selectedCategory == label,

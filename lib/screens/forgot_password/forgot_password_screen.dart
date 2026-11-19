@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'components/forgot_pass_form.dart';
-
 class ForgotPasswordScreen extends StatelessWidget {
   static String routeName = "/forgot_password";
 
@@ -28,8 +26,6 @@ class ForgotPasswordScreen extends StatelessWidget {
                   "Pemulihan kata sandi belum terhubung ke layanan.",
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 32),
-                const ForgotPassForm(),
               ],
             ),
           ),

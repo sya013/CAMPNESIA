@@ -19,6 +19,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   late final _phone = TextEditingController(text: widget.user.phone);
   bool _busy = false;
   String? _error;
+  bool _canRetry = false;
   Map<String, String> _fieldErrors = {};
   @override
   void dispose() {
@@ -46,6 +47,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
         setState(() {
           _error = error.message;
           _fieldErrors = error.fieldErrors;
+          _canRetry = error.canRetry;
         });
       }
     } finally {
@@ -163,7 +165,11 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
               child: const Text('Batal')),
           FilledButton(
               onPressed: _busy ? null : _save,
-              child: Text(_busy ? 'Menyimpan…' : 'Simpan perubahan'))
+              child: Text(_busy
+                  ? 'Menyimpan…'
+                  : _error != null && _canRetry
+                      ? 'Coba lagi'
+                      : 'Simpan perubahan'))
         ],
       ));
 }

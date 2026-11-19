@@ -32,7 +32,7 @@ class AuthScaffold extends StatelessWidget {
     return Theme(
       data: AppTheme.authTheme(context),
       child: Scaffold(
-        backgroundColor: CampnesiaColors.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {

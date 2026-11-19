@@ -111,7 +111,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      extensions: const [layout, OrderStatusColors()],
+      extensions: const [layout, OrderStatusColors(), CampnesiaBrand()],
       fontFamily: CampnesiaTypography.family,
       textTheme: text.apply(
           bodyColor: scheme.onSurface, displayColor: scheme.onSurface),

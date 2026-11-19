@@ -19,7 +19,7 @@ class ProductDescription extends StatelessWidget {
         const SizedBox(height: 12),
         PriceText('${rupiah(product.price.round())} / hari',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: CampnesiaColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 fontFamily: CampnesiaTypography.family)),
         const SizedBox(height: 8),
         Text.rich(

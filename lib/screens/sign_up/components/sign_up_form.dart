@@ -26,6 +26,7 @@ class _SignUpFormState extends State<SignUpForm> {
   String? _notice;
   Map<String, String> _serverErrors = {};
   bool _submitting = false;
+  bool _canRetry = false;
 
   @override
   void dispose() {
@@ -64,6 +65,7 @@ class _SignUpFormState extends State<SignUpForm> {
         setState(() {
           _notice = error.message;
           _serverErrors = error.fieldErrors;
+          _canRetry = error.canRetry;
         });
       }
     } finally {
@@ -152,6 +154,10 @@ class _SignUpFormState extends State<SignUpForm> {
             ),
             const SizedBox(height: 24),
             AuthNotice(_notice),
+            if (_notice != null && _canRetry)
+              TextButton(
+                  onPressed: _submitting ? null : _submit,
+                  child: const Text('Coba lagi')),
             AuthSubmitButton(
               loading: _submitting,
               onSubmit: _submit,

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../constants.dart';
-
 class OtpForm extends StatefulWidget {
   const OtpForm({
     Key? key,
@@ -50,12 +48,12 @@ class _OtpFormState extends State<OtpForm> {
               SizedBox(
                 width: 60,
                 child: TextFormField(
-                  autofocus: true,
+                  enabled: false,
                   obscureText: true,
                   style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  decoration: otpInputDecoration,
+                  decoration: const InputDecoration(labelText: 'Digit 1'),
                   onChanged: (value) {
                     nextField(value, pin2FocusNode);
                   },
@@ -65,11 +63,12 @@ class _OtpFormState extends State<OtpForm> {
                 width: 60,
                 child: TextFormField(
                   focusNode: pin2FocusNode,
+                  enabled: false,
                   obscureText: true,
                   style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  decoration: otpInputDecoration,
+                  decoration: const InputDecoration(labelText: 'Digit 2'),
                   onChanged: (value) => nextField(value, pin3FocusNode),
                 ),
               ),
@@ -77,11 +76,12 @@ class _OtpFormState extends State<OtpForm> {
                 width: 60,
                 child: TextFormField(
                   focusNode: pin3FocusNode,
+                  enabled: false,
                   obscureText: true,
                   style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  decoration: otpInputDecoration,
+                  decoration: const InputDecoration(labelText: 'Digit 3'),
                   onChanged: (value) => nextField(value, pin4FocusNode),
                 ),
               ),
@@ -89,11 +89,12 @@ class _OtpFormState extends State<OtpForm> {
                 width: 60,
                 child: TextFormField(
                   focusNode: pin4FocusNode,
+                  enabled: false,
                   obscureText: true,
                   style: Theme.of(context).textTheme.headlineSmall,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  decoration: otpInputDecoration,
+                  decoration: const InputDecoration(labelText: 'Digit 4'),
                   onChanged: (value) {
                     if (value.length == 1) {
                       pin4FocusNode!.unfocus();
@@ -109,6 +110,8 @@ class _OtpFormState extends State<OtpForm> {
             onPressed: null,
             child: Text("Lanjutkan"),
           ),
+          const Text(
+              'Verifikasi belum tersedia karena layanan OTP belum terhubung.'),
         ],
       ),
     );

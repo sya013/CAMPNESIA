@@ -28,7 +28,7 @@ class HomeScreen extends StatelessWidget {
     return Theme(
       data: AppTheme.commerceTheme(context),
       child: Scaffold(
-        backgroundColor: CampnesiaColors.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         body: SafeArea(
           child: SingleChildScrollView(
             key: const PageStorageKey('home-scroll'),
@@ -78,11 +78,9 @@ class HomeScreen extends StatelessWidget {
                                   style:
                                       Theme.of(context).textTheme.titleMedium),
                               const SizedBox(height: 8),
-                              const Text(
+                              Text(
                                   'Pilih alat, tentukan tanggal ambil dan kembali, lalu ajukan sewa. Admin akan memeriksa pesananmu.',
-                                  style: TextStyle(
-                                      color: CampnesiaColors.muted,
-                                      height: 1.6)),
+                                  style: Theme.of(context).textTheme.bodySmall),
                             ],
                           ),
                         ),
@@ -113,7 +111,8 @@ class _ServiceNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 17, color: CampnesiaColors.muted),
+        Icon(icon,
+            size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
         const SizedBox(width: 8),
         Flexible(
             child: Text(text,

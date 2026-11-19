@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../auth/auth_repository.dart';
 import '../../components/product_grid.dart';
 import '../../components/cart_button.dart';
 import '../../components/data_state.dart';
@@ -43,10 +44,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
           await context.read<GlobalState>().availableProducts(start, end);
       if (!mounted || request != _request) return;
       setState(() => _availableProducts = products);
-    } catch (_) {
+    } catch (error) {
       if (!mounted || request != _request) return;
-      setState(() => _filterError =
-          'Peralatan yang tersedia belum dapat dimuat. Periksa koneksi lalu coba lagi.');
+      setState(() => _filterError = error is AuthFailure
+          ? error.message
+          : 'Peralatan yang tersedia belum dapat dimuat. Coba lagi.');
     } finally {
       if (mounted && request == _request) {
         setState(() => _filterLoading = false);

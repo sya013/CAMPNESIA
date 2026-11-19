@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../constants.dart';
-
 class ProfilePic extends StatelessWidget {
   const ProfilePic({super.key, this.name = 'Penyewa', this.size = 72});
   final String name;
@@ -9,7 +7,7 @@ class ProfilePic extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
         radius: size / 2,
-        backgroundColor: CampnesiaColors.softGreen,
+        backgroundColor: Theme.of(context).colorScheme.secondary,
         child: Text(
             name.trim().isEmpty
                 ? 'P'
@@ -21,6 +19,6 @@ class ProfilePic extends StatelessWidget {
                             size /
                             92,
                     fontWeight: FontWeight.w700,
-                    color: CampnesiaColors.primary)),
+                    color: Theme.of(context).colorScheme.primary)),
       );
 }

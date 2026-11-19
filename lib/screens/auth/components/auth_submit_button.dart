@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../constants.dart';
 import 'auth_style.dart';
 
 /// Shows progress only while the supplied action is actually pending.
@@ -57,8 +56,10 @@ class _AuthSubmitButtonState extends State<AuthSubmitButton> {
               liveRegion: true,
               child: Text(
                 _error!,
-                style:
-                    const TextStyle(color: CampnesiaColors.error, height: 1.5),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.error),
               ),
             ),
           ),
@@ -68,7 +69,7 @@ class _AuthSubmitButtonState extends State<AuthSubmitButton> {
             style: AuthStyle.primaryButton(context),
             onPressed: busy ? null : _submit,
             child: busy
-                ? const Wrap(
+                ? Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 12,
@@ -79,11 +80,12 @@ class _AuthSubmitButtonState extends State<AuthSubmitButton> {
                           dimension: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: CampnesiaColors.muted,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
-                      Text('Memproses…'),
+                      const Text('Memproses…'),
                     ],
                   )
                 : Text(widget.label),

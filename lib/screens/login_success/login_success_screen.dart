@@ -12,7 +12,8 @@ class LoginSuccessScreen extends StatelessWidget {
         leading: const SizedBox(),
         title: const Text("Berhasil masuk"),
       ),
-      body: Column(
+      body: SingleChildScrollView(
+          child: Column(
         children: [
           const SizedBox(height: 16),
           Image.asset(
@@ -24,7 +25,7 @@ class LoginSuccessScreen extends StatelessWidget {
             "Berhasil masuk",
             style: Theme.of(context).textTheme.headlineLarge,
           ),
-          const Spacer(),
+          const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: ElevatedButton(
@@ -34,9 +35,9 @@ class LoginSuccessScreen extends StatelessWidget {
               child: const Text("Kembali ke beranda"),
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: 24),
         ],
-      ),
+      )),
     );
   }
 }

@@ -5,7 +5,6 @@ import '../../../auth/auth_controller.dart';
 import '../../../auth/auth_repository.dart';
 import '../../auth/components/auth_field.dart';
 import '../../auth/components/auth_scaffold.dart';
-import '../../auth/components/auth_style.dart';
 import '../../auth/components/auth_submit_button.dart';
 import '../../init_screen.dart';
 import '../../sign_up/sign_up_screen.dart';
@@ -24,6 +23,7 @@ class _SignFormState extends State<SignForm> {
   final _password = TextEditingController();
   String? _notice;
   bool _submitting = false;
+  bool _canRetry = false;
 
   @override
   void initState() {
@@ -53,7 +53,27 @@ class _SignFormState extends State<SignForm> {
         (route) => false,
       );
     } on AuthFailure catch (error) {
-      if (mounted) setState(() => _notice = error.message);
+      if (mounted) {
+        setState(() {
+          _notice = error.message;
+          _canRetry = error.canRetry;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  Future<void> _retrySession() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+    final auth = context.read<AuthController>();
+    try {
+      await auth.retryRestoreSession();
+      if (mounted && auth.isSignedIn) {
+        Navigator.pushNamedAndRemoveUntil(
+            context, InitScreen.routeName, (_) => false);
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -78,11 +98,15 @@ class _SignFormState extends State<SignForm> {
                 padding: const EdgeInsets.only(bottom: 24),
                 child: Semantics(
                   liveRegion: true,
-                  child: const Text('Akun berhasil dibuat. Silakan masuk.',
-                      style: TextStyle(color: AuthStyle.ink, height: 1.5)),
+                  child: Text('Akun berhasil dibuat. Silakan masuk.',
+                      style: Theme.of(context).textTheme.bodyMedium),
                 ),
               ),
             AuthNotice(auth.startupNotice),
+            if (auth.canRetryRestore)
+              TextButton(
+                  onPressed: _submitting ? null : _retrySession,
+                  child: const Text('Coba lagi')),
             AuthField(
               label: 'Email',
               hint: 'nama@email.com',
@@ -104,6 +128,10 @@ class _SignFormState extends State<SignForm> {
             ),
             const SizedBox(height: 16),
             AuthNotice(_notice),
+            if (_notice != null && _canRetry)
+              TextButton(
+                  onPressed: _submitting ? null : _submit,
+                  child: const Text('Coba lagi')),
             AuthSubmitButton(
               loading: _submitting,
               onSubmit: _submit,

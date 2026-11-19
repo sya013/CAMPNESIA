@@ -53,7 +53,8 @@ class _SearchFieldState extends State<SearchField> {
       decoration: InputDecoration(
         hintText: 'Cari tenda, carrier, atau alat camping',
         hintStyle: Theme.of(context).textTheme.bodySmall,
-        prefixIcon: const Icon(Icons.search, color: CampnesiaColors.muted),
+        prefixIcon: Icon(Icons.search,
+            color: Theme.of(context).colorScheme.onSurfaceVariant),
         suffixIcon: query.isEmpty
             ? null
             : IconButton(
@@ -61,14 +62,14 @@ class _SearchFieldState extends State<SearchField> {
                 onPressed: () => _store.setSearchQuery(''),
                 icon: const Icon(Icons.close, size: 18)),
         filled: true,
-        fillColor: CampnesiaColors.panel,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
         contentPadding:
             const EdgeInsets.symmetric(vertical: 20, horizontal: 18),
         enabledBorder: border,
         border: border,
         focusedBorder: border.copyWith(
-            borderSide:
-                const BorderSide(color: CampnesiaColors.primary, width: 1.5)),
+            borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary, width: 1.5)),
       ),
     );
   }

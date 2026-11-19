@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../constants.dart';
-
 class ProfileMenu extends StatelessWidget {
   const ProfileMenu(
       {super.key,
@@ -17,7 +15,7 @@ class ProfileMenu extends StatelessWidget {
   final Color? textColor;
   @override
   Widget build(BuildContext context) => Material(
-      color: Colors.transparent,
+      type: MaterialType.transparency,
       child: ListTile(
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -35,8 +33,8 @@ class ProfileMenu extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(subtitle!,
                     style: Theme.of(context).textTheme.bodySmall)),
-        trailing: const Icon(Icons.chevron_right,
-            size: 20, color: CampnesiaColors.muted),
+        trailing: Icon(Icons.chevron_right,
+            size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
         onTap: press,
       ));
 }

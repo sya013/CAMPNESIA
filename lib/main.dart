@@ -13,9 +13,9 @@ import 'helper/global_state.dart';
 import 'helper/product_api_service.dart';
 import 'helper/rental_repository.dart';
 import 'models/Product.dart';
-import 'constants.dart';
 import 'routes.dart';
 import 'screens/init_screen.dart';
+import 'screens/sign_in/sign_in_screen.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -28,17 +28,16 @@ Future<void> main() async {
   runApp(
     FutureBuilder<void>(
       future: auth.initialize(),
-      builder: (_, snapshot) => snapshot.connectionState == ConnectionState.done
-          ? AppSessionScope(auth: auth)
-          : const MaterialApp(
-              debugShowCheckedModeBanner: false,
-              home: Scaffold(
-                backgroundColor: CampnesiaColors.background,
-                body: Center(
-                    child: CircularProgressIndicator(
-                        color: CampnesiaColors.primary)),
-              ),
-            ),
+      builder: (context, snapshot) =>
+          snapshot.connectionState == ConnectionState.done
+              ? AppSessionScope(auth: auth)
+              : MaterialApp(
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.lightTheme(context),
+                  home: const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  ),
+                ),
     ),
   );
 }
@@ -81,14 +80,49 @@ class AppSessionScope extends StatelessWidget {
   }
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final AuthController _auth;
+  int _handledExpiry = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read<AuthController>();
+    _auth.addListener(_sessionChanged);
+    _sessionChanged();
+  }
+
+  void _sessionChanged() {
+    if (_handledExpiry == _auth.expiryVersion) return;
+    _handledExpiry = _auth.expiryVersion;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _auth.isSignedIn) return;
+      // Reset cart synchronously too, before the next protected route builds.
+      context.read<GlobalState>().setSessionUser(null);
+      _navigatorKey.currentState
+          ?.pushNamedAndRemoveUntil(SignInScreen.routeName, (_) => false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _auth.removeListener(_sessionChanged);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final signedIn = context.read<AuthController>().isSignedIn;
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
       title: 'CAMPNESIA',
       locale: const Locale('id', 'ID'),
@@ -106,7 +140,7 @@ class MyApp extends StatelessWidget {
         final size =
             Size(bounds.maxWidth.clamp(0, 430).toDouble(), bounds.maxHeight);
         return ColoredBox(
-          color: CampnesiaColors.panel,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
           child: Align(
             alignment: Alignment.topCenter,
             child: SizedBox(

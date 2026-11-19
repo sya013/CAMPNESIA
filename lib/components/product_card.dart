@@ -46,7 +46,7 @@ class ProductCard extends StatelessWidget {
       child: Tooltip(
         message: 'Lihat detail ${product.title}',
         child: Material(
-          color: CampnesiaColors.panel,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
           borderRadius: context.layout.cardRadius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(

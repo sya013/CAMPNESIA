@@ -25,6 +25,21 @@ abstract final class CampnesiaTypography {
 }
 
 @immutable
+class CampnesiaBrand extends ThemeExtension<CampnesiaBrand> {
+  const CampnesiaBrand({this.photoScrim = CampnesiaColors.photoScrim});
+  final Color photoScrim;
+  @override
+  CampnesiaBrand copyWith({Color? photoScrim}) =>
+      CampnesiaBrand(photoScrim: photoScrim ?? this.photoScrim);
+  @override
+  CampnesiaBrand lerp(covariant CampnesiaBrand? other, double t) =>
+      other == null
+          ? this
+          : CampnesiaBrand(
+              photoScrim: Color.lerp(photoScrim, other.photoScrim, t)!);
+}
+
+@immutable
 class CampnesiaLayout extends ThemeExtension<CampnesiaLayout> {
   const CampnesiaLayout({this.card = 20, this.control = 12, this.unit = 4});
   final double card, control, unit;

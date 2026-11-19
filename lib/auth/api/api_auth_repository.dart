@@ -15,6 +15,7 @@ export '../../config/api_config.dart' show defaultAuthBaseUri;
 class ApiAuthRepository
     implements
         AuthRepository,
+        SessionExpiryRepository,
         ProfileRepository,
         RentalRepository,
         PaymentRepository,
@@ -35,6 +36,12 @@ class ApiAuthRepository
   final SessionTokenStore tokenStore;
   bool get useCookies => _api.useCookies;
   String? _token;
+  int _sessionVersion = 0;
+  bool _sessionActive = false;
+  Future<void>? _expiring;
+  bool _tokenCleanupPending = false;
+  @override
+  void Function()? onSessionExpired;
 
   @override
   bool get isDemo => false;
@@ -47,8 +54,7 @@ class ApiAuthRepository
   Future<Order> submitPayment(String orderId, int amount, Uint8List proof,
       String filename, String requestKey,
       {void Function(int sent, int total)? onProgress}) async {
-    final response = await _api.request('UPLOAD', 'orders/$orderId/payments',
-        token: _token,
+    final response = await _request('UPLOAD', 'orders/$orderId/payments',
         proof: proof,
         filename: filename,
         onProgress: onProgress,
@@ -61,8 +67,44 @@ class ApiAuthRepository
       (await _request('GET', 'pickup-info'))['data'] as Map<String, dynamic>);
 
   Future<Map<String, dynamic>> _request(String method, String path,
-          {Map<String, dynamic>? body, String? token}) =>
-      _api.request(method, path, body: body, token: token ?? _token);
+      {Map<String, dynamic>? body,
+      String? token,
+      Uint8List? proof,
+      String? filename,
+      void Function(int sent, int total)? onProgress}) async {
+    final version = _sessionVersion;
+    final protected = path != 'login' && path != 'register' && _sessionActive;
+    try {
+      return await _api.request(method, path,
+          body: body,
+          token: token ?? _token,
+          proof: proof,
+          filename: filename,
+          onProgress: onProgress);
+    } on AuthFailure catch (error) {
+      if (protected && error.statusCode == 401) {
+        if (version == _sessionVersion && _sessionActive) {
+          _sessionActive = false;
+          _token = null;
+          _sessionVersion++;
+          _expiring = _expireSession();
+        }
+        await _expiring;
+        throw const AuthFailure(sessionExpiredMessage, statusCode: 401);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _expireSession() async {
+    try {
+      if (!useCookies) await tokenStore.clear();
+    } catch (_) {
+      _tokenCleanupPending = true;
+    } finally {
+      onSessionExpired?.call();
+    }
+  }
 
   AuthUser _user(Map<String, dynamic> data) {
     final nested = data['data'];
@@ -91,12 +133,12 @@ class ApiAuthRepository
       _token = await tokenStore.read();
       if (_token == null) return null;
     }
+    _sessionActive = true;
+    _sessionVersion++;
     try {
       return _user(await _request('GET', 'user'));
     } on AuthFailure catch (error) {
       if (error.statusCode != 401) rethrow;
-      _token = null;
-      if (!useCookies) await tokenStore.clear();
       return null;
     }
   }
@@ -173,11 +215,22 @@ class ApiAuthRepository
 
   @override
   Future<AuthUser> signIn(String email, String password) async {
+    await _expiring;
+    if (_tokenCleanupPending) {
+      try {
+        await tokenStore.clear();
+        _tokenCleanupPending = false;
+      } catch (_) {
+        throw const AuthFailure(
+            'Sesi lama belum dapat dihapus. Silakan coba lagi.');
+      }
+    }
     final data = await _request('POST', 'login', body: {
       'email': email.trim().toLowerCase(),
       'password': password,
     });
     final user = _user(data);
+    await _expiring;
     if (!useCookies) {
       final payload = data['data'];
       final token = payload is Map<String, dynamic> ? payload['token'] : null;
@@ -185,6 +238,8 @@ class ApiAuthRepository
       if (token is! String || token.isEmpty) {
         throw const AuthFailure('Sesi dari layanan tidak valid.');
       }
+      _sessionVersion++;
+      _sessionActive = false;
       try {
         await tokenStore.write(token);
       } catch (_) {
@@ -195,7 +250,10 @@ class ApiAuthRepository
             'Sesi belum dapat disimpan. Silakan coba lagi.');
       }
       _token = token;
+    } else {
+      _sessionVersion++;
     }
+    _sessionActive = true;
     return user;
   }
 
@@ -204,5 +262,7 @@ class ApiAuthRepository
     await _request('POST', 'logout');
     if (!useCookies) await tokenStore.clear();
     _token = null;
+    _sessionActive = false;
+    _sessionVersion++;
   }
 }

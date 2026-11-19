@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../constants.dart';
 import 'components/complete_profile_form.dart';
 
 class CompleteProfileScreen extends StatelessWidget {
@@ -22,7 +21,8 @@ class CompleteProfileScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 16),
-                  const Text("Lengkapi profil", style: headingStyle),
+                  Text("Lengkapi profil",
+                      style: Theme.of(context).textTheme.headlineSmall),
                   const Text(
                     "Lengkapi informasi profil Anda.",
                     textAlign: TextAlign.center,

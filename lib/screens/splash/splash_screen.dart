@@ -19,7 +19,7 @@ class SplashScreen extends StatelessWidget {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: AuthStyle.ink,
+          backgroundColor: Theme.of(context).colorScheme.onSurface,
           body: Stack(
             children: [
               // Decorative layers never participate in button hit testing.
@@ -111,15 +111,20 @@ class SplashScreen extends StatelessWidget {
                                             OutlinedButton(
                                               style: OutlinedButton.styleFrom(
                                                 foregroundColor:
-                                                    CampnesiaColors.text,
+                                                    Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurface,
                                                 backgroundColor:
-                                                    CampnesiaColors.surface,
+                                                    Theme.of(context)
+                                                        .colorScheme
+                                                        .surface,
                                                 minimumSize: const Size(0, 50),
                                                 padding:
                                                     const EdgeInsets.all(14),
-                                                side: const BorderSide(
-                                                  color:
-                                                      CampnesiaColors.surface,
+                                                side: BorderSide(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .surface,
                                                 ),
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius: context

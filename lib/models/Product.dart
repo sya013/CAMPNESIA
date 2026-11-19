@@ -20,7 +20,7 @@ class Product {
     required this.title,
     required this.price,
     required this.description,
-    this.category = 'Peralatan Camping',
+    this.category = 'Peralatan camping',
     this.stock = 0,
   });
 
@@ -35,8 +35,8 @@ class Product {
       price: (json['price_per_day'] as num).toDouble(),
       stock: (json['stock'] as num).toInt(),
       category: categoryData is Map<String, dynamic>
-          ? ((categoryData['name'] as String?) ?? 'Peralatan Camping')
-          : 'Peralatan Camping',
+          ? ((categoryData['name'] as String?) ?? 'Peralatan camping')
+          : 'Peralatan camping',
       images: imageUrl is String && imageUrl.isNotEmpty
           ? [imageUrl]
           : const <String>[],
@@ -55,8 +55,8 @@ List<Product> demoProducts = [
     images: [
       'https://images.unsplash.com/photo-1722607731903-8acef3480796?auto=format&fit=crop&w=900&q=80',
     ],
-    colors: [const Color(0xFFF6625E), const Color(0xFF836DB8)],
-    title: 'Tenda Camping 4 Orang',
+    colors: const [],
+    title: 'Tenda camping 4 orang',
     category: 'Tenda',
     price: 75000,
     stock: 8,
@@ -70,8 +70,8 @@ List<Product> demoProducts = [
     images: [
       'https://images.unsplash.com/photo-1721804979141-fe6c884b690b?auto=format&fit=crop&w=900&q=80',
     ],
-    colors: [const Color(0xFFDECB9C), Colors.white],
-    title: 'Carrier Gunung 60L',
+    colors: const [],
+    title: 'Carrier gunung 60L',
     category: 'Carrier',
     price: 45000,
     stock: 12,
@@ -84,9 +84,9 @@ List<Product> demoProducts = [
     images: [
       'https://images.unsplash.com/photo-1698731048404-1c12d7189e48?auto=format&fit=crop&w=900&q=80',
     ],
-    colors: [const Color(0xFFF6625E), const Color(0xFF836DB8)],
-    title: 'Sleeping Bag',
-    category: 'Perlengkapan Tidur',
+    colors: const [],
+    title: 'Kantong tidur',
+    category: 'Perlengkapan tidur',
     price: 25000,
     stock: 15,
     description: 'Kantong tidur hangat dan ringan untuk berkemah.',
@@ -99,12 +99,12 @@ List<Product> demoProducts = [
     images: [
       'https://images.unsplash.com/photo-1768146336032-c1ead0b55d34?auto=format&fit=crop&w=900&q=80',
     ],
-    colors: [const Color(0xFF836DB8), Colors.white],
-    title: 'Kompor Portable',
+    colors: const [],
+    title: 'Kompor portabel',
     category: 'Aksesori',
     price: 30000,
     stock: 6,
-    description: 'Kompor gas portable ringkas untuk kebutuhan memasak di alam.',
+    description: 'Kompor gas portabel ringkas untuk kebutuhan memasak di alam.',
     rating: 4.4,
     isFavourite: true,
   ),

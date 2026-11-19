@@ -11,16 +11,24 @@ import 'auth_http_client.dart';
 
 /// JSON transport only; repositories own session storage and model mapping.
 class AuthApiService {
-  AuthApiService({Uri? baseUri, http.Client? client, this.useCookies = false})
+  AuthApiService(
+      {Uri? baseUri,
+      http.Client? client,
+      this.useCookies = false,
+      this.timeout = const Duration(seconds: 30)})
       : baseUri = normalizeApiBaseUri(baseUri ?? defaultAuthBaseUri()),
         client = client ?? createAuthHttpClient();
 
   final Uri baseUri;
   final http.Client client;
   final bool useCookies;
+  final Duration timeout;
 
   Future<Map<String, dynamic>> request(String method, String path,
       {Map<String, dynamic>? body,
+      Map<String, String>? query,
+      String serverErrorMessage =
+          'Layanan sedang bermasalah. Coba lagi sebentar, ya.',
       String? token,
       Uint8List? proof,
       void Function(int sent, int total)? onProgress,
@@ -31,7 +39,9 @@ class AuthApiService {
       if (!useCookies && token != null) 'Authorization': 'Bearer $token',
     };
     try {
-      final uri = baseUri.resolve(path);
+      final resolved = baseUri.resolve(path);
+      final uri =
+          query == null ? resolved : resolved.replace(queryParameters: query);
       final encoded = body == null ? null : jsonEncode(body);
       final response = await (switch (method.toUpperCase()) {
         'GET' => client.get(uri, headers: headers),
@@ -40,17 +50,14 @@ class AuthApiService {
         'UPLOAD' => _upload(uri, headers, body!, proof!, filename!, onProgress),
         _ => throw ArgumentError('Metode HTTP tidak didukung.'),
       })
-          .timeout(const Duration(seconds: 30));
+          .timeout(timeout);
       if (response.statusCode >= 500) {
         throw AuthFailure(
-          'Layanan sedang bermasalah. Coba lagi sebentar, ya.',
+          serverErrorMessage,
           statusCode: response.statusCode,
         );
       }
-      final data = response.body.isEmpty
-          ? <String, dynamic>{}
-          : jsonDecode(response.body);
-      if (data is! Map<String, dynamic>) throw const FormatException();
+      final data = _decode(response);
       if (response.statusCode >= 400) {
         if (response.statusCode == 422 && data['code'] == 'stock_unavailable') {
           throw StockUnavailableFailure.fromJson(data);
@@ -58,15 +65,15 @@ class AuthApiService {
         final errors = data['errors'];
         throw AuthFailure(
           data['message'] is String
-              ? data['message'] as String
+              ? _message(data['message'] as String)
               : 'Permintaan belum dapat diproses.',
           statusCode: response.statusCode,
           fieldErrors: errors is Map
               ? errors.map((key, value) => MapEntry(
                   key.toString(),
-                  value is List
+                  _message(value is List
                       ? value.map((message) => message.toString()).join('\n')
-                      : value.toString()))
+                      : value.toString())))
               : const {},
         );
       }
@@ -80,6 +87,28 @@ class AuthApiService {
     } catch (_) {
       throw const AuthFailure(
           'Tidak dapat terhubung ke layanan. Periksa koneksi lalu coba lagi.');
+    }
+  }
+
+  String _message(String value) => value
+      .replaceAll(RegExp(r'\bSurel\b'), 'Email')
+      .replaceAll(RegExp(r'\bsurel\b'), 'email')
+      .replaceAll(RegExp(r'\bPassword\b'), 'Kata sandi')
+      .replaceAll(RegExp(r'\bpassword\b'), 'kata sandi');
+
+  Map<String, dynamic> _decode(http.Response response) {
+    try {
+      final data = response.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(response.body);
+      if (data is! Map<String, dynamic>) throw const FormatException();
+      return data;
+    } on FormatException {
+      // An invalid error body must not hide the HTTP authentication status.
+      if (response.statusCode == 401) {
+        throw const AuthFailure('Silakan masuk kembali.', statusCode: 401);
+      }
+      rethrow;
     }
   }
 

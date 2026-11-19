@@ -23,16 +23,15 @@ class HomeHeader extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.all(context.layout.space(3)),
                   decoration: BoxDecoration(
-                      border: Border.all(color: CampnesiaColors.border),
+                      border: Border.all(
+                          color: Theme.of(context).colorScheme.outline),
                       borderRadius: context.layout.cardRadius),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.terrain_rounded,
-                        size: 18, color: CampnesiaColors.primary),
+                    Icon(Icons.terrain_rounded,
+                        size: 18, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: 7),
                     Flexible(
                         child: Text('CAMPNESIA',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: Theme.of(context)
                                 .textTheme
                                 .bodySmall
@@ -42,7 +41,9 @@ class HomeHeader extends StatelessWidget {
                                         .labelSmall
                                         ?.fontSize,
                                     fontFamily: CampnesiaTypography.heading,
-                                    color: CampnesiaColors.text))),
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface))),
                   ]),
                 ))),
         const SizedBox(width: 8),
@@ -54,10 +55,10 @@ class HomeHeader extends StatelessWidget {
                 Navigator.pushNamed(context, ProfileScreen.routeName),
             icon: CircleAvatar(
                 radius: 19,
-                backgroundColor: CampnesiaColors.softGreen,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 child: Text(name.characters.first.toUpperCase(),
                     style: TextStyle(
-                        color: CampnesiaColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                         fontSize:
                             Theme.of(context).textTheme.titleMedium?.fontSize,
                         fontWeight: FontWeight.w600)))),

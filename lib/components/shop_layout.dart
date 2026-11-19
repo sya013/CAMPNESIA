@@ -29,7 +29,7 @@ class ShopPage extends StatelessWidget {
               automaticallyImplyLeading: !embedded,
               actions: actions),
           bottomNavigationBar: bottomNavigationBar,
-          backgroundColor: CampnesiaColors.background,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           body: SafeArea(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -78,7 +78,7 @@ class ShopEmptyState extends StatelessWidget {
             child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Column(children: [
-            Icon(icon, size: 40, color: CampnesiaColors.primary),
+            Icon(icon, size: 40, color: Theme.of(context).colorScheme.primary),
             SizedBox(height: context.layout.space(5)),
             Text(title,
                 textAlign: TextAlign.center,

@@ -175,7 +175,11 @@ class ProfileScreen extends StatelessWidget {
                           }
                         }
                       },
-                child: Text(busy ? 'Keluar…' : 'Keluar'),
+                child: Text(busy
+                    ? 'Keluar…'
+                    : error != null
+                        ? 'Coba lagi'
+                        : 'Keluar'),
               ),
             ],
           );

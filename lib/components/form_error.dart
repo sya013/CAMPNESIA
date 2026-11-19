@@ -28,7 +28,7 @@ class FormError extends StatelessWidget {
         const SizedBox(
           width: 10,
         ),
-        Text(error),
+        Expanded(child: Text(error)),
       ],
     );
   }

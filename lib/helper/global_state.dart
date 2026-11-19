@@ -163,8 +163,9 @@ class GlobalState extends ChangeNotifier {
     } catch (error) {
       if (_disposed) return;
 
-      _productsError =
-          'Produk belum dapat dimuat. Periksa koneksi backend lalu coba lagi.';
+      _productsError = error is AuthFailure
+          ? error.message
+          : 'Produk belum dapat dimuat. Silakan coba lagi.';
 
       if (kDebugMode) {
         debugPrint('Gagal memuat produk: $error');
