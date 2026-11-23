@@ -1,0 +1,2118 @@
+{
+  "source_repository": "C:\\hehe\\campnesia\\CAMPNESIA",
+  "backup": "C:\\hehe\\campnesia\\workspace-backups\\campnesia-workspace-backup-20261122-183833-WIB\\03-git-comparison",
+  "source_branch": "update-campnesia-flutter-laravel",
+  "base_commit": "93723b6155405ac1a22a0812d4410c518f309a14",
+  "ahead_commits": [
+    "93723b6155405ac1a22a0812d4410c518f309a14 Ubah nama model Flutter menjadi snake_case dan catat verifikasi tahap 5b",
+    "89d58f4139def286247b5e40c14ada0f22094f15 Tangani sesi berakhir, pemulihan jaringan, dan audit Flutter tahap 5b"
+  ],
+  "modified_entries": 15,
+  "untracked_entries": 6,
+  "untracked_files": 219,
+  "entries": [
+    {
+      "path": "lib/auth/api/api_auth_repository.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 8807,
+      "sha256": "1a9fb01e12883912b2a925ea2f7207c2ec82858409ff963a605107c2fdddfa7f",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/auth/api/api_auth_repository.dart",
+          "status": " M",
+          "bytes": 8807,
+          "sha256": "1a9fb01e12883912b2a925ea2f7207c2ec82858409ff963a605107c2fdddfa7f",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/auth/api/auth_api_service.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 5289,
+      "sha256": "c2c82131d7ffa7d34ee35319741b49566cf23aba082d87a1efb617eafe1a9d17",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/auth/api/auth_api_service.dart",
+          "status": " M",
+          "bytes": 5289,
+          "sha256": "c2c82131d7ffa7d34ee35319741b49566cf23aba082d87a1efb617eafe1a9d17",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/auth/auth_controller.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 5358,
+      "sha256": "8c2a70ae8ef2b80d8d282790d6d4023cc81813931a59540ac051912f3e3daa03",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/auth/auth_controller.dart",
+          "status": " M",
+          "bytes": 5358,
+          "sha256": "8c2a70ae8ef2b80d8d282790d6d4023cc81813931a59540ac051912f3e3daa03",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/auth/auth_repository.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 2019,
+      "sha256": "60e44351b3d0edb4cb30fffed47525a0f0ed9c92a1cb77e3212bbe55eacf132e",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/auth/auth_repository.dart",
+          "status": " M",
+          "bytes": 2019,
+          "sha256": "60e44351b3d0edb4cb30fffed47525a0f0ed9c92a1cb77e3212bbe55eacf132e",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/models/order.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 8993,
+      "sha256": "5896a1bba2aa01cbcba7f7e26fa3c00d5bd9fb0920ed4e38eee7230d2356ae3b",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/models/order.dart",
+          "status": " M",
+          "bytes": 8993,
+          "sha256": "5896a1bba2aa01cbcba7f7e26fa3c00d5bd9fb0920ed4e38eee7230d2356ae3b",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/routes.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 3272,
+      "sha256": "16f2af3f0fd9e89f9f35b941755e8081f6e6de777af3b62727f5a3c4609a86d7",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/routes.dart",
+          "status": " M",
+          "bytes": 3272,
+          "sha256": "16f2af3f0fd9e89f9f35b941755e8081f6e6de777af3b62727f5a3c4609a86d7",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/screens/auth/components/auth_field.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 7206,
+      "sha256": "4502e38b689f563cdc6d41edc315d75600a4400e0bb5c7480a50e5ca00b5b41d",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/screens/auth/components/auth_field.dart",
+          "status": " M",
+          "bytes": 7206,
+          "sha256": "4502e38b689f563cdc6d41edc315d75600a4400e0bb5c7480a50e5ca00b5b41d",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/screens/auth/components/auth_scaffold.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 6553,
+      "sha256": "7b45075cc37cb5e1202b0df659f68140c9645fe97add4a4c6823ffa863bca2d4",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/screens/auth/components/auth_scaffold.dart",
+          "status": " M",
+          "bytes": 6553,
+          "sha256": "7b45075cc37cb5e1202b0df659f68140c9645fe97add4a4c6823ffa863bca2d4",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/screens/forgot_password/forgot_password_screen.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 5272,
+      "sha256": "9fab70b2ea07decdbbc0fb3ba8d897b9d7a94c5c1b07211dedd2f2d3073c3466",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/screens/forgot_password/forgot_password_screen.dart",
+          "status": " M",
+          "bytes": 5272,
+          "sha256": "9fab70b2ea07decdbbc0fb3ba8d897b9d7a94c5c1b07211dedd2f2d3073c3466",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/screens/orders/order_detail_screen.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 21117,
+      "sha256": "52a134bc7b356952c93bcc2a3fd78270dd5bd85fdf6b77867aff33584488ddec",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/screens/orders/order_detail_screen.dart",
+          "status": " M",
+          "bytes": 21117,
+          "sha256": "52a134bc7b356952c93bcc2a3fd78270dd5bd85fdf6b77867aff33584488ddec",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/screens/profile/profile_screen.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 7775,
+      "sha256": "bd12a42de1c998cb14b7cb17afafb789f44077c8f9883ee3bea975a735298d87",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/screens/profile/profile_screen.dart",
+          "status": " M",
+          "bytes": 7775,
+          "sha256": "bd12a42de1c998cb14b7cb17afafb789f44077c8f9883ee3bea975a735298d87",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/screens/sign_in/components/sign_form.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 5308,
+      "sha256": "40ec5f5d21f698f61ae8444166552d9aaa7bc8a4b466fab53bdb7457bc802083",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/screens/sign_in/components/sign_form.dart",
+          "status": " M",
+          "bytes": 5308,
+          "sha256": "40ec5f5d21f698f61ae8444166552d9aaa7bc8a4b466fab53bdb7457bc802083",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "pubspec.yaml",
+      "status": " M",
+      "kind": "file",
+      "bytes": 4324,
+      "sha256": "a5fe326e7e1f354db1c6e9cc3e58423fb25cb9ed945a1b4b61d690bda7188b33",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "pubspec.yaml",
+          "status": " M",
+          "bytes": 4324,
+          "sha256": "a5fe326e7e1f354db1c6e9cc3e58423fb25cb9ed945a1b4b61d690bda7188b33",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "test/auth_stage5_test.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 12730,
+      "sha256": "fd4dd6e36c9a60ec1c785e9996b7541dd10ab3328f569d7c80593e48dff3427a",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "test/auth_stage5_test.dart",
+          "status": " M",
+          "bytes": 12730,
+          "sha256": "fd4dd6e36c9a60ec1c785e9996b7541dd10ab3328f569d7c80593e48dff3427a",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "test/session_offline_stage5b_test.dart",
+      "status": " M",
+      "kind": "file",
+      "bytes": 17158,
+      "sha256": "d3743a85458469688fee437d1fecad492a6eaa26de65fdc509fe57208cd17df6",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "test/session_offline_stage5b_test.dart",
+          "status": " M",
+          "bytes": 17158,
+          "sha256": "d3743a85458469688fee437d1fecad492a6eaa26de65fdc509fe57208cd17df6",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "assets/images/gambar alat camping/",
+      "status": "??",
+      "kind": "directory",
+      "bytes": 19878898,
+      "sha256": "ab2ae9062a10facbfd5fbc0bb853280c7ec1fd8bf8f0d9518608088165a5ef5e",
+      "hash_kind": "inventory_digest",
+      "files": [
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Capitan.jpg",
+          "status": "??",
+          "bytes": 17744,
+          "sha256": "4136ab81c01431abb6b192908121ed313beed8fbc7d06c8fee98ca0cd390dab0",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Coocking Set.png",
+          "status": "??",
+          "bytes": 84716,
+          "sha256": "bc3723e33c5d0ba5b097ee4d27399879c1b5e7f3dd7770386db8b96f278a6939",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Gas + Tabung.jpg",
+          "status": "??",
+          "bytes": 130588,
+          "sha256": "e022dbf6d0720529160765db09d48035a1ce62213e60a23b10d6f4b6ecb61ad2",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Gas Portable Baru.jpg",
+          "status": "??",
+          "bytes": 16666,
+          "sha256": "b7e4db64107f0ff91ea0cda70397ade3e88b8839738b5f34b4594dc3ca125843",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Gas Refiil.jpg",
+          "status": "??",
+          "bytes": 43965,
+          "sha256": "a07eac4fb59dbf95e6a1735a7519cb16855c491d39ae1805eaeb199a81a89320",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Gelas.jpg",
+          "status": "??",
+          "bytes": 16800,
+          "sha256": "3c6aac880aaf97dd120c30bbbd55359eb665b6e0e4982ab657f286078642fabf",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/KOMPOR-WINDPROOF.png",
+          "status": "??",
+          "bytes": 105038,
+          "sha256": "fa1e9440c34df07d2dcfeed87c0790d58495f3ef830346db11dd02936b288fdb",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Kompor Koper.jpg",
+          "status": "??",
+          "bytes": 19594,
+          "sha256": "0890db997e9d68b138c5e618b677fd81655c47f9abd57664e433a738c87a45f2",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/Kompor Kotakk.jpg",
+          "status": "??",
+          "bytes": 17885,
+          "sha256": "db2bb2a1bafbafb478a77ec802311abfe131fa79a9d3bac4b253d2ca093b0ffc",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Masak/daftar_harga_alat_masak_grill.txt",
+          "status": "??",
+          "bytes": 227,
+          "sha256": "74beedac88d9ccd9855d13cf940363a8e4ebd655ec2b576058175ca1a14800bf",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Piknik/2 Kursi + Meja + 1 Tripod Bluetooh.png",
+          "status": "??",
+          "bytes": 345708,
+          "sha256": "7906eb0daf43481346577a94c3226bd6a43e3e7222940d43433642b29a89f43a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Piknik/2 Kursi + Meja.png",
+          "status": "??",
+          "bytes": 345888,
+          "sha256": "1c5e705ea5ce50a235e8601cbdb0c939dd4121e4a3c588a722bb836ee4f91e4e",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Piknik/2 Kursi.jpeg",
+          "status": "??",
+          "bytes": 250319,
+          "sha256": "e0cbc8c79c715cc3609eb2894f0d5b4f28f4e445aee036160694774ae169c6b4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Piknik/Kursi.jpg",
+          "status": "??",
+          "bytes": 31389,
+          "sha256": "cafa2918cfdf37d386dae1a41be38c1b459361e13f60f7d90cc440d362ba3e7d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Piknik/Tripod Bluetooh.jpg",
+          "status": "??",
+          "bytes": 22597,
+          "sha256": "ee71d1c55708905044df7e1375acbcb0b67b1cf482739eefc7d80095dbb7fc96",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Alat Piknik/daftar_harga_paket_tambahan.txt",
+          "status": "??",
+          "bytes": 270,
+          "sha256": "439b4842e2c5a621f8a9039e30270ab9b83abf467c1fb35160577b1196566ed9",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Penerangan/Headlamp.jpg",
+          "status": "??",
+          "bytes": 81408,
+          "sha256": "2724bac689c9c4460653722cc7ad1f9da0dc530003cf86176c76ca7853d4e67a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Penerangan/Lampu Bakpao.jpg",
+          "status": "??",
+          "bytes": 27455,
+          "sha256": "d5344f833d0009159af5ebfc8f07a152021c35cf54cf4b18396c603953944b30",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Penerangan/Lampu Lentera.jpg",
+          "status": "??",
+          "bytes": 58592,
+          "sha256": "6aab4c886da9e96ad24e7f2a0d7e048b1812357957857bcb5995391da99e73fc",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Penerangan/daftar_harga_alat_penerangan.txt",
+          "status": "??",
+          "bytes": 104,
+          "sha256": "8b60cc379f17b34dde874cf214dca7bf4ac3784bf9b97af10fc6020a97d644fc",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Kupluk & Syal.jpg",
+          "status": "??",
+          "bytes": 23881,
+          "sha256": "2f809af9d2d5744892b9adaaff5d9b4428c99c4e9029b9b2a6040f86af392ddf",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Kupluk Eiger.jpg",
+          "status": "??",
+          "bytes": 37280,
+          "sha256": "4e91e7e6fa675ac98cf28bc88820d99b85a5a65eb96b98c151175c04a73012cc",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Kupluk.jpg",
+          "status": "??",
+          "bytes": 107477,
+          "sha256": "3b46ca55ac46b8500281e422f12f0b2ff62e64b4d7293ff8819677b61052ecc1",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Topi Gunung Antarestar.png",
+          "status": "??",
+          "bytes": 263149,
+          "sha256": "f5b6e0ad56b3e24955efbbc83d9113ef4cd4608b010efa266424046537c932a5",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Topi Gunung Arei.jpg",
+          "status": "??",
+          "bytes": 121810,
+          "sha256": "f2f91aba9f3a4ef64b7dd7c15b8f86e8d0e695873cae2f331cc1d4f7256f617b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Topi Gunung Eiger.png",
+          "status": "??",
+          "bytes": 39714,
+          "sha256": "16a92308ebcc5d8e341b140de8dbeb240501bfec68056f0d123e6307b88dd715",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Topi Rimba Antarestar.png",
+          "status": "??",
+          "bytes": 62035,
+          "sha256": "74bb04dab980465882f7d5d27608e664bc3930aec79e12612df1b591decfcf0b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Topi Rimba Eiger.jpeg",
+          "status": "??",
+          "bytes": 44464,
+          "sha256": "22f3510674fcb8d048979ae5a91f9fd37a7b5e7b8d0e63126934571516011282",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/Topi Zarventure.jpg",
+          "status": "??",
+          "bytes": 1628507,
+          "sha256": "d58737010b8674ceb9430d06b5f33c89df6807a4cdbe1a16866fa3ab221c8c57",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/aksesoris/Topi/daftar_harga_topi.txt",
+          "status": "??",
+          "bytes": 250,
+          "sha256": "8cc2b95d51b4697ba8384236e47f8776567406f6a8eceac9aa606e47d0222ce8",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Backpack 18 L Eiger.jpg",
+          "status": "??",
+          "bytes": 38388,
+          "sha256": "78b55026ffb465ba03904eaac54606f5abf38e500bf990bfadff6266d0b07786",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Backpack 35 L Zarventure.jpg",
+          "status": "??",
+          "bytes": 137465,
+          "sha256": "bd0808517e073fe88b17e521419f71b5fade2608c00ef8529978b0b66d5bee7f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Daypack 10 L Arei.png",
+          "status": "??",
+          "bytes": 602128,
+          "sha256": "4f9c05c304a21bf381712f2e52ded25e7ea61f8bcd01bc268c654f30b6713604",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Daypack 10 L Eiger.jpg",
+          "status": "??",
+          "bytes": 33676,
+          "sha256": "69155cbc48ab580b209c61aa9c28b1bec9d55576c585c064cab8fe066879f2a6",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Daypack 16 L Crux Eiger.jpg",
+          "status": "??",
+          "bytes": 65604,
+          "sha256": "50b5f6472e212e08a3275819b86d51015a1e1ca9e70f8bd4349331cd0c2d8c42",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Hydropack Greenforest.jpg",
+          "status": "??",
+          "bytes": 12216,
+          "sha256": "2520be3b1b8c0e9d1c3c339cfeca2379a4e43fc69e24706df81fc2cd99ee295b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Hydropack Zarventure.jpeg",
+          "status": "??",
+          "bytes": 38326,
+          "sha256": "70cbe43558472c9e1337341430f399deec389edcfbffb213b54fe841ab2cc01c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/Hydropack.jpg",
+          "status": "??",
+          "bytes": 5649,
+          "sha256": "2e53dcdbd3f2476e13d1101889d3e2dda649e9f1188ac0b8a3b9bac63c37ca92",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/backpack/daftar_harga_tas_kecil.txt",
+          "status": "??",
+          "bytes": 272,
+          "sha256": "fbf44f0d08c4836ad22db2b6e6ba6459ef9dce4e1c08709573d4f13c41e8e6b2",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/60 L Zarventure Merbabu.jpg",
+          "status": "??",
+          "bytes": 178360,
+          "sha256": "674733e41cae1ca39ec71e543d1f32958dc4909a416eba416da7f2bddbf14398",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/80 L zarventure Miravales.jpg",
+          "status": "??",
+          "bytes": 118590,
+          "sha256": "6afb8bcf09ce78f52870d6e0a2beb020518a23b1328166db8bc6dc6803ca82d9",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/Arei Toba 60 L.png",
+          "status": "??",
+          "bytes": 421161,
+          "sha256": "117f0ded14f0d602ba0453a626f83137c16b10335a236dc1f62fa1aa79385d90",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/Carrier 35 L Arei Toba.webp",
+          "status": "??",
+          "bytes": 27632,
+          "sha256": "cbcac62d596b79b214acfbf24e1d90d41cc2ea8162b9c6f463238a4fb1d2a17a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/Carrier 45 L Eiger Streamline.jpg",
+          "status": "??",
+          "bytes": 35816,
+          "sha256": "a809a0b0965a313299a15181f925b3a63363d75b04a592de52505683473883be",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/Carrier 45 L Zarventure Walter.jpg",
+          "status": "??",
+          "bytes": 151095,
+          "sha256": "1c05f84decbfb5937150ebf9b5c6ee876a1762e2b65505eaee40c3a6380a53bc",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/Carrier 60 L Arei Atmos.jpg",
+          "status": "??",
+          "bytes": 93015,
+          "sha256": "0c6a90ed88c1aa66d6d192025f32611f71a43a060d42c08ca71acaa7b8c99d41",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/carrier 45 l eiger Phallanger.jpg",
+          "status": "??",
+          "bytes": 69958,
+          "sha256": "b1711ce05d8f6a7b6ddf724edb7b6fbb6da3be8df85980deedcf49bc0169c711",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/carrier 45 l eiger Rhinos NG.jpg",
+          "status": "??",
+          "bytes": 79227,
+          "sha256": "bdc9d307cb772be8cf1cc50daeb852f64b4650425e51bf56a8c2db760df531fc",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/carrier arei 35L eiger Phallanger.jpg",
+          "status": "??",
+          "bytes": 63974,
+          "sha256": "759ad02674bf50ed6bf764b8f88b9ddeddedbe71ca9c8ea9b08d2596bb9bff80",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/carrier/carrier/daftar_harga_carrier (1).txt",
+          "status": "??",
+          "bytes": 423,
+          "sha256": "e2af3a5e931d7c5c976e30bce869c51c2a8a4d59e894209dfc93e88369c3951b",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Baselayer.jpg",
+          "status": "??",
+          "bytes": 53299,
+          "sha256": "917b69c5e6a723766f978ba48032e1a15030ce4f59f01dba82875c23f29eef40",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Baterai.jpg",
+          "status": "??",
+          "bytes": 150281,
+          "sha256": "ed0a84981643b896cb6f06d17d32293e25edac17f55e43d2ceeba3e9f1b7e30d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Body wARMER.jpg",
+          "status": "??",
+          "bytes": 361928,
+          "sha256": "cb04f7871a1ca23ea06ec2960ec8bc2b05faecc4db983479da6930e41e316a34",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Desain Tanpa Judul.jpg",
+          "status": "??",
+          "bytes": 56969,
+          "sha256": "41307cdae7de1baea6605c7761fc61df73a82db8aba4b8b459bf0bb76eee9ea2",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Emergency Blanket.png",
+          "status": "??",
+          "bytes": 3096408,
+          "sha256": "13ea1ab3661d4e6f01302f6290a955bd2399ad0cf48b683c4531f7ac7fd35107",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Flysheet 2x3.jpg",
+          "status": "??",
+          "bytes": 104657,
+          "sha256": "a5cbcafdeeb60f92442ec0a2724e93c790c25b1f063a11bf7c985703a56c0ec4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Flysheet 3x4.jpeg",
+          "status": "??",
+          "bytes": 139396,
+          "sha256": "e873f1b282f35357c4f23162bcfd1dabb21f33ffe52039c0f9d0d928159c11be",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Foot Warmer.jpg",
+          "status": "??",
+          "bytes": 297825,
+          "sha256": "0df05ce6111205ec6962ac6b68d2d77a352a28099128bcdbca970133f72ed1a0",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/FootPrint _Alas Tenda.jpg",
+          "status": "??",
+          "bytes": 90107,
+          "sha256": "955f951ae9ffd0c46f31d47ee0a8783dce8e645ca38096d320913673e5adb4f3",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Hammock Credifox.jpg",
+          "status": "??",
+          "bytes": 25078,
+          "sha256": "73557504282fe18c91989e72fdae5d4d7b6300a731d406d63dc094ce69ba9456",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Hammock Zarventure.jpg",
+          "status": "??",
+          "bytes": 217575,
+          "sha256": "ac8c2567bf92a1e413bdba2d667e1c1623c8030aa57550d0cb02b598a8d477fa",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Jas Hujan Atas Bawah.jpg",
+          "status": "??",
+          "bytes": 56969,
+          "sha256": "41307cdae7de1baea6605c7761fc61df73a82db8aba4b8b459bf0bb76eee9ea2",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Jas Hujan Ponco.jpg",
+          "status": "??",
+          "bytes": 149424,
+          "sha256": "9b8e157455e2c113c194db6e3cd8a92be6658b18d9f43885aafb9eaab2d51633",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Kacamata Running.jpg",
+          "status": "??",
+          "bytes": 292245,
+          "sha256": "dd5f8406bb727f65321c85fb81db9320ca982971ff073ee11cd692a245d3b812",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Kacamata SCVN.jpg",
+          "status": "??",
+          "bytes": 557631,
+          "sha256": "8fd6d45b63d168fdf9d9cd24eaf7ae2ac8167b3d0350d3cdd5d8fbf91ecb7b77",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Kacamata.jpg",
+          "status": "??",
+          "bytes": 210032,
+          "sha256": "3e598149762e4cfbd577288f5057f008af2f8523796732b6ca29cd75ab80420a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Kantong Air Minum Portable.jpg",
+          "status": "??",
+          "bytes": 34119,
+          "sha256": "492019849bc72049ec7d97da7b46f7ae411ab952e66bdff10a6db90a46ff91b5",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Matras Alumunium Foil.jpg",
+          "status": "??",
+          "bytes": 75476,
+          "sha256": "fe3a33065ea5552cd1a6be717b234197e610ada4fce005bf49dde56628126ff3",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Matras Spons.png",
+          "status": "??",
+          "bytes": 533654,
+          "sha256": "55bc0cd1328b0692200ca9a1c1b5c988c4d18977531eaed2615c75f649805235",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Rain Bag Cover 30 L.jpg",
+          "status": "??",
+          "bytes": 37944,
+          "sha256": "3ab877849978c79d589fcddbe7139dd253de4531c70228cee772acfb92dc2355",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Rain Bag Cover 40 L.jpg",
+          "status": "??",
+          "bytes": 98239,
+          "sha256": "37c76b813566e76feb88024eaa5309e170e2ed58042570dc39712d8d386ac65c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Rain Cover Bag 60 L Arei.jpg",
+          "status": "??",
+          "bytes": 133394,
+          "sha256": "bffc40aad0da1a75b0dca6e60f88d9ef6db055bfcba9f1f828cd59440d355df8",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Rompi Vester.jpg",
+          "status": "??",
+          "bytes": 148195,
+          "sha256": "61080410eacea7ab00135854c1ae157df2f70b5af335d5a5c68b45346aca8eea",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Sarung Tangan.jpg",
+          "status": "??",
+          "bytes": 256191,
+          "sha256": "555e0e3b405b57b4f96d13b631893537e6629748c6e1fe4d6d3881d5fd18362d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Sleeping Bag Mummy.png",
+          "status": "??",
+          "bytes": 103617,
+          "sha256": "75bbf0e1cd322e966dda3e5e89a40dfe0c4259801aeb4037cd42380edc1962f2",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Sleeping Bag Polar Bulu.png",
+          "status": "??",
+          "bytes": 245981,
+          "sha256": "b243a3851d1e0c916192a178e67944a4c82ff4a73b64f83e4aab7305c747bd34",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Sleeping Bag Ultralight.jpg",
+          "status": "??",
+          "bytes": 241214,
+          "sha256": "c0dc478739d95a9dbe7c016ced0c3071b1292a053bb959ee4fd1735035bbd3d3",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Tempat Telur.jpg",
+          "status": "??",
+          "bytes": 102406,
+          "sha256": "1aff77c301f9b88e827b95f3328b2a0c7836190508905a4905aa7d95877a9972",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/Tiang Flysheet.jpg",
+          "status": "??",
+          "bytes": 186535,
+          "sha256": "624b3f30994c872777ec5e4df269d7682adaf76145048fa3d915e67080dbbb0c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/daftar_harga_alat_pendukung.txt",
+          "status": "??",
+          "bytes": 676,
+          "sha256": "fb376ede9c07560222df3b0396873ac3dba81bf44761141375f4b86c5529d0f7",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/termos Consina.jpg",
+          "status": "??",
+          "bytes": 55486,
+          "sha256": "9c4022b9b9e733166183830001f06d81b692f2ff6381b091c2a847f366b12887",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/tracking pole naturehike.jpg",
+          "status": "??",
+          "bytes": 37476,
+          "sha256": "1163009784af6ecba66e60bc019bf9a8b930a587012222419347588f16bb2be8",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Alat Pendukung/trekking pole decathlon.jpg",
+          "status": "??",
+          "bytes": 80217,
+          "sha256": "d4941083d766c1da82ce12faa44ff7342378c85df5996f9c9c882d94278a4e58",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Celana/Celana Kain.png",
+          "status": "??",
+          "bytes": 328732,
+          "sha256": "00d3ad50d03cbe85364d8585522743b5eb5b4c056ef88cdbc8e50acb1a317aac",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Celana/Celana Pendek.jpg",
+          "status": "??",
+          "bytes": 63908,
+          "sha256": "0142e8470c1d2888935059bb2990c18d0a5f16ec7ae8b162cf0dfe7044dde7d3",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Celana/celana cargo arei.png",
+          "status": "??",
+          "bytes": 100367,
+          "sha256": "cb49908f67a814faa52a4f3092027d48e086d640913df1940df641f54073b9f6",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Celana/daftar_harga_celana.txt",
+          "status": "??",
+          "bytes": 102,
+          "sha256": "003929a92be6e4f895f9d9f0c3eb1950508388b2fb91eec59d8b80b9d2768cb9",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/Jacket Eiger.jpeg",
+          "status": "??",
+          "bytes": 58913,
+          "sha256": "ef52da2522c35d59c818a8057e02f9f7c899761ca00bd1d530d5c58a7c0e443b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/Jaket Anak Eiger.jpg",
+          "status": "??",
+          "bytes": 64890,
+          "sha256": "4d32af7eb274364876467165880d38483b427d47c34c6ab75b9dd7ec678a035f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/Jaket Gorpcore arei.jpg",
+          "status": "??",
+          "bytes": 105251,
+          "sha256": "2b399879101a94c4d13f1f22ef0de52d9f2cd3adba1d492c49cc9101270c7456",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/Jaket Gorpcore arei.webp",
+          "status": "??",
+          "bytes": 15866,
+          "sha256": "dafa5a0e919c8f2e229b3d1810aa958ce63e0607f40c20131f059d973315d2d1",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/Jaket Sherpa Eiger.jpg",
+          "status": "??",
+          "bytes": 70139,
+          "sha256": "3eaa30e12ac750ccf238973b4df782b0265d0bcd7e8d8c8231d79708191919fe",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/Jaket Windproof.jpg",
+          "status": "??",
+          "bytes": 61638,
+          "sha256": "aa23ab9634f99e94965474629aa64fd6645d9f01bbc12a25a069be2d11d50ebb",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/daftar_harga_jaket.txt",
+          "status": "??",
+          "bytes": 185,
+          "sha256": "d0ada572da1d1dd6d6e96d480428e3c86d7a2e89ef6dfa759a7aa9e80806a6ea",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/insulated jacket jaket dakron eiger.jpg",
+          "status": "??",
+          "bytes": 36796,
+          "sha256": "39cf1fd9e24e352941f01c0044ca94477ffac0039855663598cf16ad84936904",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Jaket/jaket uv wanita.jpg",
+          "status": "??",
+          "bytes": 78313,
+          "sha256": "ac0f1a976bac1d2a42b17853a9d360b77cd71d9bf9a7b20523a62ad74b3ecc3b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/kursi lpt/kl1.jpg",
+          "status": "??",
+          "bytes": 31924,
+          "sha256": "fcf7ea3749d261e2069eb088f6e60eaf14279bd60e975f042b4f6c5ee233e3f4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/kursi lpt/kl2.jpg",
+          "status": "??",
+          "bytes": 19203,
+          "sha256": "344aeb00824080937c0e9233a61d254f2d8bf2ff0458cc192ad4ab1381808f88",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/kursi lpt/kl3.jpg",
+          "status": "??",
+          "bytes": 25163,
+          "sha256": "90c70a84adca1be8ab74982406c97fb5b6dd7a81ed6aa7d08b61d585232c2d8b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/kursi lpt/kl4.jpg",
+          "status": "??",
+          "bytes": 50133,
+          "sha256": "7c8714bad632846838f9211d1f364ef92113111c18bc06afb6b87d591cb9eb68",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/kursi lpt/kl5.jpg",
+          "status": "??",
+          "bytes": 19100,
+          "sha256": "8b306f82033bcfd399619e38fce43f71388baaed7bcc4047136f27397f43d1b4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/kursi lpt/kl6.jpg",
+          "status": "??",
+          "bytes": 33586,
+          "sha256": "9bf87309638624335cca0691e18e85c2ad88695e69560079f386ac33ed3fc9e8",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/meja lpt/ml1.jpg",
+          "status": "??",
+          "bytes": 32086,
+          "sha256": "4acea782accb4decf4b5cf7f27e6b8213f4a11cfed5fd4748d95875d9c443b48",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/meja lpt/ml2.jpg",
+          "status": "??",
+          "bytes": 22008,
+          "sha256": "c28a44b4b28e7a8fa1371550b682e6f4d9a3c64f770f398243fad4d73c632651",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/meja lpt/ml3.jpg",
+          "status": "??",
+          "bytes": 48324,
+          "sha256": "ffc412ac09b7e95fb1ae5e1a6bad7e052dcc13f04ae80e181f3305b6fa2df731",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/meja lpt/ml4.jpg",
+          "status": "??",
+          "bytes": 21488,
+          "sha256": "af0066dc0dbfdd27255e3281eaf057d9b17cbdd82c6eb4863387a545517ebb04",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/meja lpt/ml5.jpg",
+          "status": "??",
+          "bytes": 34907,
+          "sha256": "0a62da8e33f743490661ce13a9a55518d7fcbe62d76eae75aea7841c92a5579f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/meja lpt/ml6.jpg",
+          "status": "??",
+          "bytes": 21608,
+          "sha256": "30354b0f14400aa4b19282fe78896ffbaaf32a7201d89d090e36b627c0abf2ef",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t1.jpg",
+          "status": "??",
+          "bytes": 73383,
+          "sha256": "6ce69f9af24bf6c2c6f947926d4b4ab05c4b9bed5731b8ef0366af83fcebed8b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t2.jpg",
+          "status": "??",
+          "bytes": 39337,
+          "sha256": "107f2334bcf71df30b4590688696ff3147e8706f7d6ea19ab71cbbb56d84b95a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t3.jpg",
+          "status": "??",
+          "bytes": 54970,
+          "sha256": "9d707e82f4d9b25369cde06a0c4b0b17a26e17089bc2ca8b88d87ef1cd8d9411",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t4.jpg",
+          "status": "??",
+          "bytes": 87985,
+          "sha256": "fed8b9e3513232befd4c99cea1b807ccc66fd49698139ebd9097b792f396e4b0",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t5.jpg",
+          "status": "??",
+          "bytes": 93885,
+          "sha256": "b5b9110d6cf6848f4831f7e83f0831d5d77b6815df9c4409926f2058abdf1350",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t6.jpg",
+          "status": "??",
+          "bytes": 63617,
+          "sha256": "30debb6212576edd9769181d1db01e8fa31a638b636ff99d1808d97ef993b9b4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t7.jpg",
+          "status": "??",
+          "bytes": 60790,
+          "sha256": "1fb00714a9261cedd3c2affae9d657de22edacad96688d32b8f888fc92355a14",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P ddk santai/tikar/t8.jpg",
+          "status": "??",
+          "bytes": 105067,
+          "sha256": "0701e27e9c5448f1009db98a0e65a2a3dc6b4644311748955e173adf73fc2c9c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm1.jpg",
+          "status": "??",
+          "bytes": 13921,
+          "sha256": "3daa6be02eec454b636f94000348eb2a44f0ed978dc0a79c0cafd76dd18e58a2",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm10.jpg",
+          "status": "??",
+          "bytes": 36521,
+          "sha256": "aed326f4cadd727961d3f7685552e4c39c8b7993a927beb130c52042c1c71bc9",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm2.jpg",
+          "status": "??",
+          "bytes": 14561,
+          "sha256": "1d264220244242349a47363e760e3ff57a9516a7b06fa6702fa91fc9a609c5b9",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm3.jpg",
+          "status": "??",
+          "bytes": 15130,
+          "sha256": "2d2a145e24b4377a63304547a87279e6a5d382c6b0dc02793cb3394c00bc6057",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm4.jpg",
+          "status": "??",
+          "bytes": 14081,
+          "sha256": "0ae2f1be6c45d85f5d6b6ba24d3aa71bca481503279a2dd448768deb4bfe2722",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm5.jpg",
+          "status": "??",
+          "bytes": 26524,
+          "sha256": "987bd0d38a444f4feb2efe7a330924da0d3494ff78dd26d6e2f20d252a6ec3e9",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm6.jpg",
+          "status": "??",
+          "bytes": 31659,
+          "sha256": "35a6fba0eb6bd3576bc54bedbdc98bc0f758744dae6dc6c049818ece05ca1667",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm7.jpg",
+          "status": "??",
+          "bytes": 20648,
+          "sha256": "7a306c7f52dd5a9b09463c9d7f411c69a16ba6d5dea4e830accb588eefb76f57",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm8.jpg",
+          "status": "??",
+          "bytes": 9049,
+          "sha256": "874e4d5270554298f58cb9888c7df92e650466a8c33cad5a85cff0af9cd38a3f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/botol minum/bm9.jpg",
+          "status": "??",
+          "bytes": 9439,
+          "sha256": "09718a67cd6ccda725bed5d7912a3ef9a33075ea05f8ffd096e150f52ce9fd2b",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/gelas/g1.jpg",
+          "status": "??",
+          "bytes": 21475,
+          "sha256": "20a6a15d8cc1026704d295900ca67669ef8da6bc2fd09a92c9dd1bce86a3d4fd",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/gelas/g2.jpg",
+          "status": "??",
+          "bytes": 31407,
+          "sha256": "9291ba055c3edd95347c5e28f173936a098605b95fc02502a7473b9d62a2106a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/gelas/g3.jpg",
+          "status": "??",
+          "bytes": 47866,
+          "sha256": "c8ab478450fca44926058db934fd767ad3db76db8ed02d75e3732546a801accc",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/gelas/g4.jpg",
+          "status": "??",
+          "bytes": 35618,
+          "sha256": "178d6ce4ecceb74b67534d9b95e583bd87617e45f59088fcd9a7c3aa3f78af16",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/piring/pi1.jpg",
+          "status": "??",
+          "bytes": 23068,
+          "sha256": "c2f527b6e7ad7080cafb5da791273a3b127df57e44021a03616a9fec524e005c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/piring/pi2.jpg",
+          "status": "??",
+          "bytes": 26088,
+          "sha256": "190ff197a85e4c783631d598e8789f51562c7ef16223edae712ec91b974a4c82",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/piring/pi3.jpg",
+          "status": "??",
+          "bytes": 25352,
+          "sha256": "6967799964aa209a938260a669695b8e64f444e7ee54ebbb4d9f944b0dcb7b34",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/piring/pi4.jpg",
+          "status": "??",
+          "bytes": 16113,
+          "sha256": "a4918f797640e5f07f111cf623753ca4e3880327716155a4b999b25a7fe39406",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/sendok set/ss1.jpg",
+          "status": "??",
+          "bytes": 15365,
+          "sha256": "80cf70a62a719bea33dbc89c62ddc0a9895922dd3663bcc8174639990867ce6d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/sendok set/ss2.jpg",
+          "status": "??",
+          "bytes": 26017,
+          "sha256": "cf44cfc4ae68e13b46ce122d05e8795e111f4f394a3bf069c981a934b2e1dd81",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/sendok set/ss3.jpg",
+          "status": "??",
+          "bytes": 30232,
+          "sha256": "f43376dd4b62065a909e9fc91f66056fe5ece98cf30600f047e35ed53377ab5f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/sendok set/ss4.jpg",
+          "status": "??",
+          "bytes": 18772,
+          "sha256": "c1a4c70d3b8d1b69e4325ad55b1d6fe0f1cd9fb85d3a3724d896844ec634411d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/sendok set/ss5.jpg",
+          "status": "??",
+          "bytes": 63280,
+          "sha256": "64e08598bec75fbd2d60dc362d9b788586f70983026cf33e1c210afb72056376",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat makan/sendok set/ss6.jpg",
+          "status": "??",
+          "bytes": 24889,
+          "sha256": "fe66a360bb7a488a8a840e4a13c201b4071335cdeccf8a408948431f31374091",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/grill/gr1.jpg",
+          "status": "??",
+          "bytes": 22144,
+          "sha256": "331cae97b0ec636c55cfd424aaaa84a84403b1d59b074b45ed8735c31d046701",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/grill/gr2.jpg",
+          "status": "??",
+          "bytes": 9797,
+          "sha256": "03161ff2d4e6ff4e47a775aa243924534744976ad61d4aed096649c2153fe9ba",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/grill/gr3.jpg",
+          "status": "??",
+          "bytes": 8252,
+          "sha256": "c322eccbc6ea57926233ef5095ebbde0982d8ba07abab6ebbb7e3e99af606b0c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/grill/gr4.jpg",
+          "status": "??",
+          "bytes": 17549,
+          "sha256": "a107ad35960dc9a8e55940387f36e661cef52ea0a517af7404dbcdccf0219182",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/panci/pa1.jpg",
+          "status": "??",
+          "bytes": 10559,
+          "sha256": "9e43fdccb2715296157b05cf798e131858fa478153310962c4ecf32e0da34308",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/panci/pa2.jpg",
+          "status": "??",
+          "bytes": 32641,
+          "sha256": "1c7b0183d3443c54b5909e5c5131ae4fa8bd997042505e2639319cecc4661ca9",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/panci/pa3.jpg",
+          "status": "??",
+          "bytes": 15278,
+          "sha256": "3b831ca32f7e9655b29b24bb57bfc58c0cff42064da745e724e392fe2c8757b1",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/panci/pa4.jpg",
+          "status": "??",
+          "bytes": 18933,
+          "sha256": "fa6d1a5ab01c45428aa762ea779a2aef851d3a70929a16a5ae214c90ceec6285",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/spatula/spa1.jpg",
+          "status": "??",
+          "bytes": 16249,
+          "sha256": "43e940332d871fcdd6a83e36eb657258b2066acea597461ab98bfc6802e47d66",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/spatula/spa2.jpg",
+          "status": "??",
+          "bytes": 13004,
+          "sha256": "e6d3cfe4d31ce0491ddab4672dff49734af5f8414a9b3ebd64f37890b447eabb",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/spatula/spa3.jpg",
+          "status": "??",
+          "bytes": 25853,
+          "sha256": "3dfa172bf409961fca4a693125ea3b0462e38bdda437b20967dd2070db188924",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/spatula/spa4.jpg",
+          "status": "??",
+          "bytes": 10086,
+          "sha256": "5a449f12c379bf176962361b4f2caea45d0d5310acd02d725a608b99c0b081b7",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/wajan/w1.jpg",
+          "status": "??",
+          "bytes": 14457,
+          "sha256": "22b178eb5f5329f9962e654ac6f356bbbae810b1138565580ff7e7cdb52b01c4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/wajan/w2.jpg",
+          "status": "??",
+          "bytes": 42850,
+          "sha256": "01ae793419e2a4cc16775237d7ef1d2259b39b0d2f860a15b07101d32a492563",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/wajan/w3.jpg",
+          "status": "??",
+          "bytes": 13058,
+          "sha256": "d6c8cc3a995e9b172723b575adb99d2c928e0cfee4f889afc3f480f57c56b817",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/alat masak & makan/alat masak/wajan/w4.jpg",
+          "status": "??",
+          "bytes": 18172,
+          "sha256": "877d51225d4c08bb8ab38fdb2af474d3ce98990929e5c0fad9dac4537df8df63",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/cooler box/cbx1.jpg",
+          "status": "??",
+          "bytes": 49445,
+          "sha256": "79047f438e42d34f956bc05fbab4a737a9a7ba382600a5d7beb3021d1feac29f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/cooler box/cbx2.jpg",
+          "status": "??",
+          "bytes": 18648,
+          "sha256": "71603252ca29cbf8965714a506ecde149588ef4081d7e690d713e444cf6471ca",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/cooler box/cbx3.jpg",
+          "status": "??",
+          "bytes": 41591,
+          "sha256": "16213ec73c4525c9951b03913df0447dbb8f426813dbcc965c8336aa1c176287",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/cooler box/cbx4.jpg",
+          "status": "??",
+          "bytes": 24692,
+          "sha256": "9431e67beb461132676f1691cb5cfeb7c52f9d50dac0912fed8b19bce3a963f7",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/gas/gk1.jpg",
+          "status": "??",
+          "bytes": 24600,
+          "sha256": "f0aa7da12e055a7205430fb74d749d507b94b37973aa980b6e6c25ba538dbb1a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/gas/gk2.jpg",
+          "status": "??",
+          "bytes": 21902,
+          "sha256": "9539e3849ec36eedbc78b2434db5be12a11893c05dd25602ce93fe74f3d15140",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/gas/gk3.jpg",
+          "status": "??",
+          "bytes": 66902,
+          "sha256": "de876880d0bb16047c3a1c84c0e8077db433191ea837b4bae64eaedae4a385bd",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/gas/gk4.jpg",
+          "status": "??",
+          "bytes": 39970,
+          "sha256": "ba4f3585320fb4503cfa94e3baad9e6d2683b1ec542bacb37e5faa453a90c42d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/kompor/kom1.jpg",
+          "status": "??",
+          "bytes": 28088,
+          "sha256": "ea45073a0ce1ec757dfcb85fd1eaef82819e21576b29a9795d8cf1337b2bc444",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/kompor/kom2.jpg",
+          "status": "??",
+          "bytes": 21079,
+          "sha256": "c2e9b00a677706d166dcc5df9b176cbf27f50ed6f00823f53fd7e75bff4badcb",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/kompor/kom3.jpg",
+          "status": "??",
+          "bytes": 37208,
+          "sha256": "1fd2c9b5bbb6fdb52ee2056965ad4154e40de47b6108a608af93e9cbae164893",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/kompor/kom4.jpg",
+          "status": "??",
+          "bytes": 51940,
+          "sha256": "15f2e815f4552e4966bc97cd579f8b0f225001e69bea820a6508dfd08df30ab1",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/kompor/kom5.jpg",
+          "status": "??",
+          "bytes": 47278,
+          "sha256": "09afdf83f96cf59c5673da714b6596d0f1f8e05d04bed0ab0a2cba1c988b00ab",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/P masak/kompor portable&gas kaleng/kompor/kom6.jpg",
+          "status": "??",
+          "bytes": 25428,
+          "sha256": "ed9560f2c62368466491570ed754565189a33a21314d961a18fd50743f8b010d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Sepatu/Sandal Gunung.png",
+          "status": "??",
+          "bytes": 197012,
+          "sha256": "9d5edfde073c53542a942d85512e9c4c82d7e86d20e00a4f20f8db7f777a67c1",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Sepatu/Sepatu Eiger.jpg",
+          "status": "??",
+          "bytes": 104030,
+          "sha256": "b6b42d746ec5c299b7e07270f0684ae94a5a4c80fcd487fcb4f19aca69176522",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Sepatu/Sepatu Salomon.png",
+          "status": "??",
+          "bytes": 321008,
+          "sha256": "1f4fe00d77292b8ec8583741bf139770098b8abb8512998638e21f68fad4ffc9",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Sepatu/daftar_harga_sepatu_sandal_gunung.txt",
+          "status": "??",
+          "bytes": 164,
+          "sha256": "8f42171faa3d53f0f1634062358f9ad6c02a2bcd73e9bb6d7e5b75c056a39b04",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Sepatu/sepatu tracking arei.png",
+          "status": "??",
+          "bytes": 439445,
+          "sha256": "b9e6c93c3d520a9f789c1174d5b10598bb1ce334473b2cc4708fef43937c9bb1",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/Sepatu/sepatu trail running 910.jpg",
+          "status": "??",
+          "bytes": 110594,
+          "sha256": "682c6f1e6012c627998d016e644b8ca7670b721cdc559f9e2ebab40a63fb47c6",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/P3K/p3k1.jpg",
+          "status": "??",
+          "bytes": 42708,
+          "sha256": "b8c9ab98ac4109e804ae3982bf7ea96ef635b3e4c63add57022b2229fae7ad99",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/P3K/p3k2.jpg",
+          "status": "??",
+          "bytes": 33924,
+          "sha256": "5ab080bcea537f770ec5d58e314abfa18979ea79979be341a60d5ebb0a4b7f8e",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/P3K/p3k3.jpg",
+          "status": "??",
+          "bytes": 35931,
+          "sha256": "21e515c9e7e4c18b058a215365e2bb9374f71fa4abd0e35c8c4dca6780a141e4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/P3K/p3k4.jpg",
+          "status": "??",
+          "bytes": 37414,
+          "sha256": "5fe074c556657842971ca50ec92bd9cad00276f9f587935ed96ae861cf22f084",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/P3K/p3k5.jpg",
+          "status": "??",
+          "bytes": 12183,
+          "sha256": "fc18512235d89c4a4f1aefd0ec117791cb8ceefe774cacb80cd8172d87eba66f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/P3K/p3k6.jpg",
+          "status": "??",
+          "bytes": 52419,
+          "sha256": "d227f77b40a1ed8ef29bbf03b2ba79d9db6f442e6fdc0950ad8839539be30016",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/pisau lpt/pl1.jpg",
+          "status": "??",
+          "bytes": 24726,
+          "sha256": "f7c3e3403cfe534e66afa4956e8b5bc8195603e8d54b84a19ef4c087f1005751",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/pisau lpt/pl2.jpg",
+          "status": "??",
+          "bytes": 36714,
+          "sha256": "887df403ec6ed971a1aaa5fbf7d95b37a7a6e37d5cff4c43c905319f56d65a07",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/pisau lpt/pl3.jpg",
+          "status": "??",
+          "bytes": 19456,
+          "sha256": "13a117cd0a86d217d5ace51325902b3ea2fbceb65d39075056721fdafdb5211c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/pisau lpt/pl4.jpg",
+          "status": "??",
+          "bytes": 23142,
+          "sha256": "02ed381b640e65ce0d528ae81923d81ab358b77acb187000507eff66fb44be40",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/pisau lpt/pl5.jpg",
+          "status": "??",
+          "bytes": 23152,
+          "sha256": "3142151465987579aa26310214b2d3d61491c101921b03bd79dd3f36c3be5d66",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/pisau lpt/pl6.jpg",
+          "status": "??",
+          "bytes": 14239,
+          "sha256": "5714e4611789d3e5a7e92cf57008cd642a18425751e585c554b6754e5bb291ba",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl1.jpg",
+          "status": "??",
+          "bytes": 15064,
+          "sha256": "45c3f13fb4b6b3cf90f15759b4403f6fdb0b976e45f628e71c52e51b499a6f8a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl2.jpg",
+          "status": "??",
+          "bytes": 26900,
+          "sha256": "82e1f8fc1bcb3dcd3baff203dfe513aead8396ccf29036083b5c76aa13a564c4",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl3.jpg",
+          "status": "??",
+          "bytes": 21062,
+          "sha256": "5cd3cba5bede51d7fcd6d10fe9b53d34a410743aaa6ddcc2b178b46a6a98a959",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl4.jpg",
+          "status": "??",
+          "bytes": 11407,
+          "sha256": "e70c4ccc17faef0af604e0be703628280da157da6061e7728a178986033c921a",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl5.jpg",
+          "status": "??",
+          "bytes": 29968,
+          "sha256": "3037232edcf3d47f94135d2cbb875c266347b140d5d6473c583c296802b0b992",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl6.jpg",
+          "status": "??",
+          "bytes": 21325,
+          "sha256": "bacf3fb91271b460727817a032d0405053da42fa1de080c3a189ba7aa04d4a5d",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl7.jpg",
+          "status": "??",
+          "bytes": 22135,
+          "sha256": "2008e06c40281f623a1c67b96fd423b13f5acc01add0d4c3f70cbe4c8ef13359",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/alat/sekop lpt/sl8.jpg",
+          "status": "??",
+          "bytes": 21521,
+          "sha256": "e14235c788d7d3434dcf8b6388ed39ce1d6f77883cae85e17345c2e1489b1dd6",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh1.jpg",
+          "status": "??",
+          "bytes": 17385,
+          "sha256": "2eb80ed261b2c0ee519abd2e1a39040d152a754a64d79ec17c2bf5982f0e750e",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh10.jpg",
+          "status": "??",
+          "bytes": 31030,
+          "sha256": "b283a3a240d3eeac021319393194161bd8a3bf09dc2e4089ac30bf74246cc9d6",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh2.jpg",
+          "status": "??",
+          "bytes": 15714,
+          "sha256": "b1d5c68a2f71b243b32b36de604c0c627ddedfeb9f01c228c77ad1e501bf5fea",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh3.jpg",
+          "status": "??",
+          "bytes": 23864,
+          "sha256": "9da3ff36aea5853bd88ce2551a752a986466c1c44450e81c8ccd0a869534627e",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh4.jpg",
+          "status": "??",
+          "bytes": 33774,
+          "sha256": "f6953472af9b15dd4c8fd14c1c4cbbac35793f8e37c55f3ae26daf93f5345836",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh5.jpg",
+          "status": "??",
+          "bytes": 25868,
+          "sha256": "a5134b7579f6d29d9ecf4b0e6640bb00f5539c40bd57610bfb2a0b540fe48711",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh6.jpg",
+          "status": "??",
+          "bytes": 25985,
+          "sha256": "ab9849865b82d2c2da8e5c83a072dd52480d5aa080551c177669d2272fb22851",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh7.jpg",
+          "status": "??",
+          "bytes": 26625,
+          "sha256": "182390a95f8e0c7729243bc95778e5cd64ea9eb62972708aaf882b18b1b3693e",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh8.jpg",
+          "status": "??",
+          "bytes": 18182,
+          "sha256": "e0b941fad76e97d7a8f7f7aa6ebc7fd679b6f94b218c9e0c9cde4ad3bf12ad1c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/perlengkapan/safety&alat/jas hujan/jh9.jpg",
+          "status": "??",
+          "bytes": 44547,
+          "sha256": "6cc5ffcaa61ebc45baaf1ecec1fa86516623371782495dde60d0bbad17ed613f",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/cabin_(6-8 org).jpg",
+          "status": "??",
+          "bytes": 47734,
+          "sha256": "9a519d2f26603ef151dd681ef2fa0c85e316be715d85e30b09a9a3edf4c50f45",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/cabin_keluarga_(8-10 org).jpg",
+          "status": "??",
+          "bytes": 29149,
+          "sha256": "741d8328804716eb80932d07e7f58035c4d6bf1060a2fe5c86b727bc52a34e4c",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/dome_(2-3 org)(1).jpg",
+          "status": "??",
+          "bytes": 36036,
+          "sha256": "fc36d1c14bad51ba333d3fe57f1ec260bcbef0467056972072d0d98bf0b2dbe6",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/dome_(2-3 org).jpg",
+          "status": "??",
+          "bytes": 29144,
+          "sha256": "c039b256540e56365967651fa630aaef5e874b074d33b7e228d4a625679ca7b0",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/dome_besar_(4-6 org).jpg",
+          "status": "??",
+          "bytes": 39445,
+          "sha256": "946d6e7b0d82b04bd443fcc5bbbb6afa8e333683f09f19c2c12829808058c6e8",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/segitiga_(6-8 org).jpg",
+          "status": "??",
+          "bytes": 23895,
+          "sha256": "6f537a88a6e86c9a005fcf76ff3e902cd33aa98662270ee7d75139a8f988ebe2",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/tunnel_keluarga_(6-8 org)(1).jpg",
+          "status": "??",
+          "bytes": 26041,
+          "sha256": "8a74902104bb54f094452d4480a6d984394905f98269f9ce9d310f8b44033494",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        },
+        {
+          "path": "assets/images/gambar alat camping/tenda/tunnel_keluarga_(6-8 org).jpg",
+          "status": "??",
+          "bytes": 29306,
+          "sha256": "21697a87a2546fe41e9b2ebfa2a2f1c65994354d41c24812db01a8481ed8e615",
+          "binary_detected": true,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "docs/laporan-tahap-5c.md",
+      "status": "??",
+      "kind": "file",
+      "bytes": 10891,
+      "sha256": "2fc9a05a1e70fde18267361a54b7cbe60c694eb3211d26300c2df309725dcd48",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "docs/laporan-tahap-5c.md",
+          "status": "??",
+          "bytes": 10891,
+          "sha256": "2fc9a05a1e70fde18267361a54b7cbe60c694eb3211d26300c2df309725dcd48",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "lib/screens/profile/delete_account_screen.dart",
+      "status": "??",
+      "kind": "file",
+      "bytes": 8873,
+      "sha256": "0cacc7de882adb5303bbef3959950fcbdc227ddf04b6dda5e0345bde10685e41",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "lib/screens/profile/delete_account_screen.dart",
+          "status": "??",
+          "bytes": 8873,
+          "sha256": "0cacc7de882adb5303bbef3959950fcbdc227ddf04b6dda5e0345bde10685e41",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "test/account_lifecycle_stage5c_test.dart",
+      "status": "??",
+      "kind": "file",
+      "bytes": 21632,
+      "sha256": "78ec24b7d12d409c4a86b4caf9e23d70aad4d2ed853672941296f5e0a34515c5",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "test/account_lifecycle_stage5c_test.dart",
+          "status": "??",
+          "bytes": 21632,
+          "sha256": "78ec24b7d12d409c4a86b4caf9e23d70aad4d2ed853672941296f5e0a34515c5",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "test/catalog_offline_retry_test.dart",
+      "status": "??",
+      "kind": "file",
+      "bytes": 2221,
+      "sha256": "b5e68cda5d885a2242d291e5f47de10437f36f32931b0d87afbdf79a502632a2",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "test/catalog_offline_retry_test.dart",
+          "status": "??",
+          "bytes": 2221,
+          "sha256": "b5e68cda5d885a2242d291e5f47de10437f36f32931b0d87afbdf79a502632a2",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    },
+    {
+      "path": "test/order_offline_retry_test.dart",
+      "status": "??",
+      "kind": "file",
+      "bytes": 2622,
+      "sha256": "91366b464f94739ed66ed8c36721fbd44299292afec5f20cfbaa99bf52c11874",
+      "hash_kind": "file_sha256",
+      "files": [
+        {
+          "path": "test/order_offline_retry_test.dart",
+          "status": "??",
+          "bytes": 2622,
+          "sha256": "91366b464f94739ed66ed8c36721fbd44299292afec5f20cfbaa99bf52c11874",
+          "binary_detected": false,
+          "matches_verified_backup": true
+        }
+      ],
+      "decision": "held_for_manual_reconciliation_not_activated"
+    }
+  ]
+}

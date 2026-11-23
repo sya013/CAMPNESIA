@@ -1,0 +1,99 @@
+{
+  "stage": 1,
+  "workspace": "C:\\hehe\\campnesia\\integration-workspace",
+  "branch": "integration/stage-1",
+  "head": "93723b6155405ac1a22a0812d4410c518f309a14",
+  "required_commits": [
+    "89d58f4139def286247b5e40c14ada0f22094f15",
+    "93723b6155405ac1a22a0812d4410c518f309a14"
+  ],
+  "history_integrity": true,
+  "all_source_refs_preserved": true,
+  "candidate_remotes": [],
+  "push_default": "nothing",
+  "independent_objects_no_alternates": true,
+  "protected_unchanged": {
+    "F": true,
+    "L": true,
+    "G": true,
+    "backup": true
+  },
+  "local_changes": {
+    "modified_entries": 15,
+    "untracked_entries": 6,
+    "untracked_files": 219,
+    "expanded_files": 234,
+    "all_inventory_files_match_backup": true
+  },
+  "copies": [
+    {
+      "group": "frontend",
+      "source": "C:\\hehe\\CAMPNESIA-main",
+      "copied_files": 379,
+      "copied_bytes": 53735715,
+      "excluded_files": 3291,
+      "excluded_links": 0,
+      "copy_integrity": true
+    },
+    {
+      "group": "backend",
+      "source": "C:\\laragon\\www\\campnesia",
+      "copied_files": 392,
+      "copied_bytes": 28730788,
+      "excluded_files": 17910,
+      "excluded_links": 1,
+      "copy_integrity": true
+    },
+    {
+      "group": "legacy/dart-backend",
+      "source": "C:\\hehe\\campnesia\\CAMPNESIA\\backend",
+      "copied_files": 9,
+      "copied_bytes": 54194,
+      "excluded_files": 2,
+      "excluded_links": 0,
+      "copy_integrity": true
+    }
+  ],
+  "source_accounting": [
+    {
+      "source": "F",
+      "source_files": 3670,
+      "copied_files": 379,
+      "not_copied_files": 3291,
+      "note": "See exclusion manifest"
+    },
+    {
+      "source": "L",
+      "source_files": 18302,
+      "copied_files": 392,
+      "not_copied_files": 17910,
+      "note": "See exclusion manifest"
+    },
+    {
+      "source": "G",
+      "source_files": 4230,
+      "copied_files": 9,
+      "not_copied_files": 4221,
+      "note": "G-F implementation held; only legacy backend selected"
+    }
+  ],
+  "generated_env_example": true,
+  "nested_repositories": [],
+  "candidate_links": [],
+  "unsafe_worktree_files": [],
+  "application_started": false,
+  "tests_run": false,
+  "database_operations": false,
+  "gf_fixes_activated": false,
+  "commit_created": false,
+  "status_note": "Index is the base commit tree; old paths appear deleted and new layout untracked until future approved staging/commit.",
+  "manual_decisions": [
+    "G-F session and lifecycle integration",
+    "model filename case/imports",
+    "admin workflow/cancellation mapping",
+    "conflicting test expectations",
+    "launcher configuration",
+    "database/storage setup",
+    "public product image distribution"
+  ]
+}

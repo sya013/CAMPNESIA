@@ -1,0 +1,15 @@
+{
+  "excluded_files": [
+    {
+      "path": ".dart_tool/package_config.json",
+      "bytes": 11750,
+      "reason": "dependency_cache_build_or_machine"
+    },
+    {
+      "path": ".dart_tool/package_graph.json",
+      "bytes": 9826,
+      "reason": "dependency_cache_build_or_machine"
+    }
+  ],
+  "excluded_links": {}
+}

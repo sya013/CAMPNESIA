@@ -1,0 +1,32 @@
+{
+  "source_remote_information_only": "https://github.com/sya013/CAMPNESIA.git",
+  "source_refs": [
+    {
+      "ref": "refs/heads/main",
+      "object": "1b85235b0d354c46f29544894aa6f2242c954610",
+      "symref": null
+    },
+    {
+      "ref": "refs/heads/update-campnesia-flutter-laravel",
+      "object": "93723b6155405ac1a22a0812d4410c518f309a14",
+      "symref": null
+    },
+    {
+      "ref": "refs/remotes/origin/HEAD",
+      "object": "1b85235b0d354c46f29544894aa6f2242c954610",
+      "symref": "refs/remotes/origin/main"
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "object": "1b85235b0d354c46f29544894aa6f2242c954610",
+      "symref": null
+    },
+    {
+      "ref": "refs/remotes/origin/update-campnesia-flutter-laravel",
+      "object": "fe864d4362051d822a3b2ae8a241e932ff23c36a",
+      "symref": null
+    }
+  ],
+  "candidate_branch": "integration/stage-1",
+  "candidate_remotes": []
+}

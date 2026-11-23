@@ -1,102 +1,66 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.buildlog/
-.history
-.svn/
-
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-.packages
-.pub-cache/
-.pub/
-/build/
-
-# Web related
-
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Exceptions to above rules.
-!/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
-# Widget Preview related
-.widget_preview/
-
-# Flutter cache dan build
-.dart_tool/
-build/
-.gradle/
-**/.gradle/
-
-# Folder lokal
-.idea/
-.run/
-android_old/
-
-# Database dan konfigurasi rahasia
-backend/.data/
-*.sqlite
-*.sqlite3
-.env
-.env.*
-!.env.example
-
-# Arsip
-*.zip
-
-# Rahasia, kredensial, dan konfigurasi mesin lokal
+# Rahasia dan konfigurasi mesin
 **/.env
 **/.env.*
 !**/.env.example
 **/auth.json
 **/.npmrc
-**/.vscode/
 **/local.properties
 **/key.properties
-**/*.jks
-**/*.keystore
-**/*.p12
-**/*.pfx
-**/*.pem
-**/*.key
 **/google-services.json
 **/GoogleService-Info.plist
-
-# Data lokal dan dependency yang dapat dibuat ulang
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/.vscode/
+**/.idea/
+**/*.code-workspace
+# Dependency, cache, build, dan runtime
+**/vendor/
+**/node_modules/
+**/.dart_tool/
+**/build/
+**/.gradle/
+**/.kotlin/
+**/ephemeral/
+**/.symlinks/
 **/.data/
+**/__pycache__/
+**/.phpunit.cache/
+**/.phpunit.result.cache
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/*.log
+**/*.pid
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite-shm
+**/*.sqlite-wal
 **/*.db
 **/*.sql
 **/*.sql.gz
-**/node_modules/
-**/vendor/
+/backend/bootstrap/cache/*
+!/backend/bootstrap/cache/.gitignore
+/backend/public/storage
+/backend/public/hot
+/backend/public/build/
+/backend/public/css/filament/
+/backend/public/js/filament/
+/backend/public/fonts/filament/
+/backend/storage/app/**
+!/backend/storage/app/**/
+!/backend/storage/app/**/.gitignore
+/backend/storage/framework/**
+!/backend/storage/framework/**/
+!/backend/storage/framework/**/.gitignore
+/backend/storage/logs/**
+!/backend/storage/logs/.gitignore
 
-# Tangkapan layar lokal di luar aset aplikasi
-/1.png
-/2.png
-/3.png
-/4.png
-/5.png
-/6.png
-/7.png
-/flutter_*.png
+# Unused real-estate template design assets
+/backend/design appss/
+
+# Unused real-estate template design assets
+/backend/design appss/

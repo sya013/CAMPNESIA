@@ -1,35 +1,142 @@
-# CAMPNESIA auth API lokal
+﻿# Campnesia Backend
 
-Jalankan dari folder ini:
+Backend Campnesia merupakan layanan backend untuk aplikasi rental peralatan camping. Backend dibangun menggunakan Laravel dan menyediakan REST API untuk aplikasi Flutter serta panel administrasi untuk pengelolaan operasional.
 
-```powershell
-& 'C:\flutter\bin\cache\dart-sdk\bin\dart.exe' pub get
-& 'C:\flutter\bin\cache\dart-sdk\bin\dart.exe' run bin/server.dart
+## Teknologi
+
+- PHP 8.3+
+- Laravel 13
+- Filament
+- Laravel Sanctum
+- MySQL 8
+- Composer
+- Node.js dan npm
+- Vite dan Tailwind CSS
+
+## Struktur Direktori
+
+- `app/` — controller, model, service, policy, dan logika aplikasi.
+- `routes/` — definisi route web dan API.
+- `database/` — migration, factory, dan seeder.
+- `resources/` — asset CSS, JavaScript, dan view.
+- `tests/` — automated tests.
+- `docs/` — dokumentasi teknis backend.
+
+## Persyaratan Sistem
+
+Pastikan perangkat telah memiliki:
+
+- PHP dan ekstensi yang diperlukan Laravel.
+- Composer.
+- MySQL 8.
+- Node.js dan npm.
+
+## Instalasi dan Konfigurasi
+
+Jalankan perintah berikut dari direktori `backend`.
+
+### 1. Instal dependency PHP
+
+```bash
+composer install
 ```
 
-API bind `127.0.0.1:8081`, database berada di `.data/auth.sqlite`. Tidak ada akun bawaan; daftar melalui aplikasi pada `http://localhost:8080` atau `http://127.0.0.1:8080`.
+### 2. Konfigurasi environment
 
-| Method | Path | Fungsi |
-| --- | --- | --- |
-| GET | `/health` | Kesiapan layanan |
-| POST | `/api/v1/auth/register` | Membuat akun; tidak otomatis login |
-| POST | `/api/v1/auth/login` | Memeriksa kredensial dan membuat sesi |
-| GET | `/api/v1/auth/session` | Profil dari sesi yang valid |
-| POST | `/api/v1/auth/logout` | Mencabut sesi |
-| POST | `/api/v1/auth/profile` | Memperbarui nama dan telepon akun dari sesi |
-| GET | `/api/v1/auth/orders` | Mengambil pesanan milik akun dari sesi |
-| POST | `/api/v1/auth/orders` | Menyimpan pengajuan sewa dan snapshot biaya |
+Salin file konfigurasi contoh:
 
-Registrasi menerima `name`, `email`, `phone`, `password`, `password_confirmation`. Error validasi memakai HTTP 422 dengan `message` dan map `errors`. Password salah memakai HTTP 401. Request web dari origin yang diizinkan memakai cookie HttpOnly; client native tanpa Origin menerima bearer token untuk disimpan pada secure storage.
+Windows PowerShell:
 
-Edit profil menerima `name` dan `phone`; email/password tetap memakai kredensial yang sudah ada. Endpoint pesanan berada pada cakupan cookie `/api/v1/auth` yang sudah digunakan aplikasi, sehingga tidak perlu mengubah penyimpanan atau cakupan cookie autentikasi.
+```powershell
+Copy-Item .env.example .env
+```
 
-Pengajuan menerima `request_key` (kunci pengiriman ulang) dan `items` berisi `product_id`, `quantity`, `daily_rate`, `start_date`, `end_date` (`YYYY-MM-DD`). Server menentukan pemilik dari sesi, mengambil nama/tarif dari `rental_products`, memeriksa jumlah/periode, dan menghitung total integer Rupiah. Tarif kiriman yang berbeda dari katalog ditolak dengan 409. Durasi adalah selisih tanggal, minimal satu hari. Tanggal baru diperiksa terhadap hari operasional WIB.
+Linux/macOS:
 
-`rental_products` berisi empat produk demonstrasi yang sama dengan katalog aplikasi; ini belum inventaris produksi atau reservasi stok berdasarkan tanggal. `rental_orders` menyimpan snapshot pengajuan per akun di database yang sama. Tabel akun/sesi tidak diganti atau dihapus. Permintaan berulang dengan kunci dan isi sama mengembalikan pesanan yang sama. Status awal adalah `Menunggu pemeriksaan admin`, dengan pembayaran terverifikasi nol; endpoint persetujuan admin dan pembayaran belum ditambahkan.
+```bash
+cp .env.example .env
+```
 
-`GET /health` kini juga mengembalikan `api_version: 2`. Mulai ulang proses API yang lama setelah memperbarui kode backend agar endpoint baru tersedia.
+### 3. Konfigurasi database
 
-Tes memakai database sementara dan iterasi KDF rendah agar cepat. Konfigurasi runtime tetap 600.000 iterasi. Hentikan server sebelum `dart test` pada Windows agar bundling DLL SQLite tidak berebut file yang sedang dipakai.
+Buat database khusus untuk lingkungan pengembangan atau instalasi baru. Jangan menggunakan database yang sudah berisi data penting.
 
-[Panduan aplikasi, keamanan sesi, dan konfigurasi](../docs/local-auth.md).
+Sesuaikan konfigurasi database pada file `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=campnesia_integration
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Sesuaikan nama database, username, dan password dengan konfigurasi MySQL lokal.
+
+### 4. Generate application key
+
+```bash
+php artisan key:generate
+```
+
+### 5. Migration database
+
+Untuk instalasi baru dengan database yang telah dipastikan kosong dan benar:
+
+```bash
+php artisan migrate
+```
+
+Pastikan koneksi database pada `.env` sudah diperiksa sebelum menjalankan migration.
+
+### 6. Instal dan build asset
+
+```bash
+npm install
+npm run build
+```
+
+### 7. Jalankan server Laravel
+
+```bash
+php artisan serve
+```
+
+Secara default, server Laravel berjalan di:
+
+```text
+http://127.0.0.1:8000
+```
+
+## API dan Panel Administrasi
+
+- API menggunakan prefix `/api/v1`.
+- Panel administrasi tersedia melalui `/admin`.
+- Endpoint API digunakan untuk komunikasi dengan aplikasi Flutter.
+
+## Pengujian
+
+Jalankan automated tests menggunakan:
+
+```bash
+php artisan test
+```
+
+Pastikan konfigurasi database testing terisolasi dan tidak menggunakan database lokal yang berisi data penting.
+
+## Dokumentasi
+
+- [Dokumentasi teknis backend](docs/CAMPNESIA.md)
+- [Dokumentasi workspace](../docs/README.md)
+- [Panduan instalasi workspace](../docs/installation.md)
+
+## Keamanan
+
+- Jangan mengunggah `.env` ke repository.
+- Jangan menyimpan kredensial, token, atau API key di source code.
+- Gunakan `.env.example` sebagai template konfigurasi tanpa secret.
+- Pastikan database development dan testing terpisah dari database yang berisi data penting.
+- Periksa konfigurasi environment sebelum menjalankan migration, seeder, atau automated tests.
+
+Konfigurasi lokal yang berhasil berjalan tidak otomatis menjamin kesiapan produksi. Deployment membutuhkan konfigurasi server, HTTPS, pengelolaan secret, keamanan database, dan konfigurasi layanan eksternal secara terpisah.
