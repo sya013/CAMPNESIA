@@ -1,3 +1,4 @@
+
 name: shop_app
 description: A new Flutter project.
 # The following line prevents the package from being accidentally published to
@@ -68,10 +69,12 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/
+    - assets/images/guides/
     - assets/icons/
     - assets/fonts/lato/OFL.txt
     - assets/fonts/raleway/OFL.txt
     - assets/fonts/montserrat/OFL.txt
+
   fonts:
     - family: Montserrat
       fonts:
