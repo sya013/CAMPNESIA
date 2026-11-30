@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PaymentController;
@@ -24,6 +25,10 @@ Route::prefix('v1')->group(function (): void {
     Route::get('products/{product}/unavailable-dates', [ProductAvailabilityController::class, 'unavailableDates'])->whereNumber('product');
     Route::get('pickup-info', PickupInfoController::class);
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount']);
+        Route::patch('notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+        Route::patch('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereUuid('id');
         Route::post('logout', [AuthController::class, 'logout']);
         Route::delete('account', [AccountController::class, 'destroy'])->middleware('throttle:5,1');
         Route::get('user', [ProfileController::class, 'show']);
