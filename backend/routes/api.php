@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\HeroBannerController;
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
@@ -19,6 +20,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password-recovery');
     Route::get('categories', [CategoryController::class, 'index']);
     Route::get('products', [ProductController::class, 'index']);
+    Route::get('hero-banners', [HeroBannerController::class, 'index']);
     Route::get('products/{product}', [ProductController::class, 'show'])->whereNumber('product');
     Route::get('products/{product}/availability', [ProductAvailabilityController::class, 'show'])->whereNumber('product');
     Route::get('products/{product}/unavailable-dates', [ProductAvailabilityController::class, 'unavailableDates'])->whereNumber('product');
