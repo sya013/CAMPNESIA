@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import 'dart:math';
 
 import '../auth/auth_repository.dart';
@@ -11,12 +12,12 @@ import '../models/product_availability.dart';
 
 /// Local catalog/cart state with account-scoped orders loaded via repository.
 class GlobalState extends ChangeNotifier {
-  GlobalState(
-      {this.rentalRepository,
-      ProductApiService? productApiService,
-      Iterable<Product> initialProducts = const []})
-      : _productApiService = productApiService ?? ProductApiService(),
-        _products = List<Product>.of(initialProducts);
+  GlobalState({
+    this.rentalRepository,
+    ProductApiService? productApiService,
+    Iterable<Product> initialProducts = const [],
+  }) : _productApiService = productApiService ?? ProductApiService(),
+       _products = List<Product>.of(initialProducts);
   final RentalRepository? rentalRepository;
   bool _fullPayment = true;
   bool get fullPayment => _fullPayment;
@@ -36,12 +37,12 @@ class GlobalState extends ChangeNotifier {
   String? get ordersError => _ordersError;
   PaymentRepository? get paymentRepository =>
       rentalRepository is PaymentRepository
-          ? rentalRepository as PaymentRepository
-          : null;
+      ? rentalRepository as PaymentRepository
+      : null;
   PickupInfoRepository? get pickupInfoRepository =>
       rentalRepository is PickupInfoRepository
-          ? rentalRepository as PickupInfoRepository
-          : null;
+      ? rentalRepository as PickupInfoRepository
+      : null;
 
   Future<Order> refreshOrder(String id) async {
     final session = _sessionVersion;
@@ -56,13 +57,24 @@ class GlobalState extends ChangeNotifier {
   }
 
   Future<Order> pay(
-      String id, int amount, Uint8List proof, String filename, String key,
-      {void Function(int sent, int total)? onProgress}) async {
+    String id,
+    int amount,
+    Uint8List proof,
+    String filename,
+    String key, {
+    void Function(int sent, int total)? onProgress,
+  }) async {
     final session = _sessionVersion;
     final repo = paymentRepository;
     if (repo == null) throw const AuthFailure('Pembayaran belum terhubung.');
-    final order = await repo.submitPayment(id, amount, proof, filename, key,
-        onProgress: onProgress);
+    final order = await repo.submitPayment(
+      id,
+      amount,
+      proof,
+      filename,
+      key,
+      onProgress: onProgress,
+    );
     if (_disposed || session != _sessionVersion || order.userId != userId) {
       throw const AuthFailure('Sesi berubah. Silakan masuk kembali.');
     }
@@ -105,11 +117,15 @@ class GlobalState extends ChangeNotifier {
 
   final ProductApiService _productApiService;
   Future<ProductAvailability> availability(
-          int productId, DateTime start, DateTime end) =>
-      _productApiService.fetchAvailability(productId, start, end);
+    int productId,
+    DateTime start,
+    DateTime end,
+  ) => _productApiService.fetchAvailability(productId, start, end);
   Future<Set<DateTime>> unavailableDates(
-          int productId, DateTime first, DateTime last) =>
-      _productApiService.fetchUnavailableDates(productId, first, last);
+    int productId,
+    DateTime first,
+    DateTime last,
+  ) => _productApiService.fetchUnavailableDates(productId, first, last);
   Future<List<Product>> availableProducts(DateTime start, DateTime end) =>
       _productApiService.fetchAvailableProducts(start, end);
   final List<Product> _products;
@@ -125,10 +141,9 @@ class GlobalState extends ChangeNotifier {
   String? get productsError => _productsError;
   List<Product> get products => List<Product>.unmodifiable(_products);
   List<String> get productCategories => [
-        'Semua',
-        ...(_products.map((product) => product.category).toSet().toList()
-          ..sort())
-      ];
+    'Semua',
+    ...(_products.map((product) => product.category).toSet().toList()..sort()),
+  ];
   List<Order> get orders => List<Order>.unmodifiable(_orders);
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
@@ -223,19 +238,22 @@ class GlobalState extends ChangeNotifier {
     final session = _sessionVersion;
     final snapshot = carts;
     _requestKey ??= List.generate(
-        4,
-        (_) => Random.secure()
-            .nextInt(0x7fffffff)
-            .toRadixString(16)
-            .padLeft(8, '0')).join();
+      4,
+      (_) =>
+          Random.secure().nextInt(0x7fffffff).toRadixString(16).padLeft(8, '0'),
+    ).join();
     _submitting = true;
     notifyListeners();
     try {
-      final order = await rentalRepository!
-          .submitOrder(snapshot, _requestKey!, fullPayment: _fullPayment);
+      final order = await rentalRepository!.submitOrder(
+        snapshot,
+        _requestKey!,
+        fullPayment: _fullPayment,
+      );
       if (_disposed || session != _sessionVersion || order.userId != userId) {
         throw const AuthFailure(
-            'Sesi berubah. Buka Pesanan setelah masuk kembali.');
+          'Sesi berubah. Buka Pesanan setelah masuk kembali.',
+        );
       }
       _loadVersion++; // A response from an earlier list request cannot erase this order.
       _ordersLoading = false;
@@ -265,23 +283,28 @@ class GlobalState extends ChangeNotifier {
 
   /// A catalog limit, never a live reservation. Overlapping selections of the
   /// same product count together so separate periods cannot bypass the limit.
-  void _validateSelection(Cart selection,
-      {String? replacingId, Iterable<Cart>? cartItems}) {
+  void _validateSelection(
+    Cart selection, {
+    String? replacingId,
+    Iterable<Cart>? cartItems,
+  }) {
     if (_sessionUser == null) {
       throw StateError('Masuk untuk menyimpan keranjang.');
     }
     if (selection.isExpired(DateTime.now())) {
       throw ArgumentError('Tanggal mulai tidak boleh sebelum hari ini.');
     }
-    final product =
-        _products.where((p) => p.id == selection.product.id).firstOrNull;
+    final product = _products
+        .where((p) => p.id == selection.product.id)
+        .firstOrNull;
     if (product == null) throw ArgumentError('Produk tidak ada di katalog.');
     final sameProduct = (cartItems ?? _carts).where(
-        (item) => item.id != replacingId && item.product.id == product.id);
+      (item) => item.id != replacingId && item.product.id == product.id,
+    );
     // Return dates are included conservatively; a future API must verify stock.
     for (final day in [
       selection.startDate,
-      ...sameProduct.map((c) => c.startDate)
+      ...sameProduct.map((c) => c.startDate),
     ]) {
       if (day.isBefore(selection.startDate) || day.isAfter(selection.endDate)) {
         continue;
@@ -291,28 +314,32 @@ class GlobalState extends ChangeNotifier {
           .fold(0, (sum, item) => sum + item.numOfItem);
       if (occupied + selection.numOfItem > product.stock) {
         throw ArgumentError(
-            'Jumlah pada periode yang beririsan melebihi stok katalog (${product.stock} unit).');
+          'Jumlah pada periode yang beririsan melebihi stok katalog (${product.stock} unit).',
+        );
       }
     }
   }
 
-  void addToCart(
-      {required Product product,
-      required int quantity,
-      required DateTime startDate,
-      required DateTime endDate}) {
+  void addToCart({
+    required Product product,
+    required int quantity,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) {
     _ensureCartEditable();
-    final currentProduct =
-        _products.where((p) => p.id == product.id).firstOrNull;
+    final currentProduct = _products
+        .where((p) => p.id == product.id)
+        .firstOrNull;
     if (currentProduct == null) {
       throw ArgumentError('Produk tidak ada di katalog.');
     }
     addSelectionsToCart([
       Cart(
-          product: currentProduct,
-          numOfItem: quantity,
-          startDate: startDate,
-          endDate: endDate)
+        product: currentProduct,
+        numOfItem: quantity,
+        startDate: startDate,
+        endDate: endDate,
+      ),
     ]);
   }
 
@@ -320,21 +347,27 @@ class GlobalState extends ChangeNotifier {
     _ensureCartEditable();
     final updated = List<Cart>.of(_carts);
     for (final requested in selections) {
-      final product =
-          _products.where((p) => p.id == requested.product.id).firstOrNull;
+      final product = _products
+          .where((p) => p.id == requested.product.id)
+          .firstOrNull;
       if (product == null) throw ArgumentError('Produk tidak ada di katalog.');
       final selection = Cart(
-          product: product,
-          numOfItem: requested.numOfItem,
-          startDate: requested.startDate,
-          endDate: requested.endDate);
+        product: product,
+        numOfItem: requested.numOfItem,
+        startDate: requested.startDate,
+        endDate: requested.endDate,
+      );
       final index = updated.indexWhere((item) => item.id == selection.id);
       final next = index < 0
           ? selection
           : updated[index].copyWith(
-              numOfItem: updated[index].numOfItem + selection.numOfItem);
-      _validateSelection(next,
-          replacingId: index < 0 ? null : next.id, cartItems: updated);
+              numOfItem: updated[index].numOfItem + selection.numOfItem,
+            );
+      _validateSelection(
+        next,
+        replacingId: index < 0 ? null : next.id,
+        cartItems: updated,
+      );
       if (index < 0) {
         updated.add(next);
       } else {
@@ -363,11 +396,13 @@ class GlobalState extends ChangeNotifier {
     if (index < 0) return;
     final next = _carts[index].copyWith(startDate: startDate, endDate: endDate);
     _validateSelection(next, replacingId: id);
-    final duplicate =
-        _carts.indexWhere((item) => item.id == next.id && item.id != id);
+    final duplicate = _carts.indexWhere(
+      (item) => item.id == next.id && item.id != id,
+    );
     if (duplicate >= 0) {
-      _carts[duplicate] = _carts[duplicate]
-          .copyWith(numOfItem: _carts[duplicate].numOfItem + next.numOfItem);
+      _carts[duplicate] = _carts[duplicate].copyWith(
+        numOfItem: _carts[duplicate].numOfItem + next.numOfItem,
+      );
       _carts.removeAt(index);
     } else {
       _carts[index] = next;
@@ -390,15 +425,51 @@ class GlobalState extends ChangeNotifier {
 
   List<Product> get filteredProducts => filterProducts(_products);
 
-  List<Product> filterProducts(Iterable<Product> products) =>
-      products.where((product) {
-        final matchesTitle = product.title
-            .toLowerCase()
-            .contains(_searchQuery.trim().toLowerCase());
-        final matchesCategory = _selectedCategory == 'Semua' ||
+  List<Product> get mostRentedProducts {
+    final sorted = List<Product>.of(_products)
+      ..sort((a, b) {
+        final byRented = b.totalRented.compareTo(a.totalRented);
+        if (byRented != 0) return byRented;
+        return b.id.compareTo(a.id);
+      });
+    return List<Product>.unmodifiable(sorted);
+  }
+
+  List<Product> get recommendedProducts {
+    final recommended = _products
+        .where((product) => product.isRecommended && product.isAvailable)
+        .toList(growable: false);
+    if (recommended.isNotEmpty) {
+      return List<Product>.unmodifiable(recommended);
+    }
+    return List<Product>.unmodifiable(
+      _products.where((product) => product.isAvailable),
+    );
+  }
+
+  List<Product> get newestProducts {
+    final sorted = List<Product>.of(_products)
+      ..sort((a, b) {
+        if (a.createdAt != null && b.createdAt != null) {
+          final byDate = b.createdAt!.compareTo(a.createdAt!);
+          if (byDate != 0) return byDate;
+        }
+        return b.id.compareTo(a.id);
+      });
+    return List<Product>.unmodifiable(sorted);
+  }
+
+  List<Product> filterProducts(Iterable<Product> products) => products
+      .where((product) {
+        final matchesTitle = product.title.toLowerCase().contains(
+          _searchQuery.trim().toLowerCase(),
+        );
+        final matchesCategory =
+            _selectedCategory == 'Semua' ||
             product.category.toLowerCase() == _selectedCategory.toLowerCase();
         return matchesTitle && matchesCategory;
-      }).toList(growable: false);
+      })
+      .toList(growable: false);
 
   void setSearchQuery(String query) {
     if (_searchQuery == query) return;

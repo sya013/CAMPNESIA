@@ -17,6 +17,11 @@ class ProductController extends Controller
     ): AnonymousResourceCollection {
         $query = Product::query()
             ->with('category')
+            ->withSum(['orderItems as total_rented' => function ($q): void {
+                $q->whereHas('order', fn ($order) =>
+                    $order->whereNotIn('status', ['cancelled', 'rejected'])
+                );
+            }], 'quantity')
             ->whereHas('category', fn ($query) =>
                 $query->where('is_active', true)
             );
@@ -26,14 +31,14 @@ class ProductController extends Controller
             $request->validated('status', 'active') !== 'inactive'
         );
 
-        // Filter kategori perlengkapan.
+        // Filter kategori.
         $query->when(
             $request->validated('category'),
             fn ($query, $id) =>
                 $query->where('category_id', $id)
         );
 
-        // Search berdasarkan nama, deskripsi, dan kategori.
+        // Search nama, deskripsi, dan kategori.
         $query->when(
             $request->validated('search'),
             function ($query, $term) {
@@ -48,7 +53,7 @@ class ProductController extends Controller
             }
         );
 
-        // Filter rekomendasi tujuan camping.
+        // Filter tujuan camping.
         $query->when(
             $request->validated('recommended_for'),
             function ($query, $purpose) {
@@ -86,9 +91,15 @@ class ProductController extends Controller
             $query->whereIn('id', $ids);
         }
 
+        // Sorting Popular Gear.
+        match ($request->validated('sort')) {
+            'popular' => $query->orderByDesc('total_rented')->orderByDesc('id'),
+            'latest' => $query->orderByDesc('created_at')->orderByDesc('id'),
+            default => $query->orderBy('name'),
+        };
+
         return ProductResource::collection(
             $query
-                ->orderBy('name')
                 ->paginate($request->integer('per_page', 15))
                 ->withQueryString()
         );
@@ -102,8 +113,15 @@ class ProductController extends Controller
             404
         );
 
-        return new ProductResource(
-            $product->load('category')
+        $product->load('category')->loadSum(
+            ['orderItems as total_rented' => function ($q): void {
+                $q->whereHas('order', fn ($order) =>
+                    $order->whereNotIn('status', ['cancelled', 'rejected'])
+                );
+            }],
+            'quantity'
         );
+
+        return new ProductResource($product);
     }
 }

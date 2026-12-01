@@ -9,6 +9,8 @@ class Product {
   final bool isFavourite, isPopular;
   final String category;
   final int stock;
+  final int totalRented;
+  final DateTime? createdAt;
   final List<String> recommendedFor;
 
   Product({
@@ -23,12 +25,19 @@ class Product {
     required this.description,
     this.category = 'Peralatan Camping',
     this.stock = 0,
+    this.totalRented = 0,
+    this.createdAt,
     this.recommendedFor = const [],
   });
+
+  bool get isAvailable => stock > 0;
+  bool get isRecommended => recommendedFor.isNotEmpty;
 
   factory Product.fromJson(Map<String, dynamic> json) {
     final imageUrl = json['image_url'];
     final categoryData = json['category'];
+    final totalRented = (json['total_rented'] as num?)?.toInt() ?? 0;
+    final createdAtRaw = json['created_at'];
 
     return Product(
       id: (json['id'] as num).toInt(),
@@ -36,9 +45,15 @@ class Product {
       description: (json['description'] as String?) ?? '',
       price: (json['price_per_day'] as num).toDouble(),
       stock: (json['stock'] as num).toInt(),
-      recommendedFor: (json['recommended_for'] as List?)
-              ?.whereType<String>()
-              .toList(growable: false) ??
+      totalRented: totalRented,
+      isPopular: totalRented > 0,
+      createdAt: createdAtRaw is String
+          ? DateTime.tryParse(createdAtRaw)
+          : null,
+      recommendedFor:
+          (json['recommended_for'] as List?)?.whereType<String>().toList(
+            growable: false,
+          ) ??
           const [],
       category: categoryData is Map<String, dynamic>
           ? ((categoryData['name'] as String?) ?? 'Peralatan Camping')
@@ -66,6 +81,8 @@ List<Product> demoProducts = [
     category: 'Tenda',
     price: 75000,
     stock: 8,
+    totalRented: 18,
+    recommendedFor: const ['gunung', 'pantai'],
     description: 'Tenda dome tahan air dengan kapasitas hingga empat orang.',
     rating: 4.8,
     isFavourite: true,
@@ -81,6 +98,8 @@ List<Product> demoProducts = [
     category: 'Carrier',
     price: 45000,
     stock: 12,
+    totalRented: 14,
+    recommendedFor: const ['gunung'],
     description: 'Carrier ergonomis 60 liter untuk perjalanan mendaki.',
     rating: 4.6,
     isPopular: true,
@@ -95,6 +114,8 @@ List<Product> demoProducts = [
     category: 'Perlengkapan Tidur',
     price: 25000,
     stock: 15,
+    totalRented: 11,
+    recommendedFor: const ['gunung'],
     description: 'Kantong tidur hangat dan ringan untuk berkemah.',
     rating: 4.5,
     isFavourite: true,
@@ -110,6 +131,8 @@ List<Product> demoProducts = [
     category: 'Aksesori',
     price: 30000,
     stock: 6,
+    totalRented: 9,
+    recommendedFor: const ['gunung', 'piknik'],
     description: 'Kompor gas portable ringkas untuk kebutuhan memasak di alam.',
     rating: 4.4,
     isFavourite: true,

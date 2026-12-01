@@ -35,6 +35,10 @@ class ProductIndexRequest extends FormRequest
                 'string',
                 Rule::in(array_keys(Product::RECOMMENDATION_DESTINATIONS)),
             ],
+            'sort' => [
+                'nullable',
+                Rule::in(['popular', 'latest', 'name']),
+            ],
             'per_page' => [
                 'nullable',
                 'integer',
