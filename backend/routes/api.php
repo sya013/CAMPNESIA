@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\PickupInfoController;
 use App\Http\Controllers\Api\V1\ProductAvailabilityController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\RentalPackageController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -25,6 +26,12 @@ Route::prefix('v1')->group(function (): void {
     Route::get('products/{product}/availability', [ProductAvailabilityController::class, 'show'])->whereNumber('product');
     Route::get('products/{product}/unavailable-dates', [ProductAvailabilityController::class, 'unavailableDates'])->whereNumber('product');
     Route::get('pickup-info', PickupInfoController::class);
+
+    // Rental Packages
+    Route::get('rental-packages', [RentalPackageController::class, 'index']);
+    Route::get('rental-packages/{package}', [RentalPackageController::class, 'show'])->whereNumber('package');
+    Route::get('rental-packages/{package}/availability', [RentalPackageController::class, 'availability'])->whereNumber('package');
+
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::delete('account', [AccountController::class, 'destroy'])->middleware('throttle:5,1');
