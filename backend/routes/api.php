@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\HeroBannerController;
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PaymentController;
@@ -33,6 +34,10 @@ Route::prefix('v1')->group(function (): void {
     Route::get('rental-packages/{package}/availability', [RentalPackageController::class, 'availability'])->whereNumber('package');
 
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount']);
+        Route::patch('notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+        Route::patch('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereUuid('id');
         Route::post('logout', [AuthController::class, 'logout']);
         Route::delete('account', [AccountController::class, 'destroy'])->middleware('throttle:5,1');
         Route::get('user', [ProfileController::class, 'show']);
