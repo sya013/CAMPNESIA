@@ -14,6 +14,13 @@ class ProductIndexRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['category' => ['nullable', 'integer', 'exists:categories,id'], 'status' => ['nullable', Rule::in(['active', 'inactive'])], 'search' => ['nullable', 'string', 'max:100'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:100'], ...ProductAvailabilityRequest::rangeRules(optional: true)];
+        return [
+            'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(['popular', 'latest', 'name'])],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            ...ProductAvailabilityRequest::rangeRules(optional: true),
+        ];
     }
 }

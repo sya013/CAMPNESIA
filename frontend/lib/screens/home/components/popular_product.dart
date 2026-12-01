@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../components/data_state.dart';
 import '../../../components/product_grid.dart';
 import '../../../constants.dart';
@@ -13,32 +14,84 @@ class PopularProducts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<GlobalState>();
-    final filtering = state.searchQuery.trim().isNotEmpty ||
+    final filtering =
+        state.searchQuery.trim().isNotEmpty ||
         state.selectedCategory != 'Semua';
-    final products =
-        filtering ? state.filteredProducts : state.products.take(4).toList();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionTitle(
-          title: filtering ? 'Hasil pencarian' : 'Peralatan sewa',
-          press: onBrowse),
-      SizedBox(height: context.layout.space(1)),
-      if (state.productsLoading)
-        const AppLoadingState(label: 'Memuat peralatan…')
-      else if (state.productsError != null)
-        AppErrorState(
-            message: state.productsError!, onRetry: state.loadProducts)
-      else if (products.isEmpty)
-        AppEmptyState(
-            icon: Icons.search_off,
-            title:
-                filtering ? 'Peralatan belum ditemukan' : 'Belum ada peralatan',
-            description: filtering
-                ? 'Coba kata kunci lain atau hapus filter.'
-                : 'Peralatan akan ditampilkan setelah tersedia.',
-            actionLabel: filtering ? 'Hapus filter' : null,
-            onAction: filtering ? state.resetFilters : null)
-      else
-        ProductGrid(products: products),
-    ]);
+
+    if (state.productsLoading) {
+      return const AppLoadingState(label: 'Memuat peralatan…');
+    }
+
+    if (state.productsError != null) {
+      return AppErrorState(
+        message: state.productsError!,
+        onRetry: state.loadProducts,
+      );
+    }
+
+    if (filtering) {
+      final results = state.filteredProducts;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(title: 'Hasil pencarian', press: onBrowse),
+          SizedBox(height: context.layout.space(1)),
+          if (results.isEmpty)
+            AppEmptyState(
+              icon: Icons.search_off,
+              title: 'Peralatan belum ditemukan',
+              description: 'Coba kata kunci lain atau hapus filter.',
+              actionLabel: 'Hapus filter',
+              onAction: state.resetFilters,
+            )
+          else
+            ProductGrid(products: results),
+        ],
+      );
+    }
+
+    if (state.products.isEmpty) {
+      return const AppEmptyState(
+        icon: Icons.search_off,
+        title: 'Belum ada peralatan',
+        description: 'Peralatan akan ditampilkan setelah tersedia.',
+      );
+    }
+
+    final mostRented = state.mostRentedProducts.take(4).toList();
+    final recommended = state.recommendedProducts.take(4).toList();
+    final newest = state.newestProducts.take(4).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(title: 'Produk paling banyak disewa', press: onBrowse),
+        const SizedBox(height: 4),
+        Text(
+          'Perlengkapan favorit penyewa lengkap dengan harga sewa dan status stok.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        SizedBox(height: context.layout.space(2)),
+        ProductGrid(products: mostRented),
+        const SizedBox(height: 24),
+        SectionTitle(title: 'Perlengkapan rekomendasi', press: onBrowse),
+        const SizedBox(height: 4),
+        Text(
+          'Pilihan peralatan siap pakai yang direkomendasikan untuk perjalananmu.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        SizedBox(height: context.layout.space(2)),
+        ProductGrid(products: recommended),
+        const SizedBox(height: 24),
+        SectionTitle(title: 'Produk terbaru', press: onBrowse),
+        const SizedBox(height: 4),
+        Text(
+          'Koleksi perlengkapan terbaru yang baru ditambahkan ke katalog.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        SizedBox(height: context.layout.space(2)),
+        ProductGrid(products: newest),
+      ],
+    );
   }
 }
