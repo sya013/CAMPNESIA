@@ -9,6 +9,7 @@ import '../rental_package/rental_package_detail_screen.dart';
 import 'components/categories.dart';
 import 'components/destination_recommendations.dart';
 import 'components/home_header.dart';
+import 'components/popular_destinations.dart';
 import 'components/popular_product.dart';
 import 'components/rental_banner.dart';
 import 'components/rental_packages.dart';
@@ -185,6 +186,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       PopularProducts(onBrowse: browse),
                       const SizedBox(height: 24),
+
+                      const PopularDestinations(),
+                      const SizedBox(height: 24),
                     ] else ...[
                       Text(
                         'Mau camping ke mana?',
@@ -228,9 +232,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         selectedPurpose: selectedPurpose,
                       ),
                     ],
-
-                    const Divider(),
-                    const SizedBox(height: 16),
 
                     const Wrap(
                       spacing: 24,
