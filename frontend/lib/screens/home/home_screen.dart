@@ -6,6 +6,7 @@ import '../../constants.dart';
 import '../../theme.dart';
 import '../products/products_screen.dart';
 import '../rental_package/rental_package_detail_screen.dart';
+import 'components/camping_guide.dart';
 import 'components/categories.dart';
 import 'components/destination_recommendations.dart';
 import 'components/home_header.dart';
@@ -153,15 +154,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     if (showDefaultHome) ...[
                       const Categories(),
+
                       SizedBox(height: context.layout.space(3)),
 
                       RentalBanner(
                         onExploreRecommendations: _scrollToRecommendations,
                         onExploreCatalog: browse,
                       ),
+
                       const SizedBox(height: 16),
 
                       const QuickCategories(),
+
                       const SizedBox(height: 24),
 
                       KeyedSubtree(
@@ -170,6 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           showEquipmentSelection: widget.showEquipmentSelection,
                         ),
                       ),
+
                       const SizedBox(height: 24),
 
                       RentalPackages(
@@ -182,24 +187,33 @@ class _HomeScreenState extends State<HomeScreen> {
                           );
                         },
                       ),
+
                       const SizedBox(height: 24),
 
                       PopularProducts(onBrowse: browse),
+
                       const SizedBox(height: 24),
 
                       const PopularDestinations(),
+
+                      const SizedBox(height: 24),
+
+                      const CampingGuideSection(),
+
                       const SizedBox(height: 24),
                     ] else ...[
                       Text(
                         'Mau camping ke mana?',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
+
                       const SizedBox(height: 8),
 
                       Text(
                         'Temukan rekomendasi sesuai tujuanmu.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
+
                       const SizedBox(height: 16),
 
                       Row(
@@ -253,9 +267,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
 
                     const SizedBox(height: 24),
-                    const Divider(),
-                    const SizedBox(height: 16),
 
+                    const Divider(),
+
+                    const SizedBox(height: 16),
                     Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
@@ -271,7 +286,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 'Pertama kali menyewa?',
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
+
                               const SizedBox(height: 8),
+
                               const Text(
                                 'Pilih alat, tentukan tanggal ambil '
                                 'dan kembali, lalu ajukan sewa. '
@@ -339,7 +356,9 @@ class _PurposeCard extends StatelessWidget {
                   size: 26,
                   color: selected ? Colors.white : CampnesiaColors.primary,
                 ),
+
                 const SizedBox(height: 8),
+
                 Text(
                   label,
                   maxLines: 1,
@@ -370,7 +389,9 @@ class _ServiceNote extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Icon(icon, size: 17, color: CampnesiaColors.muted),
+
       const SizedBox(width: 8),
+
       Flexible(
         child: Text(
           text,
