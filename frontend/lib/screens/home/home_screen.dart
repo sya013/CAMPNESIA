@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/quick_categories.dart';
 import '../../components/rental_guide.dart';
 import '../../constants.dart';
 import '../../theme.dart';
@@ -158,6 +159,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         onExploreCatalog: browse,
                       ),
                       const SizedBox(height: 16),
+
+                      const QuickCategories(),
+                      const SizedBox(height: 24),
 
                       KeyedSubtree(
                         key: _recommendationKey,
