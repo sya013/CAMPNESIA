@@ -36,6 +36,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedFilter = 'Semua';
   String selectedPurpose = 'semua';
 
+  final GlobalKey _recommendationKey = GlobalKey();
+
   static const filters = ['Semua', 'Destinasi', 'Perlengkapan', 'Artikel'];
 
   static const purposes = {
@@ -52,6 +54,11 @@ class _HomeScreenState extends State<HomeScreen> {
     'piknik': Icons.park_outlined,
   };
 
+  bool get showDefaultHome =>
+      searchQuery.isEmpty &&
+      selectedFilter == 'Semua' &&
+      selectedPurpose == 'semua';
+
   void updateSearch(String value) {
     final keyword = value.trim();
 
@@ -67,22 +74,30 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void browse() {
+    if (widget.onOpenCatalog != null) {
+      widget.onOpenCatalog!();
+    } else {
+      Navigator.pushNamed(context, ProductsScreen.routeName);
+    }
+  }
+
+  void _scrollToRecommendations() {
+    final target = _recommendationKey.currentContext;
+
+    if (target == null) return;
+
+    Scrollable.ensureVisible(
+      target,
+      alignment: 0.0,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeInOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    void browse() {
-      if (widget.onOpenCatalog != null) {
-        widget.onOpenCatalog!();
-      } else {
-        Navigator.pushNamed(context, ProductsScreen.routeName);
-      }
-    }
-
     final wide = MediaQuery.sizeOf(context).width >= 1000;
-
-    final showDefaultHome =
-        searchQuery.isEmpty &&
-        selectedFilter == 'Semua' &&
-        selectedPurpose == 'semua';
 
     return Theme(
       data: AppTheme.commerceTheme(context),
@@ -135,14 +150,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 24),
 
                     if (showDefaultHome) ...[
-                      const RentalBanner(),
-                      const SizedBox(height: 24),
-
                       const Categories(),
-                      const SizedBox(height: 24),
+                      SizedBox(height: context.layout.space(3)),
 
-                      DestinationRecommendations(
-                        showEquipmentSelection: widget.showEquipmentSelection,
+                      RentalBanner(
+                        onExploreRecommendations: _scrollToRecommendations,
+                        onExploreCatalog: browse,
+                      ),
+                      const SizedBox(height: 16),
+
+                      KeyedSubtree(
+                        key: _recommendationKey,
+                        child: DestinationRecommendations(
+                          showEquipmentSelection: widget.showEquipmentSelection,
+                        ),
                       ),
                       const SizedBox(height: 24),
 
@@ -258,6 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                           ),
                         ),
+
                         OutlinedButton.icon(
                           onPressed: () => showRentalGuide(context),
                           icon: const Icon(Icons.help_outline, size: 18),
