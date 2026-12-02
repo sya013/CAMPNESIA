@@ -134,11 +134,14 @@ Future<void> _auditTabFocus(
   }).toSet();
   expect(controls, isNotEmpty, reason: '$label: no interactive controls audited');
   final targets = <Element, Set<FocusNode>>{};
+  // Capture diagnostics before lazy lists or carousels dispose their elements.
+  final targetTypes = <Element, Type>{};
   for (final control in controls) {
     final owners = nodes.where((node) => _ownsFocus(control, node)).toSet();
     expect(owners, isNotEmpty,
         reason: '$label: enabled ${control.widget.runtimeType} has no Tab focus target');
     targets[control] = owners;
+    targetTypes[control] = control.widget.runtimeType;
   }
 
   FocusManager.instance.primaryFocus?.unfocus();
@@ -163,7 +166,7 @@ Future<void> _auditTabFocus(
   }
   for (final target in targets.entries) {
     expect(target.value.any(visited.contains), isTrue,
-        reason: '$label: Tab never reached ${target.key.widget.runtimeType}');
+        reason: '$label: Tab never reached ${targetTypes[target.key]}');
   }
 
   // Check reverse traversal too, without activating controls or submitting forms.

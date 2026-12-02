@@ -10,6 +10,7 @@ import 'package:shop_app/models/product.dart';
 import 'package:shop_app/screens/profile/profile_screen.dart';
 import 'package:shop_app/screens/home/components/home_header.dart';
 import 'package:shop_app/screens/home/components/search_field.dart';
+import 'package:shop_app/screens/home/components/search_results.dart';
 import 'package:shop_app/screens/cart/cart_screen.dart';
 
 import 'support/auth_test_support.dart';
@@ -35,7 +36,7 @@ void main() {
     await loadAppFonts();
   });
 
-  testWidgets('Home search stays compact, clears and carries query to catalog',
+  testWidgets('Home search stays compact, filters inline and keeps catalog query separate',
       (tester) async {
     final auth = await testAuth();
     await auth.signIn(DemoAccount.email, DemoAccount.password);
@@ -49,17 +50,30 @@ void main() {
     final state = tester.element(field).read<GlobalState>();
     await tester.enterText(field, 'Carrier');
     await tester.pumpAndSettle();
-    expect(state.searchQuery, 'Carrier');
+    expect(state.searchQuery, isEmpty);
+    expect(tester.widget<SearchResults>(find.byType(SearchResults)).query, 'Carrier');
+    final results = tester.widgetList<ProductCard>(find.descendant(
+        of: find.byType(SearchResults), matching: find.byType(ProductCard)));
+    expect(results, isNotEmpty);
+    expect(results, everyElement(isA<ProductCard>().having(
+        (card) => card.product.title.toLowerCase(), 'title', contains('carrier'))));
     expect(tester.getSize(field).height, inInclusiveRange(48, 52));
     await tapVisible(tester, find.byTooltip('Hapus pencarian'));
     expect(state.searchQuery, isEmpty);
     expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    expect(find.byType(SearchResults), findsNothing);
     state.setSearchQuery('Tenda');
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    await tester.enterText(field, 'Tenda');
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(field).controller!.text, 'Tenda');
     await tester.tap(field);
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
+    expect(tester.widget<SearchResults>(find.byType(SearchResults)).query, 'Tenda');
+    expect(find.text('Katalog peralatan'), findsNothing);
+    await tapVisible(tester, find.byTooltip('Katalog'));
     expect(find.text('Katalog peralatan'), findsOneWidget);
     final catalogField = find.descendant(
         of: find.byType(SearchField), matching: find.byType(TextField));

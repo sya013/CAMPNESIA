@@ -152,8 +152,18 @@ class _RentalBannerState extends State<RentalBanner> {
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 600;
 
+            final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
+            final bannerHeight = isWide
+                ? (textScale > 1.5 ? 430.0 : 290.0)
+                : (textScale > 1.5
+                      ? 430.0
+                      : textScale > 1.2
+                      ? 340.0
+                      : 250.0);
+
             return SizedBox(
-              height: isWide ? 290 : 250,
+              height: bannerHeight,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: PageView.builder(

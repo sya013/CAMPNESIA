@@ -115,9 +115,9 @@ void main() {
     expect(
         find.descendant(
             of: first,
-            matching: find.text('Stok ${demoProducts.first.stock} unit')),
+            matching: find.text('Tersedia (${demoProducts.first.stock} unit)')),
         findsOneWidget);
-    await tapVisible(tester, find.text('Lihat alat').first);
+    await tapVisible(tester, first);
     expect(find.byType(DetailsScreen), findsOneWidget);
   });
 

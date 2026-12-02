@@ -132,7 +132,6 @@ class _PopularDestinationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 215,
-      height: 295,
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
@@ -145,6 +144,7 @@ class _PopularDestinationCard extends StatelessWidget {
         child: InkWell(
           onTap: () => openDetail(context),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Foto destinasi
@@ -190,56 +190,57 @@ class _PopularDestinationCard extends StatelessWidget {
               ),
 
               // Informasi destinasi
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Nama destinasi
-                      Text(
-                        destination.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                      ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Nama destinasi
+                    Text(
+                      destination.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
 
-                      const SizedBox(height: 6),
+                    const SizedBox(height: 6),
 
-                      // Lokasi
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on,
-                            color: Color(0xFFE53935),
-                            size: 16,
+                    // Lokasi
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on,
+                          color: Color(0xFFE53935),
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            shortLocation(destination.location),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontSize: 11),
                           ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              shortLocation(destination.location),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(fontSize: 11),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
 
-                      const SizedBox(height: 7),
+                    const SizedBox(height: 7),
 
-                      // Rating
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            color: Color(0xFFFFC107),
-                            size: 18,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
+                    // Rating
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          color: Color(0xFFFFC107),
+                          size: 18,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
                             destination.rating?.toStringAsFixed(1) ??
                                 'Belum ada rating',
                             style: const TextStyle(
@@ -248,53 +249,53 @@ class _PopularDestinationCard extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
 
-                      const Spacer(),
+                    const SizedBox(height: 12),
 
-                      const Divider(height: 1, color: Color(0xFFE4E8EB)),
+                    const Divider(height: 1, color: Color(0xFFE4E8EB)),
 
-                      const SizedBox(height: 8),
+                    const SizedBox(height: 8),
 
-                      // Jenis biaya
-                      Text(
-                        destination.priceLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 10),
-                      ),
+                    // Jenis biaya
+                    Text(
+                      destination.priceLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: 10),
+                    ),
 
-                      const SizedBox(height: 4),
+                    const SizedBox(height: 4),
 
-                      // Nominal dan satuan harga
-                      Wrap(
-                        spacing: 4,
-                        runSpacing: 2,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            formatPrice(destination.ticketPrice),
-                            style: const TextStyle(
-                              fontFamily: 'Lato',
-                              color: primaryColor,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                    // Nominal dan satuan harga
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          formatPrice(destination.ticketPrice),
+                          style: const TextStyle(
+                            fontFamily: 'Lato',
+                            color: primaryColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                           ),
-                          Text(
-                            destination.priceUnit,
-                            style: TextStyle(
-                              fontFamily: 'Lato',
-                              fontSize: 10,
-                              color: Colors.grey.shade700,
-                            ),
+                        ),
+                        Text(
+                          destination.priceUnit,
+                          style: TextStyle(
+                            fontFamily: 'Lato',
+                            fontSize: 10,
+                            color: Colors.grey.shade700,
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
