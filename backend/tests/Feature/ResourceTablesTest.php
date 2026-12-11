@@ -119,12 +119,31 @@ class ResourceTablesTest extends TestCase
             ->mountTableAction('edit', $customer)->assertActionMounted(TestAction::make('edit')->table($customer));
     }
 
+    public function test_handed_over_order_is_tracked_by_ongoing_filter_across_dates(): void
+    {
+        $order = Order::factory()->create(['status' => 'confirmed',
+            'start_date' => today()->subDays(3), 'end_date' => today()->subDay()]);
+        Payment::factory()->for($order)->create(['status' => 'approved', 'amount' => $order->total_price]);
+        $completed = Order::factory()->create(['status' => 'completed']);
+        $pending = Order::factory()->create(['status' => 'pending']);
+
+        Livewire::test(ManageOrders::class)->callTableAction('handover', $order)
+            ->assertHasNoTableActionErrors();
+        $this->assertSame('ongoing', $order->fresh()->status);
+        $component = Livewire::test(ManageOrders::class)->filterTable('status', 'ongoing')
+            ->assertCanSeeTableRecords([$order])
+            ->assertCanNotSeeTableRecords([$completed, $pending]);
+        $this->assertSame('15s', $component->instance()->getTable()->getPollingInterval());
+        $this->assertSame('Memuat data...', __('filament-tables::table.loading', [], 'id'));
+        $this->assertSame('1 hasil', trans_choice('filament-tables::table.result_count', 1, ['count' => 1], 'id'));
+    }
+
     public function test_all_resource_empty_states_and_create_labels_are_consistent(): void
     {
         foreach ([ManageProducts::class => 'Produk', ManageCategories::class => 'Kategori', ManageOrders::class => 'Pesanan', ManageUsers::class => 'Pengguna'] as $page => $label) {
             $component = Livewire::test($page)->searchTable('no-matching-record-xyz');
             $this->assertSame('Belum ada '.strtolower($label), $component->instance()->getTable()->getEmptyStateHeading());
-            $component->assertActionHasLabel('create', 'Tambah '.$label)->mountAction('create')->assertActionMounted('create');
+            $component->assertActionHasLabel('create', 'Buat '.$label)->mountAction('create')->assertActionMounted('create');
         }
         Livewire::test(ManagePayments::class)->assertSee('Belum ada bukti transfer')
             ->assertSee('Bukti transfer dari pelanggan akan muncul di sini.')->assertActionDoesNotExist('create');

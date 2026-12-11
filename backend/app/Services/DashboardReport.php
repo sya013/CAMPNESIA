@@ -44,8 +44,7 @@ class DashboardReport
             $status[] = ['key' => $key, 'label' => $label, 'count' => $count, 'amount' => $current[$key]['amount'] ?? 0,
                 'percentage' => $current['total'] ? round($count / $current['total'] * 100, 1) : 0, 'color' => $palette[$key]];
         }
-        $reserved = OrderItem::query()->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->whereIn('orders.status', Order::RESERVING_STATUSES)
+        $reserved = app(StockAvailability::class)->reservationQuery()
             ->whereDate('orders.start_date', '<=', $today)->whereDate('orders.end_date', '>=', $today)
             ->selectRaw('product_id, SUM(quantity) as reserved')->groupBy('product_id')->pluck('reserved', 'product_id');
         $inventory = Product::query()->with('category:id,name')->where('is_active', true)
@@ -119,7 +118,7 @@ class DashboardReport
             'utilization' => $capacity ? round($occupied / $capacity * 100, 1) : 0, 'inventory' => $inventory, 'product_count' => $productTotal,
             'active_product_count' => $inventory->count(), 'inactive_product_count' => Product::query()->where('is_active', false)->count(),
             'category_count' => Category::query()->count(), 'active_category_count' => $activeCategories,
-            'customer_count' => (int) ($customerCounts['customer'] ?? 0), 'staff_count' => (int) ($customerCounts['staff'] ?? 0), 'admin_count' => (int) ($customerCounts['admin'] ?? 0),
+            'customer_count' => (int) ($customerCounts['customer'] ?? 0), 'admin_count' => (int) ($customerCounts['admin'] ?? 0),
             'unit_rental_days' => (int) $topProducts->sum('unit_days'),
         ];
     }

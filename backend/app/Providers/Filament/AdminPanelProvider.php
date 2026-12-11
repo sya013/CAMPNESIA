@@ -36,8 +36,9 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('2.25rem')
             ->maxContentWidth(Width::Full)
-            ->defaultThemeMode(ThemeMode::Dark)
-            ->sidebarWidth('clamp(15rem, 16.65vw, 23.125rem)')
+            ->defaultThemeMode(ThemeMode::Light)
+            ->darkMode()
+            ->sidebarWidth('15.5rem')
             ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
             ->navigationGroups([
                 NavigationGroup::make('Operasional')->collapsible(false),
@@ -52,7 +53,7 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             ->colors([
-                'primary' => Color::hex('#4880ff'),
+                'primary' => Color::hex('#24566a'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

@@ -7,6 +7,7 @@ use App\Filament\Resources\Orders\Pages\ManageOrders;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\DashboardReport;
@@ -15,6 +16,7 @@ use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -97,6 +99,53 @@ class DashboardTest extends TestCase
         $this->assertSame(3, $report['product_count']);
     }
 
+    public static function stockReservationCases(): array
+    {
+        return [
+            'expired without proof' => ['pending', 'expired', null, 5],
+            'expired rejected proof' => ['pending', 'expired', 'rejected', 5],
+            'expired proof under review' => ['pending', 'expired', 'pending', 2],
+            'expired approved payment' => ['pending', 'expired', 'approved', 2],
+            'deadline in future' => ['pending', 'future', null, 2],
+            'at deadline' => ['pending', 'now', null, 2],
+            'legacy without deadline' => ['pending', null, null, 2],
+            'confirmed after deadline' => ['confirmed', 'expired', null, 2],
+            'ongoing after deadline' => ['ongoing', 'expired', null, 2],
+        ];
+    }
+
+    #[DataProvider('stockReservationCases')]
+    public function test_dashboard_stock_matches_api_reservations(string $status, ?string $deadline, ?string $paymentStatus, int $available): void
+    {
+        $this->clock();
+        $product = Product::factory()->create(['stock' => 5]);
+        $order = Order::factory()->create([
+            'status' => $status,
+            'start_date' => today(),
+            'end_date' => today()->addDay(),
+            'payment_due_at' => match ($deadline) {
+                'expired' => now()->subMinute(),
+                'future' => now()->addMinute(),
+                'now' => now(),
+                default => null,
+            },
+        ]);
+        OrderItem::factory()->for($order)->for($product)->create(['quantity' => 3]);
+        if ($paymentStatus !== null) {
+            Payment::factory()->for($order)->create(['status' => $paymentStatus]);
+        }
+
+        $report = app(DashboardReport::class)->build();
+
+        $this->assertSame(5, $report['capacity']);
+        $this->assertSame(5 - $available, $report['occupied']);
+        $this->assertCount($available <= 2 ? 1 : 0, $report['low_stock']);
+        $this->getJson('/api/v1/products/'.$product->id.'/availability?'.http_build_query([
+            'start_date' => today()->toDateString(),
+            'end_date' => today()->toDateString(),
+        ]))->assertOk()->assertJsonPath('data.minimum_available', $available);
+    }
+
     public function test_operational_counts_and_agenda_follow_dates_and_status(): void
     {
         $this->clock();
@@ -141,20 +190,19 @@ class DashboardTest extends TestCase
         $this->assertSame('Tenda', $report['category_performance']->first()->category_name);
     }
 
-    public function test_customer_metric_excludes_staff_and_admin_registrations(): void
+    public function test_customer_metric_excludes_admin_registrations(): void
     {
         $this->clock();
         User::factory()->create(['role' => 'customer']);
         User::factory()->create(['role' => 'customer', 'created_at' => '2026-08-01']);
-        User::factory()->create(['role' => 'staff']);
+        User::factory()->create(['role' => 'admin']);
         User::factory()->create(['role' => 'admin']);
 
         $report = app(DashboardReport::class)->build(7);
 
         $this->assertSame('1', $report['metrics'][2]['value']);
         $this->assertSame(2, $report['customer_count']);
-        $this->assertSame(1, $report['staff_count']);
-        $this->assertSame(1, $report['admin_count']);
+        $this->assertSame(2, $report['admin_count']);
     }
 
     public function test_period_filter_updates_metrics_and_rejects_unexpected_values(): void
@@ -167,12 +215,12 @@ class DashboardTest extends TestCase
         Livewire::test(Dashboard::class)->set('period', '999')->assertHasErrors(['period']);
     }
 
-    public function test_staff_dashboard_hides_user_management_but_keeps_operational_sections(): void
+    public function test_admin_dashboard_includes_user_management_and_operational_sections(): void
     {
         $this->clock();
-        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->get('/admin')->assertOk()->assertSee('Agenda 7 hari ke depan')->assertSee('Staf operasional')->assertDontSee('Kelola pengguna');
+        $this->get('/admin')->assertOk()->assertSee('Agenda 7 hari ke depan')->assertSee('Administrator')->assertSee('Kelola pengguna')->assertDontSee('Staf operasional');
     }
 
     public function test_order_names_are_escaped_in_dashboard_html(): void
@@ -249,10 +297,10 @@ class DashboardTest extends TestCase
         Livewire::test(Dashboard::class)->assertForbidden();
     }
 
-    public function test_staff_can_export_operational_orders_without_changing_them(): void
+    public function test_admin_can_export_operational_orders_without_changing_them(): void
     {
         $this->clock();
-        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Order::factory()->create(['status' => 'pending']);
 
@@ -299,7 +347,7 @@ class DashboardTest extends TestCase
 
         $response = $this->get('/admin');
 
-        $response->assertOk()->assertSeeInOrder(['Sewa hari ini', 'Ringkasan usaha', 'Pesanan terbaru', 'Aktivitas sewa', 'Komposisi pesanan', 'Operasional hari ini', 'Tren nilai sewa selesai', 'Jadwal operasional dan laporan lengkap', 'Jadwal terdekat', 'Kesiapan alat']);
+        $response->assertOk()->assertSeeInOrder(['Sewa hari ini', 'Ringkasan usaha', 'Tren nilai sewa selesai', 'Operasional hari ini', 'Pesanan terbaru', 'Aktivitas sewa', 'Komposisi pesanan', 'Jadwal operasional dan laporan lengkap', 'Jadwal terdekat', 'Kesiapan alat']);
         $response->assertSee('Rp 150.000')->assertSee('Selesai: 1 pesanan (50%)')->assertSee('Dikonfirmasi: 1 pesanan (50%)');
         $response->assertSee('cb-bar-pickup')->assertSee('cb-line')->assertSee('cb-donut');
         $response->assertDontSee('<details class="cn-analysis"', false);
@@ -336,14 +384,14 @@ class DashboardTest extends TestCase
         $this->get($match->url)->assertOk();
     }
 
-    public function test_staff_global_search_does_not_expose_user_management(): void
+    public function test_admin_global_search_includes_user_management(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         User::factory()->create(['name' => 'SearchOnlyCustomer']);
 
         $results = Filament::getGlobalSearchProvider()->getResults('SearchOnlyCustomer')->getCategories();
 
-        $this->assertFalse($results->has('Pengguna'));
+        $this->assertTrue($results->has('Pengguna'));
     }
 }

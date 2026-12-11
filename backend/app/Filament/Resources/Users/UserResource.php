@@ -50,7 +50,7 @@ class UserResource extends Resource
             TextInput::make('password')->label('Kata sandi')->password()->minLength(8)->maxLength(128)->required(fn (string $operation): bool => $operation === 'create')->dehydrated(fn (?string $state): bool => filled($state)),
             TextInput::make('phone')->label('Telepon')->maxLength(30),
             Textarea::make('address')->label('Alamat')->maxLength(2000),
-            Select::make('role')->label(__('admin.role'))->options(__('admin.roles'))->default('customer')->required(),
+            Select::make('role')->label(__('admin.role'))->options(__('admin.roles'))->in(['admin', 'customer'])->default('customer')->required(),
         ]);
     }
 

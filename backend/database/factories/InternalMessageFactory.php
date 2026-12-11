@@ -20,7 +20,7 @@ class InternalMessageFactory extends Factory
     {
         return [
             'sender_id' => User::factory()->state(['role' => 'admin']),
-            'recipient_id' => User::factory()->state(['role' => 'staff']),
+            'recipient_id' => User::factory()->state(['role' => 'admin']),
             'subject' => fake()->sentence(4),
             'body' => fake()->paragraph(),
         ];

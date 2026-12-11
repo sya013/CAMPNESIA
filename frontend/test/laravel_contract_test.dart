@@ -147,6 +147,7 @@ void main() {
         baseUri: Uri.parse('http://10.0.2.2:8000/api/v1/'),
         client: MockClient((request) async {
           expect(request.url.host, '10.0.2.2');
+          expect(request.url.queryParameters['per_page'], '100');
           final page = int.parse(request.url.queryParameters['page']!);
           return http.Response(
               jsonEncode({

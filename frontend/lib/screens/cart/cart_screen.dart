@@ -11,7 +11,7 @@ import '../../helper/stock_unavailable.dart';
 import '../../models/cart.dart';
 import '../details/components/rental_quantity_selector.dart';
 import '../init_screen.dart';
-import '../orders/order_confirmation_screen.dart';
+import '../orders/order_detail_screen.dart';
 import '../products/products_screen.dart';
 import 'components/cart_card.dart';
 import 'components/check_out_card.dart';
@@ -48,8 +48,9 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   void _cartChanged() {
-    final fingerprint =
-        _state.carts.map((c) => '${c.id}:${c.numOfItem}').join('|');
+    final fingerprint = _state.carts
+        .map((c) => '${c.id}:${c.numOfItem}')
+        .join('|');
     if (fingerprint == _fingerprint) return;
     _fingerprint = fingerprint;
     _generation++;
@@ -72,21 +73,26 @@ class _CartScreenState extends State<CartScreen> {
     });
     final results = <String, int>{};
     String? error;
-    await Future.wait(carts.map((cart) async {
-      if (cart.isExpired(DateTime.now())) {
-        error = 'Perbarui tanggal ambil yang sudah lewat.';
-        return;
-      }
-      try {
-        final result = await _state.availability(
-            cart.product.id, cart.startDate, cart.endDate);
-        results[cart.id] = result.minimum;
-      } on AuthFailure catch (failure) {
-        error = failure.message;
-      } catch (_) {
-        error = 'Ketersediaan belum dapat diperiksa.';
-      }
-    }));
+    await Future.wait(
+      carts.map((cart) async {
+        if (cart.isExpired(DateTime.now())) {
+          error = 'Perbarui tanggal ambil yang sudah lewat.';
+          return;
+        }
+        try {
+          final result = await _state.availability(
+            cart.product.id,
+            cart.startDate,
+            cart.endDate,
+          );
+          results[cart.id] = result.minimum;
+        } on AuthFailure catch (failure) {
+          error = failure.message;
+        } catch (_) {
+          error = 'Ketersediaan belum dapat diperiksa.';
+        }
+      }),
+    );
     if (!mounted || generation != _generation) return;
     setState(() {
       _available.addAll(results);
@@ -98,63 +104,77 @@ class _CartScreenState extends State<CartScreen> {
   Future<void> _reduce(Cart cart, int maximum) async {
     var quantity = cart.numOfItem.clamp(1, maximum);
     final saved = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-            builder: (context, setDialogState) => AlertDialog(
-                  title: Text('Jumlah ${cart.product.title}'),
-                  content: SingleChildScrollView(
-                      child: RentalQuantitySelector(
-                          quantity: quantity,
-                          maxQuantity: maximum,
-                          onChanged: (value) =>
-                              setDialogState(() => quantity = value))),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: const Text('Batal')),
-                    FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: const Text('Simpan'))
-                  ],
-                )));
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Jumlah ${cart.product.title}'),
+          content: SingleChildScrollView(
+            child: RentalQuantitySelector(
+              quantity: quantity,
+              maxQuantity: maximum,
+              onChanged: (value) => setDialogState(() => quantity = value),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
     if (mounted && saved == true) _state.updateCartQuantity(cart.id, quantity);
   }
 
   Future<void> _stockConflict(StockUnavailableFailure failure) async {
-    final matches = _state.carts.where((c) =>
-        c.product.id == failure.productId &&
-        c.startDate == failure.start &&
-        c.endDate == failure.end);
+    final matches = _state.carts.where(
+      (c) =>
+          c.product.id == failure.productId &&
+          c.startDate == failure.start &&
+          c.endDate == failure.end,
+    );
     final cart = matches.firstOrNull;
     if (cart == null) return;
     setState(() => _available[cart.id] = failure.available);
     final action = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-              title: const Text('Stok tidak cukup'),
-              content: SingleChildScrollView(
-                  child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(failure.message),
-                    Text(
-                        'Tanggal pertama yang bermasalah: ${shortDate(failure.firstUnavailable)}.'),
-                    if (failure.available == 0)
-                      const Text(
-                          'Jumlah tidak bisa dikurangi karena stok kosong. Ubah tanggal.'),
-                  ])),
-              actions: [
-                TextButton(
-                    onPressed: failure.available > 0
-                        ? () => Navigator.pop(dialogContext, 'quantity')
-                        : null,
-                    child: const Text('Kurangi jumlah')),
-                FilledButton(
-                    onPressed: () => Navigator.pop(dialogContext, 'dates'),
-                    child: const Text('Ubah tanggal')),
-              ],
-            ));
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Stok tidak cukup'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(failure.message),
+              Text(
+                'Tanggal pertama yang bermasalah: ${shortDate(failure.firstUnavailable)}.',
+              ),
+              if (failure.available == 0)
+                const Text(
+                  'Jumlah tidak bisa dikurangi karena stok kosong. Ubah tanggal.',
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: failure.available > 0
+                ? () => Navigator.pop(dialogContext, 'quantity')
+                : null,
+            child: const Text('Kurangi jumlah'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, 'dates'),
+            child: const Text('Ubah tanggal'),
+          ),
+        ],
+      ),
+    );
     if (!mounted) return;
     if (action == 'quantity') await _reduce(cart, failure.available);
     if (action == 'dates' && mounted) {
@@ -169,20 +189,22 @@ class _CartScreenState extends State<CartScreen> {
       final order = await _state.submitOrder();
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute<void>(
-              settings:
-                  const RouteSettings(name: OrderConfirmationScreen.routeName),
-              builder: (_) => OrderConfirmationScreen(order: order)),
-          (route) => route.settings.name == InitScreen.routeName);
+        context,
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: OrderDetailScreen.routeName),
+          builder: (_) => OrderDetailScreen(order: order, newlyCreated: true),
+        ),
+        (route) => route.settings.name == InitScreen.routeName,
+      );
     } on StockUnavailableFailure catch (failure) {
       if (mounted) await _stockConflict(failure);
     } on AuthFailure catch (failure) {
       if (mounted) setState(() => _checkoutError = failure.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _checkoutError =
-            'Pesanan belum dapat dibuat. Coba lagi; isi keranjang tetap tersimpan.');
+        setState(
+          () => _checkoutError = 'Pesanan belum dapat dibuat. Coba lagi; isi keranjang tetap tersimpan.',
+        );
       }
     }
   }
@@ -191,17 +213,18 @@ class _CartScreenState extends State<CartScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<GlobalState>();
     final carts = state.carts;
-    final unavailable =
-        carts.any((cart) => (_available[cart.id] ?? 0) < cart.numOfItem);
+    final unavailable = carts.any(
+      (cart) => (_available[cart.id] ?? 0) < cart.numOfItem,
+    );
     final reason = !state.hasOrderService
         ? 'Layanan pesanan belum terhubung.'
         : _checking
-            ? 'Tunggu pemeriksaan ketersediaan.'
-            : _availabilityError != null
-                ? 'Coba lagi pemeriksaan ketersediaan.'
-                : unavailable
-                    ? 'Kurangi jumlah atau ubah periode alat yang tidak tersedia.'
-                    : null;
+        ? 'Tunggu pemeriksaan ketersediaan.'
+        : _availabilityError != null
+        ? 'Coba lagi pemeriksaan ketersediaan.'
+        : unavailable
+        ? 'Kurangi jumlah atau ubah periode alat yang tidak tersedia.'
+        : null;
     return ShopPage(
       title: 'Keranjang sewa',
       description: '',
@@ -211,58 +234,77 @@ class _CartScreenState extends State<CartScreen> {
           : CheckoutCard(
               onSubmit: _checkout,
               canSubmit: reason == null,
-              disabledReason: reason),
+              disabledReason: reason,
+            ),
       child: carts.isEmpty
-          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const AppEmptyState(
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AppEmptyState(
                   icon: Icons.shopping_bag_outlined,
                   title: 'Keranjangmu masih kosong',
                   description:
-                      'Pilih alat, lalu tentukan tanggal ambil dan kembali.'),
-              FilledButton(
+                      'Pilih alat, lalu tentukan tanggal ambil dan kembali.',
+                ),
+                FilledButton(
                   onPressed: () =>
                       Navigator.pushNamed(context, ProductsScreen.routeName),
-                  child: const Text('Pilih alat')),
-            ])
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (_checking)
-                const AppLoadingState(label: 'Memeriksa ketersediaan…'),
-              if (_availabilityError != null)
-                AppErrorState(
+                  child: const Text('Pilih alat'),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_checking)
+                  const AppLoadingState(label: 'Memeriksa ketersediaan…'),
+                if (_availabilityError != null)
+                  AppErrorState(
                     message: _availabilityError!,
-                    onRetry: _refreshAvailability),
-              if (_checkoutError != null)
-                AppErrorState(message: _checkoutError!, onRetry: _checkout),
-              AbsorbPointer(
+                    onRetry: _refreshAvailability,
+                  ),
+                if (_checkoutError != null)
+                  AppErrorState(message: _checkoutError!, onRetry: _checkout),
+                AbsorbPointer(
                   absorbing: state.isSubmitting,
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final cart in carts)
-                          Padding(
-                              padding: EdgeInsets.only(
-                                  bottom: context.layout.space(4)),
-                              child: CartCard(
-                                  cart: cart,
-                                  enabled: !state.isSubmitting,
-                                  availableQuantity: _available[cart.id],
-                                  checking: _checking)),
-                        Text('Cara bayar',
-                            style: Theme.of(context).textTheme.titleLarge),
-                        SizedBox(height: context.layout.space(3)),
-                        PaymentChoice(
-                            full: state.fullPayment,
-                            total: state.cartTotal,
-                            dp: state.minimumDp,
-                            onChanged: state.isSubmitting
-                                ? null
-                                : state.setFullPayment),
-                        Text(
-                            'Jika memilih DP, lunasi melalui aplikasi sebelum mengambil alat.',
-                            style: Theme.of(context).textTheme.bodySmall),
-                        SizedBox(height: context.layout.space(6)),
-                      ])),
-            ]),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final cart in carts)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: context.layout.space(4),
+                          ),
+                          child: CartCard(
+                            cart: cart,
+                            enabled: !state.isSubmitting,
+                            availableQuantity: _available[cart.id],
+                            checking: _checking,
+                          ),
+                        ),
+                      Text(
+                      'Opsi pembayaran',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      SizedBox(height: context.layout.space(3)),
+                      PaymentChoice(
+                        full: state.fullPayment,
+                        total: state.cartTotal,
+                        dp: state.minimumDp,
+                        onChanged: state.isSubmitting
+                            ? null
+                            : state.setFullPayment,
+                      ),
+                      Text(
+                        'Jika memilih DP, lunasi melalui aplikasi sebelum mengambil alat.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      SizedBox(height: context.layout.space(6)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

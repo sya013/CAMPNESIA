@@ -18,7 +18,7 @@ class AccountController extends Controller
         return DB::transaction(function () use ($request): JsonResponse {
             $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
             if ($user->role !== 'customer') {
-                return response()->json(['code' => 'account_deletion_forbidden', 'message' => 'Akun admin atau staf tidak dapat dihapus melalui aplikasi.'], 403);
+                return response()->json(['code' => 'account_deletion_forbidden', 'message' => 'Akun admin tidak dapat dihapus melalui aplikasi.'], 403);
             }
             abort_if($user->anonymized_at !== null, 401, 'Sesi berakhir, silakan masuk lagi.');
             if (! Hash::check($request->validated('password'), $user->password)) {

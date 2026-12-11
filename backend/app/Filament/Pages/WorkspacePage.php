@@ -132,7 +132,7 @@ abstract class WorkspacePage extends Page
                 ->when(in_array($this->filter, ['open', 'done'], true), fn ($q) => $q->where('is_completed', $this->filter === 'done'))
                 ->when($this->filter === 'starred', fn ($q) => $q->where('is_starred', true)),
             'contacts' => Contact::query()->when($term !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$term.'%')->orWhere('company', 'like', '%'.$term.'%')->orWhere('email', 'like', '%'.$term.'%'))),
-            'team' => User::query()->whereIn('role', ['admin', 'staff'])->when($term !== '', fn ($q) => $q->where('name', 'like', '%'.$term.'%')),
+            'team' => User::query()->where('role', 'admin')->when($term !== '', fn ($q) => $q->where('name', 'like', '%'.$term.'%')),
             'inbox' => MailboxEntry::query()->where('user_id', auth()->id())->with('message.sender', 'message.recipient')
                 ->when($this->filter === 'archived', fn ($q) => $q->whereNotNull('archived_at'), fn ($q) => $q->whereNull('archived_at'))
                 ->when(in_array($this->filter, ['received', 'sent'], true), fn ($q) => $q->where('folder', $this->filter))
@@ -203,7 +203,7 @@ abstract class WorkspacePage extends Page
         $rules = match (static::MODULE) {
             'todo' => ['form.title' => 'required|string|max:255', 'form.due_date' => 'nullable|date_format:Y-m-d'],
             'contacts' => ['form.name' => 'required|string|max:255', 'form.company' => 'nullable|string|max:255', 'form.email' => 'nullable|email|max:255', 'form.phone' => 'nullable|string|max:30', 'form.address' => 'nullable|string|max:2000', 'form.notes' => 'nullable|string|max:5000'],
-            'inbox' => ['form.recipient_id' => ['required', 'integer', Rule::exists('users', 'id')->whereIn('role', ['admin', 'staff'])->whereNot('id', auth()->id())], 'form.subject' => 'required|string|max:255', 'form.body' => 'required|string|max:10000'],
+            'inbox' => ['form.recipient_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'admin')->whereNot('id', auth()->id())], 'form.subject' => 'required|string|max:255', 'form.body' => 'required|string|max:10000'],
             'settings' => ['form.name' => 'required|string|max:255', 'form.email' => 'nullable|email|max:255', 'form.phone' => 'nullable|string|max:30', 'form.address' => 'nullable|string|max:2000', 'form.invoice_footer' => 'nullable|string|max:2000', 'form.pickup_address' => 'nullable|string|max:2000', 'form.operating_hours' => 'nullable|string|max:2000', 'form.pickup_notes' => 'nullable|string|max:2000', 'form.admin_contact' => 'nullable|string|max:255'],
         };
         $data = $this->validate($rules)['form'];

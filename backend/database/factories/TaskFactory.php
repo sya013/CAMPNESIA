@@ -19,7 +19,7 @@ class TaskFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory()->state(['role' => 'staff']),
+            'user_id' => User::factory()->state(['role' => 'admin']),
             'title' => fake()->sentence(5),
             'due_date' => null,
             'is_completed' => false,

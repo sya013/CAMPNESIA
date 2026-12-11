@@ -27,7 +27,7 @@ class CampnesiaAdminTest extends TestCase
 
     public static function roleMatrix(): array
     {
-        return [['admin', true, true], ['staff', true, false], ['customer', false, false]];
+        return [['admin', true, true], ['customer', false, false]];
     }
 
     #[DataProvider('roleMatrix')]
@@ -56,13 +56,13 @@ class CampnesiaAdminTest extends TestCase
         }
     }
 
-    public function test_staff_cannot_access_user_management_or_change_status_service(): void
+    public function test_customer_cannot_access_user_management_or_change_status_service(): void
     {
-        $staff = User::factory()->create(['role' => 'staff']);
+        $customer = User::factory()->create(['role' => 'customer']);
         $order = Order::factory()->create();
-        $this->actingAs($staff)->get('/admin/users')->assertForbidden();
+        $this->actingAs($customer)->get('/admin/users')->assertForbidden();
         $this->expectException(AuthorizationException::class);
-        app(OrderStatusService::class)->change($staff, $order, 'confirmed');
+        app(OrderStatusService::class)->change($customer, $order, 'confirmed');
     }
 
     public function test_filament_order_creation_repeater_uses_server_calculation(): void
@@ -84,11 +84,24 @@ class CampnesiaAdminTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Livewire::test(ManageUsers::class)->callAction('create', data: [
-            'name' => 'Petugas', 'email' => 'staff@example.test', 'password' => 'Secret12345!', 'role' => 'staff',
+            'name' => 'Admin Kedua', 'email' => 'operator@example.test', 'password' => 'Secret12345!', 'role' => 'admin',
         ])->assertHasNoActionErrors();
-        $user = User::query()->where('email', 'staff@example.test')->firstOrFail();
-        $this->assertSame('staff', $user->role);
+        $user = User::query()->where('email', 'operator@example.test')->firstOrFail();
+        $this->assertSame('admin', $user->role);
         $this->assertTrue(Hash::check('Secret12345!', $user->password));
+    }
+
+    public function test_user_form_rejects_the_retired_staff_role(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(ManageUsers::class)->callAction('create', data: [
+            'name' => 'Role Tidak Valid', 'email' => 'retired-role@example.test',
+            'password' => 'Secret12345!', 'role' => 'staff',
+        ])->assertHasActionErrors(['role']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'retired-role@example.test']);
     }
 
     public function test_categories_with_products_and_products_with_order_history_cannot_be_deleted(): void
@@ -114,13 +127,13 @@ class CampnesiaAdminTest extends TestCase
         $this->assertSame('cancelled', $order->fresh()->status);
     }
 
-    public function test_staff_cannot_invoke_the_admin_status_action(): void
+    public function test_customer_cannot_invoke_the_admin_status_action(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $order = Order::factory()->create();
 
-        Livewire::test(ManageOrders::class)->assertTableActionDoesNotExist('changeStatus');
+        Livewire::test(ManageOrders::class)->assertForbidden();
 
         $this->assertSame('pending', $order->fresh()->status);
     }

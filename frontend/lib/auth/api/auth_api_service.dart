@@ -12,19 +12,23 @@ import 'auth_http_client.dart';
 /// JSON transport only; repositories own session storage and model mapping.
 class AuthApiService {
   AuthApiService({Uri? baseUri, http.Client? client, this.useCookies = false})
-      : baseUri = normalizeApiBaseUri(baseUri ?? defaultAuthBaseUri()),
-        client = client ?? createAuthHttpClient();
+    : baseUri = normalizeApiBaseUri(baseUri ?? defaultAuthBaseUri()),
+      client = client ?? createAuthHttpClient();
 
   final Uri baseUri;
   final http.Client client;
   final bool useCookies;
 
-  Future<Map<String, dynamic>> request(String method, String path,
-      {Map<String, dynamic>? body,
-      String? token,
-      Uint8List? proof,
-      void Function(int sent, int total)? onProgress,
-      String? filename}) async {
+  Future<Map<String, dynamic>> request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+    Uint8List? proof,
+    void Function(int sent, int total)? onProgress,
+    String? filename,
+    String fileField = 'proof',
+  }) async {
     final headers = {
       'Accept': 'application/json',
       if (body != null) 'Content-Type': 'application/json',
@@ -37,10 +41,18 @@ class AuthApiService {
         'GET' => client.get(uri, headers: headers),
         'POST' => client.post(uri, headers: headers, body: encoded),
         'PUT' => client.put(uri, headers: headers, body: encoded),
-        'UPLOAD' => _upload(uri, headers, body!, proof!, filename!, onProgress),
+        'PATCH' => client.patch(uri, headers: headers, body: encoded),
+        'UPLOAD' => _upload(
+          uri,
+          headers,
+          body!,
+          proof!,
+          filename!,
+          onProgress,
+          fileField,
+        ),
         _ => throw ArgumentError('Metode HTTP tidak didukung.'),
-      })
-          .timeout(const Duration(seconds: 30));
+      }).timeout(const Duration(seconds: 30));
       if (response.statusCode >= 500) {
         throw AuthFailure(
           'Layanan sedang bermasalah. Coba lagi sebentar, ya.',
@@ -56,8 +68,10 @@ class AuthApiService {
         data = decoded;
       } on FormatException {
         if (response.statusCode == 401) {
-          throw AuthFailure('Respons layanan tidak dapat dibaca.',
-              statusCode: response.statusCode);
+          throw AuthFailure(
+            'Respons layanan tidak dapat dibaca.',
+            statusCode: response.statusCode,
+          );
         }
         rethrow;
       }
@@ -72,11 +86,14 @@ class AuthApiService {
               : 'Permintaan belum dapat diproses.',
           statusCode: response.statusCode,
           fieldErrors: errors is Map
-              ? errors.map((key, value) => MapEntry(
-                  key.toString(),
-                  value is List
-                      ? value.map((message) => message.toString()).join('\n')
-                      : value.toString()))
+              ? errors.map(
+                  (key, value) => MapEntry(
+                    key.toString(),
+                    value is List
+                        ? value.map((message) => message.toString()).join('\n')
+                        : value.toString(),
+                  ),
+                )
               : const {},
         );
       }
@@ -84,33 +101,42 @@ class AuthApiService {
     } on AuthFailure {
       rethrow;
     } on TimeoutException {
-      throw const AuthFailure('Layanan belum merespons. Silakan coba lagi.',
-          kind: AuthFailureKind.network);
+      throw const AuthFailure(
+        'Layanan belum merespons. Silakan coba lagi.',
+        kind: AuthFailureKind.network,
+      );
     } on http.ClientException {
       throw const AuthFailure(
-          'Tidak dapat terhubung ke layanan. Periksa koneksi lalu coba lagi.',
-          kind: AuthFailureKind.network);
+        'Tidak dapat terhubung ke layanan. Periksa koneksi lalu coba lagi.',
+        kind: AuthFailureKind.network,
+      );
     } on FormatException {
-      throw const AuthFailure('Respons layanan tidak dapat dibaca.',
-          kind: AuthFailureKind.response);
+      throw const AuthFailure(
+        'Respons layanan tidak dapat dibaca.',
+        kind: AuthFailureKind.response,
+      );
     } catch (_) {
       throw const AuthFailure(
-          'Tidak dapat terhubung ke layanan. Periksa koneksi lalu coba lagi.');
+        'Tidak dapat terhubung ke layanan. Periksa koneksi lalu coba lagi.',
+      );
     }
   }
 
   Future<http.Response> _upload(
-      Uri uri,
-      Map<String, String> headers,
-      Map<String, dynamic> body,
-      Uint8List proof,
-      String filename,
-      void Function(int sent, int total)? onProgress) async {
+    Uri uri,
+    Map<String, String> headers,
+    Map<String, dynamic> body,
+    Uint8List proof,
+    String filename,
+    void Function(int sent, int total)? onProgress,
+    String fileField,
+  ) async {
     final request = _ProgressMultipartRequest(uri, onProgress)
       ..headers.addAll(Map.of(headers)..remove('Content-Type'))
       ..fields.addAll(body.map((key, value) => MapEntry(key, value.toString())))
       ..files.add(
-          http.MultipartFile.fromBytes('proof', proof, filename: filename));
+        http.MultipartFile.fromBytes(fileField, proof, filename: filename),
+      );
     return http.Response.fromStream(await client.send(request));
   }
 }
@@ -122,10 +148,12 @@ class _ProgressMultipartRequest extends http.MultipartRequest {
   http.ByteStream finalize() {
     final total = contentLength;
     var sent = 0;
-    return http.ByteStream(super.finalize().map((chunk) {
-      sent += chunk.length;
-      onProgress?.call(sent, total);
-      return chunk;
-    }));
+    return http.ByteStream(
+      super.finalize().map((chunk) {
+        sent += chunk.length;
+        onProgress?.call(sent, total);
+        return chunk;
+      }),
+    );
   }
 }

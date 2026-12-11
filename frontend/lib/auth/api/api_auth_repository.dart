@@ -19,18 +19,38 @@ class ApiAuthRepository
         ProfileRepository,
         RentalRepository,
         PaymentRepository,
-        PickupInfoRepository {
+        PickupInfoRepository,
+        NotificationRepository {
   ApiAuthRepository({
     Uri? baseUri,
     http.Client? client,
     SessionTokenStore? tokenStore,
     bool useCookies = false,
-  })  : _api = AuthApiService(
-            baseUri: baseUri, client: client, useCookies: useCookies),
-        tokenStore = tokenStore ??
-            (kIsWeb ? MemorySessionTokenStore() : SecureSessionTokenStore());
+  }) : _api = AuthApiService(
+         baseUri: baseUri,
+         client: client,
+         useCookies: useCookies,
+       ),
+       tokenStore =
+           tokenStore ??
+           (kIsWeb ? MemorySessionTokenStore() : SecureSessionTokenStore());
 
   final AuthApiService _api;
+  @override
+  Future<Map<String, dynamic>> loadNotifications({int page = 1}) =>
+      _request('GET', 'notifications?page=$page');
+
+  @override
+  Future<int> unreadNotificationCount() async =>
+      ((await _request('GET', 'notifications/unread-count'))['unread_count']
+              as num)
+          .toInt();
+
+  @override
+  Future<void> readNotification(String id) async {
+    await _request('PATCH', 'notifications/$id/read');
+  }
+
   Uri get baseUri => _api.baseUri;
   http.Client get client => _api.client;
   final SessionTokenStore tokenStore;
@@ -62,7 +82,8 @@ class ApiAuthRepository
 
   Future<void> _cleanup(_SessionCleanup cleanup, int generation) async {
     try {
-      final cleared = useCookies ||
+      final cleared =
+          useCookies ||
           await _storage(() async {
             if (generation != _generation || _pendingCleanup != cleanup) {
               return false;
@@ -75,8 +96,9 @@ class ApiAuthRepository
       }
     } catch (_) {
       throw const AuthFailure(
-          'Sesi berakhir. Pembersihan sesi belum selesai. Silakan coba lagi.',
-          statusCode: 401);
+        'Sesi berakhir. Pembersihan sesi belum selesai. Silakan coba lagi.',
+        statusCode: 401,
+      );
     } finally {
       cleanup.inFlight = null;
     }
@@ -91,8 +113,10 @@ class ApiAuthRepository
   // Keep deletion ahead of a subsequent login's write, even across awaits.
   Future<T> _storage<T>(Future<T> Function() operation) {
     final result = _storageTail.then((_) => operation());
-    _storageTail = result.then<void>((_) {},
-        onError: (Object _, StackTrace __) {});
+    _storageTail = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
+    );
     return result;
   }
 
@@ -115,42 +139,60 @@ class ApiAuthRepository
 
   @override
   Future<Order> loadOrder(String id) async => Order.fromApi(
-      (await _request('GET', 'orders/$id'))['data'] as Map<String, dynamic>);
+    (await _request('GET', 'orders/$id'))['data'] as Map<String, dynamic>,
+  );
 
   @override
-  Future<Order> submitPayment(String orderId, int amount, Uint8List proof,
-      String filename, String requestKey,
-      {void Function(int sent, int total)? onProgress}) async {
-    final response = await _request('UPLOAD', 'orders/$orderId/payments',
-        proof: proof,
-        filename: filename,
-        onProgress: onProgress,
-        body: {'amount': amount, 'request_key': requestKey});
+  Future<Order> submitPayment(
+    String orderId,
+    int amount,
+    Uint8List proof,
+    String filename,
+    String requestKey, {
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    final response = await _request(
+      'UPLOAD',
+      'orders/$orderId/payments',
+      proof: proof,
+      filename: filename,
+      onProgress: onProgress,
+      body: {'amount': amount, 'request_key': requestKey},
+    );
     return Order.fromApi(response['data'] as Map<String, dynamic>);
   }
 
   @override
   Future<PickupInfo> loadPickupInfo() async => PickupInfo.fromJson(
-      (await _request('GET', 'pickup-info'))['data'] as Map<String, dynamic>);
+    (await _request('GET', 'pickup-info'))['data'] as Map<String, dynamic>,
+  );
 
-  Future<Map<String, dynamic>> _request(String method, String path,
-      {Map<String, dynamic>? body,
-      String? token,
-      bool authenticated = true,
-      int? generation,
-      Uint8List? proof,
-      String? filename,
-      void Function(int sent, int total)? onProgress}) async {
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    String? token,
+    bool authenticated = true,
+    int? generation,
+    Uint8List? proof,
+    String fileField = 'proof',
+    String? filename,
+    void Function(int sent, int total)? onProgress,
+  }) async {
     final captured = generation ?? _generation;
     _ensureGeneration(captured);
     final hadSession = authenticated && _hasSession;
     try {
-      final result = await _api.request(method, path,
-          body: body,
-          token: token ?? _token,
-          proof: proof,
-          filename: filename,
-          onProgress: onProgress);
+      final result = await _api.request(
+        method,
+        path,
+        body: body,
+        token: token ?? _token,
+        proof: proof,
+        fileField: fileField,
+        filename: filename,
+        onProgress: onProgress,
+      );
       _ensureGeneration(captured);
       return result;
     } on AuthFailure catch (error) {
@@ -184,6 +226,9 @@ class ApiAuthRepository
       name: user['name'] as String,
       email: user['email'] as String,
       phone: (user['phone'] as String?) ?? '',
+      avatarUrl: user['avatar_url'] is String
+          ? _api.baseUri.resolve(user['avatar_url'] as String).toString()
+          : null,
     );
   }
 
@@ -234,8 +279,16 @@ class ApiAuthRepository
   }
 
   @override
-  Future<AuthUser> updateProfile(ProfileInput input) async =>
-      _user(await _request('PUT', 'profile', body: input.toJson()));
+  Future<AuthUser> updateProfile(ProfileInput input) async => _user(
+    await _request(
+      input.avatar == null ? 'PUT' : 'UPLOAD',
+      'profile',
+      body: {...input.toJson(), if (input.avatar != null) '_method': 'PUT'},
+      proof: input.avatar,
+      filename: input.avatarFilename,
+      fileField: 'avatar',
+    ),
+  );
 
   @override
   Future<List<Order>> loadOrders() async {
@@ -244,8 +297,11 @@ class ApiAuthRepository
     var page = 1;
     var lastPage = 1;
     do {
-      final response = await _request('GET', 'orders?page=$page',
-          generation: generation);
+      final response = await _request(
+        'GET',
+        'orders?page=$page',
+        generation: generation,
+      );
       final rows = response['data'];
       final meta = response['meta'];
       if (rows is! List ||
@@ -256,37 +312,51 @@ class ApiAuthRepository
       }
       lastPage = meta['last_page'] as int;
       orders.addAll(
-          rows.map((row) => Order.fromApi(row as Map<String, dynamic>)));
+        rows.map((row) => Order.fromApi(row as Map<String, dynamic>)),
+      );
       page++;
     } while (page <= lastPage);
     return orders;
   }
 
   @override
-  Future<Order> submitOrder(List<Cart> items, String requestKey,
-      {bool fullPayment = true}) async {
+  Future<Order> submitOrder(
+    List<Cart> items,
+    String requestKey, {
+    bool fullPayment = true,
+  }) async {
     if (items.isEmpty) throw const AuthFailure('Keranjang masih kosong.');
     final start = apiDate(items.first.startDate);
     final end = apiDate(items.first.endDate);
-    if (items.any((item) =>
-        apiDate(item.startDate) != start || apiDate(item.endDate) != end)) {
+    if (items.any(
+      (item) =>
+          apiDate(item.startDate) != start || apiDate(item.endDate) != end,
+    )) {
       throw const AuthFailure(
-          'Satu pengajuan memakai satu periode sewa. Samakan tanggal semua alat di keranjang.');
+        'Satu pengajuan memakai satu periode sewa. Samakan tanggal semua alat di keranjang.',
+      );
     }
     final quantities = <int, int>{};
     for (final item in items) {
-      quantities.update(item.product.id, (value) => value + item.numOfItem,
-          ifAbsent: () => item.numOfItem);
+      quantities.update(
+        item.product.id,
+        (value) => value + item.numOfItem,
+        ifAbsent: () => item.numOfItem,
+      );
     }
-    final data = await _request('POST', 'orders', body: {
-      'request_key': requestKey,
-      'payment_option': fullPayment ? 'full' : 'deposit_50',
-      'start_date': start,
-      'end_date': end,
-      'items': quantities.entries
-          .map((item) => {'product_id': item.key, 'quantity': item.value})
-          .toList(),
-    });
+    final data = await _request(
+      'POST',
+      'orders',
+      body: {
+        'request_key': requestKey,
+        'payment_option': fullPayment ? 'full' : 'deposit_50',
+        'start_date': start,
+        'end_date': end,
+        'items': quantities.entries
+            .map((item) => {'product_id': item.key, 'quantity': item.value})
+            .toList(),
+      },
+    );
     final order = data['data'];
     if (order is! Map<String, dynamic>) {
       throw const AuthFailure('Respons pesanan tidak valid.');
@@ -297,10 +367,12 @@ class ApiAuthRepository
   @override
   Future<AuthUser> signIn(String email, String password) async {
     final generation = ++_generation;
-    final data = await _request('POST', 'login', authenticated: false, body: {
-      'email': email.trim().toLowerCase(),
-      'password': password,
-    });
+    final data = await _request(
+      'POST',
+      'login',
+      authenticated: false,
+      body: {'email': email.trim().toLowerCase(), 'password': password},
+    );
     final user = _user(data);
     if (!useCookies) {
       final payload = data['data'];
@@ -316,11 +388,17 @@ class ApiAuthRepository
         });
       } catch (_) {
         try {
-          await _request('POST', 'logout', token: token,
-              authenticated: false, generation: generation);
+          await _request(
+            'POST',
+            'logout',
+            token: token,
+            authenticated: false,
+            generation: generation,
+          );
         } catch (_) {}
         throw const AuthFailure(
-            'Sesi belum dapat disimpan. Silakan coba lagi.');
+          'Sesi belum dapat disimpan. Silakan coba lagi.',
+        );
       }
       _ensureGeneration(generation);
       _token = token;

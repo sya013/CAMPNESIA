@@ -9,9 +9,7 @@ import '../auth/auth_repository.dart';
 import 'display_format.dart';
 
 class ProductApiService {
-  ProductApiService({Uri? baseUri, http.Client? client})
-    : _baseUri = baseUri,
-      _client = client;
+  ProductApiService({this._baseUri, this._client});
   final Uri? _baseUri;
   final http.Client? _client;
 
@@ -35,6 +33,7 @@ class ProductApiService {
             .replace(
               queryParameters: {
                 'page': '$page',
+                'per_page': '100',
                 if (start != null && end != null) 'start_date': apiDate(start),
                 if (start != null && end != null) 'end_date': apiDate(end),
               },

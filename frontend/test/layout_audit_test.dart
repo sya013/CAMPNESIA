@@ -60,25 +60,41 @@ bool _inRoute(BuildContext context, ModalRoute<dynamic> route) =>
     context.mounted && identical(ModalRoute.of(context), route);
 
 Future<void> _auditScrollExtents(
-    WidgetTester tester, ModalRoute<dynamic> route, String label) async {
-  final scrollables = tester.stateList<ScrollableState>(find.byType(Scrollable))
-      .where((state) => _inRoute(state.context, route)).toList();
+  WidgetTester tester,
+  ModalRoute<dynamic> route,
+  String label,
+) async {
+  final scrollables = tester
+      .stateList<ScrollableState>(find.byType(Scrollable))
+      .where((state) => _inRoute(state.context, route))
+      .toList();
   for (final scrollable in scrollables) {
     if (!scrollable.mounted) continue;
     final position = scrollable.position;
-    if (!position.hasContentDimensions || position.viewportDimension <= 0) continue;
+    if (!position.hasContentDimensions || position.viewportDimension <= 0) {
+      continue;
+    }
     // Exercise content below/beside the first viewport, including lazy lists.
     position.jumpTo(position.minScrollExtent);
     await tester.pumpAndSettle();
-    for (var step = 0; position.pixels < position.maxScrollExtent && step < 40;
-        step++) {
-      position.jumpTo((position.pixels + position.viewportDimension * .75)
-          .clamp(position.minScrollExtent, position.maxScrollExtent).toDouble());
+    for (
+      var step = 0;
+      position.pixels < position.maxScrollExtent && step < 40;
+      step++
+    ) {
+      position.jumpTo(
+        (position.pixels + position.viewportDimension * .75)
+            .clamp(position.minScrollExtent, position.maxScrollExtent)
+            .toDouble(),
+      );
       await tester.pumpAndSettle();
       _expectNoLayoutErrors(tester, '$label scroll $step');
     }
-    expect(position.pixels, closeTo(position.maxScrollExtent, .5),
-        reason: '$label: audit must reach the end of each scrollable');
+    expect(
+      position.pixels,
+      closeTo(position.maxScrollExtent, .5),
+      reason: '$label: audit must reach the end of each scrollable',
+    );
     position.jumpTo(position.minScrollExtent);
     await tester.pumpAndSettle();
     _expectNoLayoutErrors(tester, '$label scroll reset');
@@ -95,8 +111,10 @@ bool _enabledControl(Widget widget) {
     return widget.onTap != null || widget.onLongPress != null;
   }
   if (widget is RawChip) {
-    return widget.isEnabled && (widget.onPressed != null ||
-        widget.onSelected != null || widget.onDeleted != null);
+    return widget.isEnabled &&
+        (widget.onPressed != null ||
+            widget.onSelected != null ||
+            widget.onDeleted != null);
   }
   if (widget is DropdownButton) return widget.onChanged != null;
   if (widget is Checkbox) return widget.onChanged != null;
@@ -124,22 +142,41 @@ bool _ownsFocus(Element control, FocusNode node) {
 }
 
 Future<void> _auditTabFocus(
-    WidgetTester tester, ModalRoute<dynamic> route, String label) async {
-  final controls = find.byWidgetPredicate(_enabledControl).evaluate()
-      .where((element) => _inRoute(element, route)).toList();
-  final nodes = FocusManager.instance.rootScope.traversalDescendants.where((node) {
+  WidgetTester tester,
+  ModalRoute<dynamic> route,
+  String label,
+) async {
+  final controls = find
+      .byWidgetPredicate(_enabledControl)
+      .evaluate()
+      .where((element) => _inRoute(element, route))
+      .toList();
+  final nodes = FocusManager.instance.rootScope.traversalDescendants.where((
+    node,
+  ) {
     final context = node.context;
-    return node is! FocusScopeNode && node.canRequestFocus && !node.skipTraversal &&
-        context != null && _inRoute(context, route);
+    return node is! FocusScopeNode &&
+        node.canRequestFocus &&
+        !node.skipTraversal &&
+        context != null &&
+        _inRoute(context, route);
   }).toSet();
-  expect(controls, isNotEmpty, reason: '$label: no interactive controls audited');
+  expect(
+    controls,
+    isNotEmpty,
+    reason: '$label: no interactive controls audited',
+  );
   final targets = <Element, Set<FocusNode>>{};
   // Capture diagnostics before lazy lists or carousels dispose their elements.
   final targetTypes = <Element, Type>{};
   for (final control in controls) {
     final owners = nodes.where((node) => _ownsFocus(control, node)).toSet();
-    expect(owners, isNotEmpty,
-        reason: '$label: enabled ${control.widget.runtimeType} has no Tab focus target');
+    expect(
+      owners,
+      isNotEmpty,
+      reason:
+          '$label: enabled ${control.widget.runtimeType} has no Tab focus target',
+    );
     targets[control] = owners;
     targetTypes[control] = control.widget.runtimeType;
   }
@@ -155,18 +192,27 @@ Future<void> _auditTabFocus(
     _expectNoLayoutErrors(tester, '$label Tab $step');
     final focus = FocusManager.instance.primaryFocus;
     expect(focus, isNotNull, reason: '$label: Tab lost primary focus');
-    expect(focus, isNot(isA<FocusScopeNode>()),
-        reason: '$label: Tab stopped at a scope instead of a control');
+    expect(
+      focus,
+      isNot(isA<FocusScopeNode>()),
+      reason: '$label: Tab stopped at a scope instead of a control',
+    );
     expect(focus!.context, isNotNull);
-    expect(_inRoute(focus.context!, route), isTrue,
-        reason: '$label: focus escaped to an inactive route');
+    expect(
+      _inRoute(focus.context!, route),
+      isTrue,
+      reason: '$label: focus escaped to an inactive route',
+    );
     expect(focus.canRequestFocus && !focus.skipTraversal, isTrue);
     visited.add(focus);
     if (targets.values.every((owners) => owners.any(visited.contains))) break;
   }
   for (final target in targets.entries) {
-    expect(target.value.any(visited.contains), isTrue,
-        reason: '$label: Tab never reached ${targetTypes[target.key]}');
+    expect(
+      target.value.any(visited.contains),
+      isTrue,
+      reason: '$label: Tab never reached ${targetTypes[target.key]}',
+    );
   }
 
   // Check reverse traversal too, without activating controls or submitting forms.
@@ -179,8 +225,11 @@ Future<void> _auditTabFocus(
   }
   final reverse = FocusManager.instance.primaryFocus;
   expect(reverse?.context, isNotNull);
-  expect(_inRoute(reverse!.context!, route), isTrue,
-      reason: '$label: Shift+Tab escaped the current route');
+  expect(
+    _inRoute(reverse!.context!, route),
+    isTrue,
+    reason: '$label: Shift+Tab escaped the current route',
+  );
   _expectNoLayoutErrors(tester, '$label Shift+Tab');
 }
 
@@ -188,9 +237,11 @@ void main() {
   setUpAll(() async {
     await loadAppFonts();
     expect(_routes.length, 13);
-    expect(_routes.keys.toSet(),
-        app.routes.keys.where((route) => route != InitScreen.routeName).toSet(),
-        reason: 'Keep the audit matrix aligned with the registered routes');
+    expect(
+      _routes.keys.toSet(),
+      app.routes.keys.where((route) => route != InitScreen.routeName).toSet(),
+      reason: 'Keep the audit matrix aligned with the registered routes',
+    );
   });
   setUp(() async {
     final previous = HttpOverrides.current;
@@ -201,8 +252,9 @@ void main() {
 
   for (final scale in [1.0, 1.3, 2.0]) {
     for (final entry in _routes.entries) {
-      testWidgets('Layout + keyboard audit ${entry.key} at text scale $scale',
-          (tester) async {
+      testWidgets('Layout + keyboard audit ${entry.key} at text scale $scale', (
+        tester,
+      ) async {
         final label = '${entry.key}, scale=$scale, viewport=360x640';
         final service = FixtureService()..orders.add(orderJson());
         final auth = service.controller(MemorySessionTokenStore());
@@ -213,28 +265,48 @@ void main() {
         });
         await auth.initialize();
         await auth.signIn('ayu@example.test', 'test-only');
-        await pumpApp(tester, auth: auth,
-            size: const Size(360, 640), textScale: scale);
-        final shell = tester.element(find.byType(ProfileScreen, skipOffstage: false));
+        await pumpApp(
+          tester,
+          auth: auth,
+          size: const Size(360, 640),
+          textScale: scale,
+        );
+        final shell = tester.element(find.byType(InitScreen));
         if (entry.key == CartScreen.routeName) {
-          final start = Cart.dateOnly(DateTime.now()).add(const Duration(days: 4));
-          shell.read<GlobalState>().addToCart(product: demoProducts.first,
-              quantity: 2, startDate: start,
-              endDate: start.add(const Duration(days: 2)));
+          final start = Cart.dateOnly(DateTime.now())
+              .add(const Duration(days: 4));
+          shell.read<GlobalState>().addToCart(
+            product: demoProducts.first,
+            quantity: 2,
+            startDate: start,
+            endDate: start.add(const Duration(days: 2)),
+          );
         }
         final navigator = Navigator.of(shell);
-        unawaited(navigator.pushNamed<void>(entry.key,
+        unawaited(
+          navigator.pushNamed<void>(
+            entry.key,
             arguments: entry.key == DetailsScreen.routeName
-                ? ProductDetailsArguments(product: demoProducts.first) : null));
+                ? ProductDetailsArguments(product: demoProducts.first)
+                : null,
+          ),
+        );
         await tester.pumpAndSettle();
         _expectNoLayoutErrors(tester, '$label initial layout');
         final screen = find.byType(entry.value);
-        expect(screen, findsOneWidget, reason: '$label: audit the requested screen');
+        expect(
+          screen,
+          findsOneWidget,
+          reason: '$label: audit the requested screen',
+        );
         final context = tester.element(screen);
         final route = ModalRoute.of(context)!;
         expect(route.settings.name, entry.key);
         expect(route.isCurrent, isTrue);
-        expect(MediaQuery.textScalerOf(context).scale(10), closeTo(10 * scale, .01));
+        expect(
+          MediaQuery.textScalerOf(context).scale(10),
+          closeTo(10 * scale, .01),
+        );
         await _auditScrollExtents(tester, route, label);
         await _auditTabFocus(tester, route, label);
         _expectNoLayoutErrors(tester, '$label final layout');

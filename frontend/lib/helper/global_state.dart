@@ -96,6 +96,7 @@ class GlobalState extends ChangeNotifier {
       _sessionVersion++;
       _loadVersion++;
       _carts.clear();
+      _wishlist.clear();
       _fullPayment = true;
       _orders.clear();
       _ordersError = null;
@@ -140,6 +141,27 @@ class GlobalState extends ChangeNotifier {
   bool get productsLoading => _productsLoading;
   String? get productsError => _productsError;
   List<Product> get products => List<Product>.unmodifiable(_products);
+  final Map<int, Product> _wishlist = {};
+  List<Product> get wishlist => List<Product>.unmodifiable(
+    _wishlist.values.map(
+      (saved) => _products.firstWhere(
+        (product) => product.id == saved.id,
+        orElse: () => saved,
+      ),
+    ),
+  );
+  bool isWishlisted(int productId) => _wishlist.containsKey(productId);
+
+  void toggleWishlist(Product product) {
+    if (_disposed) return;
+    if (_wishlist.containsKey(product.id)) {
+      _wishlist.remove(product.id);
+    } else {
+      _wishlist[product.id] = product;
+    }
+    notifyListeners();
+  }
+
   List<String> get productCategories => [
     'Semua',
     ...(_products.map((product) => product.category).toSet().toList()..sort()),
@@ -226,29 +248,66 @@ class GlobalState extends ChangeNotifier {
   }
 
   Future<Order> submitOrder() async {
+    _requestKey ??= newOrderRequestKey();
+    return _submitOrder(
+      carts,
+      _requestKey!,
+      fullPayment: _fullPayment,
+      clearCart: true,
+    );
+  }
+
+  static String newOrderRequestKey() => List.generate(
+    4,
+    (_) =>
+        Random.secure().nextInt(0x7fffffff).toRadixString(16).padLeft(8, '0'),
+  ).join();
+
+  Future<Order> submitDirectOrder(
+    Cart item,
+    String requestKey, {
+    bool fullPayment = true,
+  }) => _submitOrder(
+    [item],
+    requestKey,
+    fullPayment: fullPayment,
+    clearCart: false,
+  );
+
+  Future<Order> submitDirectItems(
+    List<Cart> items,
+    String requestKey, {
+    bool fullPayment = true,
+  }) => _submitOrder(
+    List<Cart>.unmodifiable(items),
+    requestKey,
+    fullPayment: fullPayment,
+    clearCart: false,
+  );
+
+  Future<Order> _submitOrder(
+    List<Cart> snapshot,
+    String requestKey, {
+    required bool fullPayment,
+    required bool clearCart,
+  }) async {
     if (_submitting) throw const AuthFailure('Pengajuan sedang dikirim.');
     if (_sessionUser == null) throw const AuthFailure('Silakan masuk kembali.');
     if (rentalRepository == null) {
       throw const AuthFailure('Layanan pemesanan belum terhubung.');
     }
-    if (_carts.isEmpty) throw const AuthFailure('Keranjang masih kosong.');
-    for (final item in _carts) {
-      _validateSelection(item, replacingId: item.id);
+    if (snapshot.isEmpty) throw const AuthFailure('Keranjang masih kosong.');
+    for (final item in snapshot) {
+      _validateSelection(item, replacingId: item.id, cartItems: snapshot);
     }
     final session = _sessionVersion;
-    final snapshot = carts;
-    _requestKey ??= List.generate(
-      4,
-      (_) =>
-          Random.secure().nextInt(0x7fffffff).toRadixString(16).padLeft(8, '0'),
-    ).join();
     _submitting = true;
     notifyListeners();
     try {
       final order = await rentalRepository!.submitOrder(
         snapshot,
-        _requestKey!,
-        fullPayment: _fullPayment,
+        requestKey,
+        fullPayment: fullPayment,
       );
       if (_disposed || session != _sessionVersion || order.userId != userId) {
         throw const AuthFailure(
@@ -260,9 +319,11 @@ class GlobalState extends ChangeNotifier {
       _ordersError = null;
       _orders.removeWhere((existing) => existing.id == order.id);
       _orders.add(order);
-      _carts.clear();
-      _fullPayment = true;
-      _requestKey = null;
+      if (clearCart) {
+        _carts.clear();
+        _fullPayment = true;
+        _requestKey = null;
+      }
       return order;
     } finally {
       if (!_disposed && session == _sessionVersion) {
@@ -459,17 +520,34 @@ class GlobalState extends ChangeNotifier {
     return List<Product>.unmodifiable(sorted);
   }
 
-  List<Product> filterProducts(Iterable<Product> products) => products
-      .where((product) {
-        final matchesTitle = product.title.toLowerCase().contains(
-          _searchQuery.trim().toLowerCase(),
-        );
-        final matchesCategory =
-            _selectedCategory == 'Semua' ||
-            product.category.toLowerCase() == _selectedCategory.toLowerCase();
-        return matchesTitle && matchesCategory;
-      })
-      .toList(growable: false);
+  List<Product> searchProducts(String query, {Iterable<Product>? products}) {
+    final keyword = query.trim().toLowerCase();
+    final terms = keyword.split(RegExp(r'\s+'));
+    final searchingForBag = terms.contains('tas');
+    final bagWords = RegExp(r'\b(tas|carrier|backpack|ransel|daypack)\b');
+    return (products ?? _products)
+        .where((product) {
+          final text =
+              '${product.title} ${product.description} ${product.category}'
+                  .toLowerCase();
+          if (!searchingForBag) return text.contains(keyword);
+          final identity = '${product.title} ${product.category}'.toLowerCase();
+          return terms.every((term) =>
+              term == 'tas' ? bagWords.hasMatch(identity) : text.contains(term));
+        })
+        .toList(growable: false);
+  }
+
+  List<Product> filterProducts(Iterable<Product> products) =>
+      searchProducts(_searchQuery, products: products)
+          .where((product) {
+            final matchesCategory =
+                _selectedCategory == 'Semua' ||
+                product.category.toLowerCase() ==
+                    _selectedCategory.toLowerCase();
+            return matchesCategory;
+          })
+          .toList(growable: false);
 
   void setSearchQuery(String query) {
     if (_searchQuery == query) return;

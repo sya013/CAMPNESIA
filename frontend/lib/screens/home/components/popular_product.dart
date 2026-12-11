@@ -2,21 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../components/data_state.dart';
+import '../../../components/product_card.dart';
 import '../../../components/product_grid.dart';
+import '../../../components/shop_layout.dart';
 import '../../../constants.dart';
 import '../../../helper/global_state.dart';
+import '../../../models/product.dart';
+import '../../details/details_screen.dart';
 import 'section_title.dart';
 
-class PopularProducts extends StatelessWidget {
-  const PopularProducts({super.key, required this.onBrowse});
-  final VoidCallback onBrowse;
+class PopularProducts extends StatefulWidget {
+  const PopularProducts({super.key});
+
+  @override
+  State<PopularProducts> createState() => _PopularProductsState();
+}
+
+class _PopularProductsState extends State<PopularProducts> {
+  bool _newest = false;
+
+  void _showAll() {
+    final newest = _newest;
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => Builder(
+          builder: (context) {
+            final state = context.watch<GlobalState>();
+            return ShopPage(
+              title: newest ? 'Perlengkapan terbaru' : 'Perlengkapan terlaris',
+              description: '',
+              child: ProductGrid(
+                products: newest
+                    ? state.newestProducts
+                    : state.mostRentedProducts,
+                badgeLabel: (product) =>
+                    newest ? 'Baru' : 'Disewa ${product.totalRented}x',
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<GlobalState>();
-    final filtering =
-        state.searchQuery.trim().isNotEmpty ||
-        state.selectedCategory != 'Semua';
 
     if (state.productsLoading) {
       return const AppLoadingState(label: 'Memuat peralatan…');
@@ -29,27 +61,6 @@ class PopularProducts extends StatelessWidget {
       );
     }
 
-    if (filtering) {
-      final results = state.filteredProducts;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionTitle(title: 'Hasil pencarian', press: onBrowse),
-          SizedBox(height: context.layout.space(1)),
-          if (results.isEmpty)
-            AppEmptyState(
-              icon: Icons.search_off,
-              title: 'Peralatan belum ditemukan',
-              description: 'Coba kata kunci lain atau hapus filter.',
-              actionLabel: 'Hapus filter',
-              onAction: state.resetFilters,
-            )
-          else
-            ProductGrid(products: results),
-        ],
-      );
-    }
-
     if (state.products.isEmpty) {
       return const AppEmptyState(
         icon: Icons.search_off,
@@ -58,40 +69,74 @@ class PopularProducts extends StatelessWidget {
       );
     }
 
-    final mostRented = state.mostRentedProducts.take(4).toList();
-    final recommended = state.recommendedProducts.take(4).toList();
-    final newest = state.newestProducts.take(4).toList();
+    final products = (_newest ? state.newestProducts : state.mostRentedProducts)
+        .take(6)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionTitle(title: 'Produk paling banyak disewa', press: onBrowse),
-        const SizedBox(height: 4),
-        Text(
-          'Perlengkapan favorit penyewa lengkap dengan harga sewa dan status stok.',
-          style: Theme.of(context).textTheme.bodySmall,
+        SectionTitle(title: 'Pilihan Perlengkapan', press: _showAll),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final newest in [false, true])
+              ChoiceChip(
+                label: Text(newest ? 'Terbaru' : 'Terlaris'),
+                selected: _newest == newest,
+                showCheckmark: false,
+                labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: _newest == newest
+                      ? CampnesiaColors.surface
+                      : CampnesiaColors.text,
+                ),
+                onSelected: (_) => setState(() => _newest = newest),
+              ),
+          ],
         ),
         SizedBox(height: context.layout.space(2)),
-        ProductGrid(products: mostRented),
-        const SizedBox(height: 24),
-        SectionTitle(title: 'Perlengkapan rekomendasi', press: onBrowse),
-        const SizedBox(height: 4),
-        Text(
-          'Pilihan peralatan siap pakai yang direkomendasikan untuk perjalananmu.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        SizedBox(height: context.layout.space(2)),
-        ProductGrid(products: recommended),
-        const SizedBox(height: 24),
-        SectionTitle(title: 'Produk terbaru', press: onBrowse),
-        const SizedBox(height: 4),
-        Text(
-          'Koleksi perlengkapan terbaru yang baru ditambahkan ke katalog.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        SizedBox(height: context.layout.space(2)),
-        ProductGrid(products: newest),
+        _productStrip(context, products),
       ],
     );
   }
+
+  Widget _productStrip(BuildContext context, List<Product> products) =>
+      LayoutBuilder(
+        builder: (context, bounds) {
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final width = (180 * scale)
+              .clamp(180.0, 280.0)
+              .clamp(0.0, bounds.maxWidth);
+          return SingleChildScrollView(
+            key: ValueKey(_newest),
+            scrollDirection: Axis.horizontal,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < products.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    ProductCard(
+                      width: width,
+                      product: products[i],
+                      badgeLabel: _newest
+                          ? 'Baru'
+                          : 'Disewa ${products[i].totalRented}x',
+                      onPress: () => Navigator.pushNamed(
+                        context,
+                        DetailsScreen.routeName,
+                        arguments: ProductDetailsArguments(
+                          product: products[i],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
+      );
 }

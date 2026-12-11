@@ -8,9 +8,9 @@
             'calendar' => 'Jadwal pengambilan dan pengembalian pesanan yang dikonfirmasi atau sedang disewa.',
             'todo' => 'Daftar pekerjaan pribadi untuk persiapan alat dan operasional harian.',
             'contacts' => 'Buku kontak bersama untuk pemasok, mitra, dan kebutuhan operasional.',
-            'inbox' => 'Pesan internal antar-admin dan staf CAMPNESIA.',
+    'inbox' => 'Pesan internal antar-admin CAMPNESIA.',
             'invoices' => 'Rincian biaya sewa dari pesanan yang tersimpan. Invoice bukan bukti pembayaran.',
-            'team' => 'Anggota admin dan staf yang memiliki akses panel CAMPNESIA.',
+    'team' => 'Admin yang memiliki akses panel CAMPNESIA.',
             'table' => 'Buku pesanan dengan pencarian, status, urutan, dan rincian transaksi.',
             'settings' => 'Identitas usaha yang ditampilkan pada invoice. Hanya admin yang dapat mengubahnya.',
             'ui-elements' => 'Komponen panel dan contoh interaksi. Kontrol di halaman ini tidak mengubah transaksi.',
@@ -38,7 +38,7 @@
                             $members = collect();
                             $recipientError = false;
                             try {
-                                $members = \App\Models\User::query()->whereIn('role', ['admin', 'staff'])->whereKeyNot(auth()->id())->orderBy('name')->get();
+    $members = \App\Models\User::query()->where('role', 'admin')->whereKeyNot(auth()->id())->orderBy('name')->get();
                             } catch (\Illuminate\Database\QueryException $exception) {
                                 report($exception);
                                 $recipientError = true;
@@ -48,7 +48,7 @@
                         @if($recipientError)<p class="cw-error cw-full" role="alert">Penerima belum dapat dimuat. Periksa koneksi database, lalu tutup dan buka kembali formulir.</p>@endif
                         <label>Subjek<input wire:model="form.subject" maxlength="255" required></label>
                         <label class="cw-full">Pesan<textarea wire:model="form.body" rows="6" maxlength="10000" required></textarea></label>
-                        <p class="cw-muted cw-full">Pesan masuk ke akun tim di aplikasi ini. Pilihan penerima berasal dari akun admin/staf yang sudah terdaftar.</p>
+                <p class="cw-muted cw-full">Pesan masuk ke akun admin di aplikasi ini. Pilihan penerima berasal dari akun admin yang sudah terdaftar.</p>
                     @elseif ($module === 'todo')
                         <label>Judul tugas<input wire:model="form.title" maxlength="255" required></label>
                         <label>Tenggat (opsional)<input type="date" wire:model="form.due_date"></label>

@@ -30,13 +30,13 @@ $category = Category::factory()->create(['name' => 'Tenda pengujian']);
 $product = Product::factory()->for($category)->create(['name' => 'Tenda uji empat orang dengan perlengkapan lengkap', 'price_per_day' => 50000, 'stock' => 6]);
 Product::factory()->for($category)->create(['name' => 'Matras pengujian', 'stock' => 2]);
 
-$staff = User::factory()->create(['name' => 'Staff pengujian', 'email' => 'staff-qa@campnesia.test', 'password' => 'TestingOnly123!', 'role' => 'staff']);
+$otherAdmin = User::factory()->create(['name' => 'Admin kedua pengujian', 'email' => 'admin-kedua-qa@campnesia.test', 'password' => 'TestingOnly123!', 'role' => 'admin']);
 Favorite::query()->create(['user_id' => $admin->id, 'product_id' => $product->id]);
 Task::query()->create(['user_id' => $admin->id, 'title' => 'Periksa kondisi tenda pengujian', 'due_date' => today()]);
 Contact::query()->create(['name' => 'Pemasok pengujian', 'company' => 'Mitra pengujian', 'email' => 'supplier@example.test', 'created_by' => $admin->id]);
-$message = InternalMessage::query()->create(['sender_id' => $staff->id, 'recipient_id' => $admin->id, 'subject' => 'Persiapan sewa pengujian', 'body' => 'Pesan khusus pengujian. Periksa alat sebelum pengambilan.']);
+$message = InternalMessage::query()->create(['sender_id' => $otherAdmin->id, 'recipient_id' => $admin->id, 'subject' => 'Persiapan sewa pengujian', 'body' => 'Pesan khusus pengujian. Periksa alat sebelum pengambilan.']);
 MailboxEntry::query()->create(['user_id' => $admin->id, 'internal_message_id' => $message->id, 'folder' => 'received']);
-MailboxEntry::query()->create(['user_id' => $staff->id, 'internal_message_id' => $message->id, 'folder' => 'sent', 'read_at' => now()]);
+MailboxEntry::query()->create(['user_id' => $otherAdmin->id, 'internal_message_id' => $message->id, 'folder' => 'sent', 'read_at' => now()]);
 
 foreach ([['ongoing', -3, -1], ['confirmed', 0, 2], ['ongoing', -2, 0], ['pending', 1, 3], ['completed', -6, -4], ['cancelled', 2, 4], ['confirmed', 1, 3]] as $index => [$status, $startOffset, $endOffset]) {
     $days = $endOffset - $startOffset + 1;

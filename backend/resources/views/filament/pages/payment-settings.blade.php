@@ -9,14 +9,12 @@
         @if ($saved)<p class="cw-feedback" role="status">Rekening pembayaran disimpan</p>@endif
         @error('data')<p class="cw-error" role="alert">{{ $message }}</p>@enderror
         @if (! $hasSettings && ! $saved)<p class="cw-feedback">Belum ada rekening tersimpan. Periksa isian sebelum menyimpan.</p>@endif
-        @if ($demo)<div class="cw-simulation-alert" role="alert"><x-heroicon-o-exclamation-triangle aria-hidden="true"/><p>Mode simulasi. Jangan transfer uang ke nomor contoh.</p></div>@endif
         <label>Bank <x-filament::input.wrapper><x-filament::input wire:model="bankName" /></x-filament::input.wrapper></label>
         @error('bankName') <p role="alert">{{ $message }}</p> @enderror
         <label>Nomor rekening <x-filament::input.wrapper><x-filament::input wire:model="accountNumber" inputmode="numeric" /></x-filament::input.wrapper></label>
         @error('accountNumber') <p role="alert">{{ $message }}</p> @enderror
         <label>Atas nama <x-filament::input.wrapper><x-filament::input wire:model="accountHolder" /></x-filament::input.wrapper></label>
         @error('accountHolder') <p role="alert">{{ $message }}</p> @enderror
-        <label style="display:flex;gap:.75rem;align-items:center;min-height:44px"><input type="checkbox" wire:model="demo"> Simulasi, tanpa transfer uang sungguhan</label>
         <x-filament::button class="cw-save-account" type="submit" wire:loading.attr="disabled">Simpan rekening</x-filament::button>
     </form>
         @endif

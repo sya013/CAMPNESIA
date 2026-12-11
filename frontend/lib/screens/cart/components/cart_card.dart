@@ -147,7 +147,7 @@ class CartCard extends StatelessWidget {
                   () => context
                       .read<GlobalState>()
                       .updateCartQuantity(cart.id, quantity))),
-          Divider(height: context.layout.space(6)),
+          SizedBox(height: context.layout.space(6)),
           PriceText('Subtotal ${rupiah(cart.subtotal)}',
               key: ValueKey('subtotal-${cart.id}'),
               style: Theme.of(context)

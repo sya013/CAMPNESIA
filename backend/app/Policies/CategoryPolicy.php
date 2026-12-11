@@ -9,7 +9,7 @@ class CategoryPolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'staff'], true);
+        return $user->role === 'admin';
     }
 
     public function view(User $user, Category $category): bool

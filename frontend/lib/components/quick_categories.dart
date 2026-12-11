@@ -33,22 +33,16 @@ class QuickCategories extends StatelessWidget {
       bgColor: Color(0x1FEF6C00),
     ),
     QuickCategoryItem(
-      title: 'Open\nTrip',
-      icon: Icons.explore_rounded,
-      iconColor: Color(0xFF0277BD),
-      bgColor: Color(0x1F0277BD),
-    ),
-    QuickCategoryItem(
       title: 'Panduan\nCamping',
       icon: Icons.menu_book_rounded,
       iconColor: Color(0xFF6D4C41),
       bgColor: Color(0x1F6D4C41),
     ),
     QuickCategoryItem(
-      title: 'Komunitas',
-      icon: Icons.groups_rounded,
-      iconColor: Color(0xFF00838F),
-      bgColor: Color(0x1F00838F),
+      title: 'Wishlist',
+      icon: Icons.favorite_outline_rounded,
+      iconColor: Color(0xFFC62828),
+      bgColor: Color(0x1FC62828),
     ),
   ];
 
@@ -65,69 +59,68 @@ class QuickCategories extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: List.generate(_categories.length, (index) {
-              final item = _categories[index];
-              final cleanName = item.title.replaceAll('\n', ' ');
+        LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: SizedBox(
+              width: (constraints.maxWidth - 32).clamp(288.0, double.infinity),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: List.generate(_categories.length, (index) {
+                  final item = _categories[index];
+                  final cleanName = item.title.replaceAll('\n', ' ');
 
-              return Padding(
-                padding: EdgeInsets.only(
-                  right: index == _categories.length - 1 ? 0 : 14,
-                ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () {
-                    if (onCategoryTap != null) {
-                      onCategoryTap!(cleanName);
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Kategori dipilih: $cleanName'),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    }
-                  },
-                  child: SizedBox(
-                    width: 72,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: item.bgColor,
-                            borderRadius: BorderRadius.circular(16),
+                  return Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        if (onCategoryTap != null) {
+                          onCategoryTap!(cleanName);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Kategori dipilih: $cleanName'),
+                              duration: const Duration(seconds: 1),
+                            ),
+                          );
+                        }
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: item.bgColor,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Icon(
+                              item.icon,
+                              color: item.iconColor,
+                              size: 28,
+                            ),
                           ),
-                          child: Icon(
-                            item.icon,
-                            color: item.iconColor,
-                            size: 28,
+                          const SizedBox(height: 8),
+                          Text(
+                            item.title,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              height: 1.2,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          item.title,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            height: 1.2,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }),
+                  );
+                }),
+              ),
+            ),
           ),
         ),
       ],

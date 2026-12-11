@@ -3,7 +3,7 @@
 return [
     'logout' => 'Keluar',
     'role' => 'Peran',
-    'roles' => ['admin' => 'Admin', 'staff' => 'Staf', 'customer' => 'Pelanggan'],
+    'roles' => ['admin' => 'Admin', 'customer' => 'Pelanggan'],
     'email' => 'Email',
     'slug' => 'Kode URL',
     'subtotal' => 'Subtotal',
@@ -13,7 +13,6 @@ return [
     'pagination' => 'Navigasi halaman',
     'favorite_removed' => 'Produk dihapus dari Favorit.',
     'favorite_added' => 'Produk ditambahkan ke Favorit.',
-    'operational_staff' => 'Staf operasional',
     'completed_order_value' => 'Nilai pesanan selesai',
     'product_ranking_note' => 'Pesanan selain yang dibatalkan, berdasarkan jumlah unit.',
     'category_value_note' => 'Nama kategori saat pemesanan. Tidak termasuk pesanan yang dibatalkan.',

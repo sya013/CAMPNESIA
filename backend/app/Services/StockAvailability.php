@@ -6,9 +6,21 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 class StockAvailability
 {
+    /** @return Builder<OrderItem> */
+    public function reservationQuery(): Builder
+    {
+        return OrderItem::query()->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereIn('orders.status', Order::RESERVING_STATUSES)
+            ->where(fn ($query) => $query->where('orders.status', '!=', 'pending')
+                ->orWhereNull('orders.payment_due_at')->orWhere('orders.payment_due_at', '>=', now())
+                ->orWhereExists(fn ($payments) => $payments->selectRaw('1')->from('payments')
+                    ->whereColumn('payments.order_id', 'orders.id')->whereIn('payments.status', ['pending', 'approved'])));
+    }
+
     public function reserved(int $productId, string $start, string $end, ?int $exceptOrder = null): int
     {
         $current = $peak = 0;
@@ -67,12 +79,7 @@ class StockAvailability
      */
     private function reservationEvents(array $productIds, string $start, string $end, ?int $exceptOrder = null): array
     {
-        $items = OrderItem::query()->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->whereIn('product_id', $productIds)->whereIn('orders.status', Order::RESERVING_STATUSES)
-            ->where(fn ($query) => $query->where('orders.status', '!=', 'pending')
-                ->orWhereNull('orders.payment_due_at')->orWhere('orders.payment_due_at', '>=', now())
-                ->orWhereExists(fn ($payments) => $payments->selectRaw('1')->from('payments')
-                    ->whereColumn('payments.order_id', 'orders.id')->whereIn('payments.status', ['pending', 'approved'])))
+        $items = $this->reservationQuery()->whereIn('product_id', $productIds)
             ->whereDate('orders.start_date', '<=', $end)->whereDate('orders.end_date', '>=', $start)
             ->when($exceptOrder, fn ($query) => $query->where('orders.id', '!=', $exceptOrder))
             ->get(['product_id', 'orders.start_date', 'orders.end_date', 'quantity']);
