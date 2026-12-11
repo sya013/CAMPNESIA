@@ -40,6 +40,72 @@ class TransferPaymentTest extends TestCase
         return UploadedFile::fake()->createWithContent('transfer.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6XQAAAAASUVORK5CYII='));
     }
 
+    public function test_orders_page_manages_payment_and_rental_status_in_one_place(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $order = Order::factory()->create(['total_price' => 100000]);
+        $payment = Payment::factory()->for($order)->create(['amount' => 100000]);
+
+        Livewire::test(ManageOrders::class)
+            ->callTableAction('approvePayment', $order, data: ['payment_id' => $payment->id])
+            ->assertHasNoTableActionErrors();
+        $this->assertSame('approved', $payment->fresh()->status);
+        $this->assertSame('confirmed', $order->fresh()->status);
+
+        Livewire::test(ManageOrders::class)->callTableAction('handover', $order)->assertHasNoTableActionErrors();
+        $this->assertSame('ongoing', $order->fresh()->status);
+        Livewire::test(ManageOrders::class)->callTableAction('returnEquipment', $order)->assertHasNoTableActionErrors();
+        $this->assertSame('completed', $order->fresh()->status);
+    }
+
+    public function test_orders_without_payment_can_be_cancelled_from_orders_page(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $order = Order::factory()->create();
+
+        Livewire::test(ManageOrders::class)->assertCanSeeTableRecords([$order])
+            ->callTableAction('cancelOrder', $order)->assertHasNoTableActionErrors();
+
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_order_payment_action_refuses_a_proof_belonging_to_another_order(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $payment = Payment::factory()->create();
+        $otherPayment = Payment::factory()->create();
+
+        Livewire::test(ManageOrders::class)->callTableAction('approvePayment', $payment->order,
+            data: ['payment_id' => $otherPayment->id])->assertHasTableActionErrors(['payment_id']);
+
+        $this->assertSame('pending', $payment->fresh()->status);
+        $this->assertSame('pending', $otherPayment->fresh()->status);
+        $this->assertSame('pending', $payment->order->fresh()->status);
+        $this->assertSame('pending', $otherPayment->order->fresh()->status);
+    }
+
+    public function test_rejecting_payment_from_orders_requires_a_reason_and_keeps_order_pending(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $payment = Payment::factory()->create();
+
+        Livewire::test(ManageOrders::class)->callTableAction('rejectPayment', $payment->order,
+            data: ['payment_id' => $payment->id, 'review_note' => ''])
+            ->assertHasTableActionErrors(['review_note']);
+        $this->assertSame('pending', $payment->fresh()->status);
+
+        Livewire::test(ManageOrders::class)->callTableAction('rejectPayment', $payment->order,
+            data: ['payment_id' => $payment->id, 'review_note' => 'Nominal transfer tidak sesuai.'])
+            ->assertHasNoTableActionErrors();
+        $this->assertSame('rejected', $payment->fresh()->status);
+        $this->assertSame('pending', $payment->order->fresh()->status);
+    }
+
     private function upload(Order $order, int $amount, string $key = 'payment-request-00001'): TestResponse
     {
         return $this->post('/api/v1/orders/'.$order->id.'/payments', ['amount' => $amount, 'request_key' => $key, 'proof' => $this->proof()], ['Accept' => 'application/json']);
@@ -63,6 +129,17 @@ class TransferPaymentTest extends TestCase
         $this->upload($order, 150001, 'another-request-0001')->assertUnprocessable();
         app(PaymentService::class)->review($admin, $payment, 'approved');
         $this->getJson('/api/v1/orders/'.$order->id)->assertJsonPath('data.status', 'confirmed')->assertJsonPath('data.payment_status', 'partial')->assertJsonPath('data.remaining_amount', 150000);
+        $notification = $user->notifications()->latest()->firstOrFail();
+        $this->assertSame('DP diterima', $notification->data['title']);
+        $this->assertSame((string) $order->id, $notification->data['order_id']);
+        $this->assertStringContainsString('Rp150.000', $notification->data['message']);
+        $this->getJson('/api/v1/notifications/unread-count')->assertOk()->assertJsonPath('unread_count', 1);
+        $this->getJson('/api/v1/notifications')->assertOk()->assertJsonPath('data.0.order_id', (string) $order->id);
+        $this->patchJson('/api/v1/notifications/'.$notification->id.'/read')->assertOk();
+        $this->getJson('/api/v1/notifications/unread-count')->assertJsonPath('unread_count', 0);
+        Sanctum::actingAs(User::factory()->create());
+        $this->patchJson('/api/v1/notifications/'.$notification->id.'/read')->assertNotFound();
+        Sanctum::actingAs($user);
         try {
             app(OrderStatusService::class)->change($admin, $order->fresh(), 'ongoing');
             $this->fail('Unpaid collection must be blocked.');
@@ -73,6 +150,8 @@ class TransferPaymentTest extends TestCase
         $this->upload($order, 150000, 'settlement-request1')->assertOk();
         app(PaymentService::class)->review($admin, $order->payments()->latest('id')->firstOrFail(), 'approved');
         $this->getJson('/api/v1/orders/'.$order->id)->assertJsonPath('data.payment_status', 'paid')->assertJsonPath('data.paid_amount', 300001)->assertJsonPath('data.remaining_amount', 0);
+        $this->assertSame(2, $user->notifications()->count());
+        $this->assertTrue($user->notifications()->get()->contains(fn ($notification): bool => str_contains($notification->data['title'], 'siap diambil')));
         $this->assertSame('ongoing', app(OrderStatusService::class)->change($admin, $order->fresh(), 'ongoing')->status);
         $this->assertSame('completed', app(OrderStatusService::class)->change($admin, $order->fresh(), 'completed')->status);
     }
@@ -86,6 +165,7 @@ class TransferPaymentTest extends TestCase
         $this->upload($order, 100000)->assertOk();
         $payment = $order->payments()->firstOrFail();
         app(PaymentService::class)->review($admin, $payment, 'rejected', 'Nominal tidak terbaca.');
+        $this->assertSame('Bukti pembayaran perlu diperbaiki', $order->user->notifications()->firstOrFail()->data['title']);
         $this->getJson('/api/v1/orders/'.$order->id)->assertJsonPath('data.paid_amount', 0)->assertJsonPath('data.can_pay', true)->assertJsonPath('data.payments.0.review_note', 'Nominal tidak terbaca.');
         $this->upload($order, 100000, 'replacement-request1')->assertOk();
         $latest = $order->payments()->latest('id')->firstOrFail();
@@ -130,13 +210,13 @@ class TransferPaymentTest extends TestCase
         $this->getJson('/api/v1/orders/'.$order->id)->assertJsonPath('data.payment_status', 'review');
     }
 
-    public function test_admin_actions_verify_and_staff_cannot_access_payments_or_proofs(): void
+    public function test_admin_actions_verify_and_customer_cannot_access_payments_or_proofs(): void
     {
         Storage::fake('local');
         $payment = Payment::factory()->create();
         Storage::disk('local')->put($payment->proof_path, $this->proof()->getContent());
-        $staff = User::factory()->create(['role' => 'staff']);
-        $this->actingAs($staff)->get('/admin/payments')->assertForbidden();
+        $customer = User::factory()->create(['role' => 'customer']);
+        $this->actingAs($customer)->get('/admin/payments')->assertForbidden();
         $this->get(route('payment.proof', $payment))->assertForbidden();
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)->get(route('payment.proof', $payment))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
@@ -145,7 +225,7 @@ class TransferPaymentTest extends TestCase
         $this->assertSame('approved', $payment->fresh()->status);
     }
 
-    public function test_partial_payment_cannot_be_cancelled_and_staff_cannot_review(): void
+    public function test_partial_payment_cannot_be_cancelled_and_customer_cannot_review(): void
     {
         $payment = Payment::factory()->create(['status' => 'approved']);
         $admin = User::factory()->create(['role' => 'admin']);
@@ -156,7 +236,7 @@ class TransferPaymentTest extends TestCase
             $this->assertArrayHasKey('status', $exception->errors());
         }
         $this->expectException(HttpException::class);
-        app(PaymentService::class)->review(User::factory()->create(['role' => 'staff']), $payment, 'approved');
+        app(PaymentService::class)->review(User::factory()->create(['role' => 'customer']), $payment, 'approved');
     }
 
     public function test_demo_account_cannot_be_enabled_as_a_real_bank_account(): void

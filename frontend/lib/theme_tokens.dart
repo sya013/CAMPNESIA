@@ -17,9 +17,9 @@ abstract final class CampnesiaColors {
 }
 
 abstract final class CampnesiaTypography {
-  static const family = 'Raleway';
-  static const heading = 'Lato';
-  static const price = 'Montserrat';
+  static const family = 'Lato';
+  static const heading = family;
+  static const price = family;
   static const button =
       TextStyle(fontFamily: family, fontSize: 15, fontWeight: FontWeight.w600);
 }

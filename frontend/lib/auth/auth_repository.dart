@@ -11,8 +11,8 @@ class AuthFailure implements Exception {
     this.message, {
     this.statusCode,
     this.fieldErrors = const {},
-    AuthFailureKind kind = AuthFailureKind.other,
-  }) : _kind = kind;
+    this._kind = AuthFailureKind.other,
+  });
 
   final AuthFailureKind _kind;
 
@@ -73,9 +73,16 @@ abstract interface class SessionLifecycle {
 }
 
 class ProfileInput {
-  const ProfileInput({required this.name, required this.phone});
+  const ProfileInput({
+    required this.name,
+    required this.phone,
+    this.avatar,
+    this.avatarFilename,
+  });
 
   final String name, phone;
+  final Uint8List? avatar;
+  final String? avatarFilename;
 
   Map<String, dynamic> toJson() => {
     'name': name.trim(),

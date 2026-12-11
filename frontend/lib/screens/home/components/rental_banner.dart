@@ -35,7 +35,7 @@ class _RentalBannerState extends State<RentalBanner> {
       image: 'assets/images/hero_camping.png',
       category: 'REKOMENDASI CAMPING',
       title: 'Petualangan dimulai di sini!',
-      description: 'Jelajahi alam bersama CampNesia.',
+      description: 'Jelajahi alam bersama Campnesia.',
       buttonText: 'Jelajahi Sekarang',
     ),
     _HeroSlide(
@@ -65,7 +65,11 @@ class _RentalBannerState extends State<RentalBanner> {
     _timer?.cancel();
 
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted || !_pageController.hasClients) return;
+      if (!mounted ||
+          !TickerMode.valuesOf(context).enabled ||
+          !_pageController.hasClients) {
+        return;
+      }
 
       final nextPage = (_currentPage + 1) % _slides.length;
 

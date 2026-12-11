@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../components/quick_categories.dart';
-import '../../components/rental_guide.dart';
 import '../../constants.dart';
 import '../../theme.dart';
 import '../products/products_screen.dart';
+import '../popular_destinations/popular_destinations_screen.dart';
+import '../camping_guide/camping_guide_screen.dart';
+import '../favorite/favorite_screen.dart';
 import '../rental_package/rental_package_detail_screen.dart';
 import 'components/camping_guide.dart';
-import 'components/categories.dart';
 import 'components/destination_recommendations.dart';
 import 'components/home_header.dart';
 import 'components/popular_destinations.dart';
@@ -36,31 +37,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String searchQuery = '';
-  String selectedFilter = 'Semua';
-  String selectedPurpose = 'semua';
 
   final GlobalKey _recommendationKey = GlobalKey();
 
-  static const filters = ['Semua', 'Destinasi', 'Perlengkapan', 'Artikel'];
-
-  static const purposes = {
-    'semua': 'Semua',
-    'gunung': 'Gunung',
-    'pantai': 'Pantai',
-    'piknik': 'Piknik',
-  };
-
-  static const purposeIcons = {
-    'semua': Icons.grid_view_rounded,
-    'gunung': Icons.terrain_rounded,
-    'pantai': Icons.beach_access_rounded,
-    'piknik': Icons.park_outlined,
-  };
-
-  bool get showDefaultHome =>
-      searchQuery.isEmpty &&
-      selectedFilter == 'Semua' &&
-      selectedPurpose == 'semua';
+  bool get showDefaultHome => searchQuery.isEmpty;
 
   void updateSearch(String value) {
     final keyword = value.trim();
@@ -69,11 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() {
       searchQuery = keyword;
-
-      if (searchQuery.isEmpty) {
-        selectedFilter = 'Semua';
-        selectedPurpose = 'semua';
-      }
     });
   }
 
@@ -96,6 +71,20 @@ class _HomeScreenState extends State<HomeScreen> {
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeInOut,
     );
+  }
+
+  void _openCategory(String category) {
+    if (category == 'Rental Alat') {
+      browse();
+      return;
+    }
+    final Widget page = switch (category) {
+      'Camping Ground' => const PopularDestinationsScreen(),
+      'Panduan Camping' => const CampingGuideScreen(),
+      'Wishlist' => const FavoriteScreen(),
+      _ => throw ArgumentError.value(category, 'category'),
+    };
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   @override
@@ -123,40 +112,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       onSearchChanged: updateSearch,
                     ),
 
-                    SizedBox(height: context.layout.space(3)),
-
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: filters.map((filter) {
-                        final selected = selectedFilter == filter;
-
-                        return ChoiceChip(
-                          label: Text(filter),
-                          selected: selected,
-                          showCheckmark: false,
-                          selectedColor: CampnesiaColors.primary,
-                          labelStyle: TextStyle(
-                            color: selected
-                                ? Colors.white
-                                : CampnesiaColors.text,
-                          ),
-                          onSelected: (_) {
-                            setState(() {
-                              selectedFilter = filter;
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-
                     const SizedBox(height: 24),
 
                     if (showDefaultHome) ...[
-                      const Categories(),
-
-                      SizedBox(height: context.layout.space(3)),
-
                       RentalBanner(
                         onExploreRecommendations: _scrollToRecommendations,
                         onExploreCatalog: browse,
@@ -164,7 +122,34 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       const SizedBox(height: 16),
 
-                      const QuickCategories(),
+                      QuickCategories(onCategoryTap: _openCategory),
+
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: CampnesiaColors.panel,
+                          borderRadius: context.layout.controlRadius,
+                        ),
+                        child: const Wrap(
+                          spacing: 24,
+                          runSpacing: 12,
+                          children: [
+                            _ServiceNote(
+                              icon: Icons.storefront_outlined,
+                              text: 'Ambil langsung di toko',
+                            ),
+                            _ServiceNote(
+                              icon: Icons.payments_outlined,
+                              text: 'Uang muka mulai 50%',
+                            ),
+                            _ServiceNote(
+                              icon: Icons.event_available_outlined,
+                              text: 'Sewa sesuai tanggalmu',
+                            ),
+                          ],
+                        ),
+                      ),
 
                       const SizedBox(height: 24),
 
@@ -190,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       const SizedBox(height: 24),
 
-                      PopularProducts(onBrowse: browse),
+                      const PopularProducts(),
 
                       const SizedBox(height: 24),
 
@@ -202,174 +187,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       const SizedBox(height: 24),
                     ] else ...[
-                      Text(
-                        'Mau camping ke mana?',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      Text(
-                        'Temukan rekomendasi sesuai tujuanmu.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final purpose in purposes.entries) ...[
-                            if (purpose.key != 'semua')
-                              const SizedBox(width: 8),
-                            Expanded(
-                              child: _PurposeCard(
-                                label: purpose.value,
-                                icon: purposeIcons[purpose.key]!,
-                                selected: selectedPurpose == purpose.key,
-                                onTap: () {
-                                  setState(() {
-                                    selectedPurpose = purpose.key;
-                                  });
-                                },
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-
+                      SearchResults(query: searchQuery),
                       const SizedBox(height: 24),
-
-                      SearchResults(
-                        query: searchQuery,
-                        selectedFilter: selectedFilter,
-                        selectedPurpose: selectedPurpose,
-                      ),
                     ],
-
-                    const Wrap(
-                      spacing: 24,
-                      runSpacing: 12,
-                      children: [
-                        _ServiceNote(
-                          icon: Icons.storefront_outlined,
-                          text: 'Ambil langsung di toko',
-                        ),
-                        _ServiceNote(
-                          icon: Icons.payments_outlined,
-                          text: 'Uang muka mulai 50%',
-                        ),
-                        _ServiceNote(
-                          icon: Icons.event_available_outlined,
-                          text: 'Sewa sesuai tanggalmu',
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    const Divider(),
-
-                    const SizedBox(height: 16),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 24,
-                      runSpacing: 12,
-                      children: [
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 540),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Pertama kali menyewa?',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-
-                              const SizedBox(height: 8),
-
-                              const Text(
-                                'Pilih alat, tentukan tanggal ambil '
-                                'dan kembali, lalu ajukan sewa. '
-                                'Admin akan memeriksa pesananmu.',
-                                style: TextStyle(
-                                  color: CampnesiaColors.muted,
-                                  height: 1.6,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        OutlinedButton.icon(
-                          onPressed: () => showRentalGuide(context),
-                          icon: const Icon(Icons.help_outline, size: 18),
-                          label: const Text('Baca panduan sewa'),
-                        ),
-                      ],
-                    ),
 
                     const SizedBox(height: 24),
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PurposeCard extends StatelessWidget {
-  const _PurposeCard({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? CampnesiaColors.primary : CampnesiaColors.panel,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: 26,
-                  color: selected ? Colors.white : CampnesiaColors.primary,
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: selected ? Colors.white : CampnesiaColors.text,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
             ),
           ),
         ),

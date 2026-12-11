@@ -7,6 +7,7 @@ import '../../helper/rental_package_api_service.dart';
 import '../../models/cart.dart';
 import '../../models/rental_package.dart';
 import '../cart/cart_screen.dart';
+import '../cart/direct_checkout_screen.dart';
 
 class RentalPackageDetailScreen extends StatefulWidget {
   const RentalPackageDetailScreen({super.key, required this.package});
@@ -241,7 +242,7 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
     }
   }
 
-  Future<void> _addToCart() async {
+  Future<void> _addToCart({bool direct = false}) async {
     if (!_canAddToCart) return;
 
     final state = context.read<GlobalState>();
@@ -387,7 +388,9 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
 
         // Memperhitungkan produk yang sudah ada
         // di keranjang pada tanggal yang beririsan.
-        for (final day in availability[index].days.entries) {
+        for (final day
+            in (direct ? <DateTime, int>{} : availability[index].days)
+                .entries) {
           final occupied = state.carts
               .where(
                 (cart) =>
@@ -411,6 +414,20 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
             'Kurangi jumlah paket atau ubah tanggal.',
           );
         }
+      }
+
+      if (direct) {
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DirectCheckoutScreen.bundle(
+              items: selections,
+              title: '${_package.name} ($quantity paket)',
+            ),
+          ),
+        );
+        if (mounted) await _checkAvailability();
+        return;
       }
 
       // Semua perlengkapan dimasukkan sekaligus.
@@ -631,7 +648,7 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
 
           const SizedBox(height: 20),
 
-          const Divider(height: 1, color: _border),
+          const SizedBox(height: 1),
 
           const SizedBox(height: 16),
 
@@ -690,7 +707,7 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
             if (i < _package.items.length - 1)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 14),
-                child: Divider(height: 1, color: _border),
+                child: SizedBox(height: 1),
               ),
           ],
         ],
@@ -1046,7 +1063,7 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
 
           const SizedBox(height: 16),
 
-          const Divider(color: _border),
+          const SizedBox(height: 16),
 
           const SizedBox(height: 12),
 
@@ -1080,7 +1097,7 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
 
                 const SizedBox(height: 8),
 
-                const Divider(color: _border),
+                const SizedBox(height: 16),
 
                 const SizedBox(height: 8),
 
@@ -1156,11 +1173,31 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
 
           const SizedBox(height: 20),
 
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _canAddToCart ? () => _addToCart(direct: true) : null,
+              icon: const Icon(Icons.payment_outlined, size: 20),
+              label: Text(
+                _addingToCart ? 'Memeriksa perlengkapan...' : 'Bayar langsung',
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: _primary,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+
           // Tombol tambah ke keranjang
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _canAddToCart ? _addToCart : null,
+            child: OutlinedButton.icon(
+              onPressed: _canAddToCart ? () => _addToCart() : null,
 
               icon: _addingToCart
                   ? const SizedBox(
@@ -1179,9 +1216,8 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
                     : 'Masukkan ke Keranjang',
               ),
 
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _primary,
-                foregroundColor: Colors.white,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _primary,
                 minimumSize: const Size(0, 50),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -1195,8 +1231,8 @@ class _RentalPackageDetailScreenState extends State<RentalPackageDetailScreen> {
 
           const Center(
             child: Text(
-              'Seluruh perlengkapan paket akan ditambahkan '
-              'ke keranjang. Stok diperiksa kembali saat checkout.',
+              'Bayar langsung untuk checkout paket ini, atau masukkan '
+              'ke keranjang untuk menyewa bersama alat lain.',
               textAlign: TextAlign.center,
               style: TextStyle(color: _muted, fontSize: 11, height: 1.5),
             ),

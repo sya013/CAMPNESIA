@@ -45,14 +45,14 @@ class PickupInfoTest extends TestCase
         $this->assertSame('1234567890', $settings->fresh()->bank_account);
     }
 
-    public function test_pickup_fields_are_validated_and_staff_cannot_edit_them(): void
+    public function test_pickup_fields_are_validated_and_customer_cannot_edit_them(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         Livewire::test(Settings::class)->set('form.admin_contact', str_repeat('a', 256))
             ->set('form.pickup_address', str_repeat('a', 2001))->call('saveForm')
             ->assertHasErrors(['form.admin_contact', 'form.pickup_address']);
         $this->assertDatabaseCount('business_settings', 0);
-        $this->actingAs(User::factory()->create(['role' => 'staff']));
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
         Livewire::test(Settings::class)->assertForbidden();
         $this->get(Settings::getUrl())->assertForbidden();
     }

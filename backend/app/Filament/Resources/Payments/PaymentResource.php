@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class PaymentResource extends Resource
 {
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $model = Payment::class;
 
     protected static ?string $navigationLabel = 'Pembayaran';
@@ -74,7 +76,6 @@ class PaymentResource extends Resource
                 TablePresentation::text('status')->label('Pemeriksaan')->formatStateUsing(fn (string $state): string => ['pending' => 'Perlu diperiksa', 'approved' => 'Diterima', 'rejected' => 'Ditolak'][$state])->badge()->color(fn (string $state): string => match ($state) {
                     'pending' => 'warning','approved' => 'success',default => 'danger'
                 }),
-                TablePresentation::text('is_demo')->label('Mode')->formatStateUsing(fn (bool $state): string => $state ? 'SIMULASI' : 'Transfer nyata'),
                 TablePresentation::text('created_at')->label('Dikirim')->formatStateUsing(fn (mixed $state): string => TablePresentation::date($state))->sortable(),
                 TablePresentation::text('review_note')->label('Catatan')->wrap(),
             ])->filters([SelectFilter::make('status')->label('Pemeriksaan')->options(['pending' => 'Perlu diperiksa', 'approved' => 'Diterima', 'rejected' => 'Ditolak'])])

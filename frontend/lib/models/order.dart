@@ -119,29 +119,33 @@ class Order {
   });
 
   factory Order.fromJson(Map<String, dynamic> json) {
-    final items = (json['items'] as List).map((value) {
-      final item = value as Map<String, dynamic>;
-      return OrderItem(
-          productId: item['product_id'] as int,
-          productName: item['product_name'] as String,
-          category: item['category'] as String,
-          quantity: item['quantity'] as int,
-          dailyRate: item['daily_rate'] as int,
-          startDate: DateTime.parse(item['start_date'] as String),
-          endDate: DateTime.parse(item['end_date'] as String));
-    }).toList(growable: false);
+    final items = (json['items'] as List)
+        .map((value) {
+          final item = value as Map<String, dynamic>;
+          return OrderItem(
+            productId: item['product_id'] as int,
+            productName: item['product_name'] as String,
+            category: item['category'] as String,
+            quantity: item['quantity'] as int,
+            dailyRate: item['daily_rate'] as int,
+            startDate: DateTime.parse(item['start_date'] as String),
+            endDate: DateTime.parse(item['end_date'] as String),
+          );
+        })
+        .toList(growable: false);
     final starts = items.map((i) => i.startDate!).toList()..sort();
     final ends = items.map((i) => i.endDate!).toList()..sort();
     return Order(
-        id: json['id'] as String,
-        userId: json['user_id'] as int,
-        items: List.unmodifiable(items),
-        pickupAt: starts.first,
-        returnDate: ends.last,
-        totalRent: json['total_rent'] as int,
-        dpAmount: json['dp_amount'] as int,
-        status: json['status'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String));
+      id: json['id'] as String,
+      userId: json['user_id'] as int,
+      items: List.unmodifiable(items),
+      pickupAt: starts.first,
+      returnDate: ends.last,
+      totalRent: json['total_rent'] as int,
+      dpAmount: json['dp_amount'] as int,
+      status: json['status'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+    );
   }
 
   String get displayNumber => orderNumber ?? id;
@@ -160,18 +164,20 @@ class Order {
     if (status == null) {
       throw const FormatException('Status pesanan tidak dikenal.');
     }
-    final items = (json['items'] as List).map((row) {
-      final item = row as Map<String, dynamic>;
-      return OrderItem(
-        productId: (item['product_id'] as num).toInt(),
-        productName: item['product_name'] as String,
-        category: item['category_name'] as String,
-        quantity: (item['quantity'] as num).toInt(),
-        dailyRate: (item['price'] as num).toInt(),
-        startDate: start,
-        endDate: end,
-      );
-    }).toList(growable: false);
+    final items = (json['items'] as List)
+        .map((row) {
+          final item = row as Map<String, dynamic>;
+          return OrderItem(
+            productId: (item['product_id'] as num).toInt(),
+            productName: item['product_name'] as String,
+            category: item['category_name'] as String,
+            quantity: (item['quantity'] as num).toInt(),
+            dailyRate: (item['price'] as num).toInt(),
+            startDate: start,
+            endDate: end,
+          );
+        })
+        .toList(growable: false);
     return Order(
       id: (json['id'] as num).toInt().toString(),
       orderNumber: json['order_number'] as String,
@@ -215,26 +221,42 @@ class Order {
       : remainingAmount;
 
   String get customerStatus {
-    if ([OrderStatus.rented, OrderStatus.completed, OrderStatus.cancelled]
-        .contains(status)) {
+    if ([
+      OrderStatus.rented,
+      OrderStatus.completed,
+      OrderStatus.cancelled,
+    ].contains(status)) {
       return status;
     }
     if (paymentStatus == 'expired') return 'Batas pembayaran berakhir';
-    if (paymentStatus == 'review') return 'Menunggu verifikasi admin';
+    if (paymentStatus == 'review') {
+      return isSettlement
+          ? 'Menunggu verifikasi pelunasan'
+          : isDeposit
+          ? 'Menunggu verifikasi DP'
+          : 'Menunggu verifikasi admin';
+    }
     if (lastProofRejected) {
       return 'Bukti perlu diperbaiki';
     }
     return switch (paymentStatus) {
       'paid' =>
         status == OrderStatus.approved ? 'Siap diambil' : 'Pembayaran lunas',
-      'partial' => 'DP diterima',
-      'unpaid' => 'Menunggu pembayaran',
+      'partial' => 'DP diterima, menunggu pelunasan',
+      'unpaid' => isDeposit ? 'Menunggu pembayaran DP' : 'Menunggu pembayaran',
       _ => status,
     };
   }
 
   bool get isClosed =>
       [OrderStatus.completed, OrderStatus.cancelled].contains(status);
+  bool get isDeposit => paymentOption == 'deposit_50' && paidAmount == 0;
+  bool get isSettlement => paidAmount > 0 && remainingAmount > 0;
+  String get proofLabel => isSettlement
+      ? 'Kirim bukti pelunasan'
+      : isDeposit
+      ? 'Kirim bukti DP'
+      : 'Kirim bukti pembayaran';
   bool get lastProofRejected =>
       payments.isNotEmpty && payments.last['status'] == 'rejected';
   bool get canSubmitProof =>

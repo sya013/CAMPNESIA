@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants.dart';
 import '../helper/display_format.dart';
+import '../helper/global_state.dart';
 import '../models/product.dart';
 import 'price_text.dart';
 
@@ -12,10 +14,12 @@ class ProductCard extends StatelessWidget {
     this.aspectRetio = 4 / 3,
     required this.product,
     required this.onPress,
+    this.badgeLabel,
   });
   final double width, aspectRetio;
   final Product product;
   final VoidCallback onPress;
+  final String? badgeLabel;
 
   Widget _photo(BuildContext context) => ClipRRect(
     borderRadius: context.layout.cardRadius,
@@ -29,23 +33,37 @@ class ProductCard extends StatelessWidget {
               ),
             ),
           )
-        : Image.network(
-            product.images.first,
-            webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-            frameBuilder: (context, child, frame, synchronous) => frame == null
-                ? ColoredBox(
-                    color: Theme.of(context).colorScheme.secondary,
-                    child: const Center(child: Icon(Icons.image_outlined)),
-                  )
-                : child,
-            errorBuilder: (context, error, stackTrace) => ColoredBox(
-              color: Theme.of(context).colorScheme.secondary,
-              child: const Center(
-                child: Icon(
-                  Icons.image_not_supported_outlined,
-                  semanticLabel: 'Foto belum dapat dimuat',
+        : ColoredBox(
+            color: Colors.white,
+            child: Image.network(
+              product.images.first,
+              key: ValueKey(product.images.first),
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+              fit:
+                  product.images.first.contains('/flutter-catalog/') ||
+                      Uri.tryParse(product.images.first)?.host ==
+                          'images.unsplash.com'
+                  ? BoxFit.cover
+                  : BoxFit.contain,
+              cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
+                  .ceil()
+                  .clamp(1, 1024)
+                  .toInt(),
+              excludeFromSemantics: true,
+              frameBuilder: (context, child, frame, synchronous) =>
+                  frame == null
+                  ? ColoredBox(
+                      color: Theme.of(context).colorScheme.secondary,
+                      child: const Center(child: Icon(Icons.image_outlined)),
+                    )
+                  : child,
+              errorBuilder: (context, error, stackTrace) => ColoredBox(
+                color: Theme.of(context).colorScheme.secondary,
+                child: const Center(
+                  child: Icon(
+                    Icons.image_not_supported_outlined,
+                    semanticLabel: 'Foto belum dapat dimuat',
+                  ),
                 ),
               ),
             ),
@@ -54,23 +72,20 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.read<GlobalState?>();
+    final wishlisted = context.select<GlobalState?, bool>(
+      (state) => state?.isWishlisted(product.id) ?? false,
+    );
     final available = product.isAvailable;
-    final lowStock = available && product.stock <= 2;
     final statusColor = !available
         ? const Color(0xFFB42318)
-        : lowStock
-        ? const Color(0xFFB54708)
-        : const Color(0xFF067647);
+        : CampnesiaColors.muted;
     final statusBg = !available
         ? const Color(0xFFFEF3F2)
-        : lowStock
-        ? const Color(0xFFFFFAEB)
-        : const Color(0xFFECFDF3);
+        : CampnesiaColors.background;
     final statusLabel = !available
-        ? 'Stok habis'
-        : lowStock
-        ? 'Sisa ${product.stock} unit'
-        : 'Tersedia (${product.stock} unit)';
+        ? 'Stok total: 0 unit'
+        : 'Stok total: ${product.stock} unit';
 
     return SizedBox(
       width: width,
@@ -89,7 +104,41 @@ class ProductCard extends StatelessWidget {
                   padding: EdgeInsets.all(context.layout.space(2)),
                   child: AspectRatio(
                     aspectRatio: aspectRetio,
-                    child: _photo(context),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _photo(context),
+                        if (state != null)
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: IconButton.filledTonal(
+                              style: IconButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                padding: const EdgeInsets.all(6),
+                                iconSize: 20,
+                                backgroundColor: Colors.transparent,
+                              ),
+                              tooltip: wishlisted
+                                  ? 'Hapus dari Wishlist'
+                                  : 'Simpan ke Wishlist',
+                              onPressed: () => state.toggleWishlist(product),
+                              icon: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  wishlisted
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 Padding(
@@ -102,12 +151,20 @@ class ProductCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (product.isRecommended || product.totalRented > 0) ...[
+                      if (badgeLabel != null ||
+                          product.isRecommended ||
+                          product.totalRented > 0) ...[
                         Wrap(
                           spacing: 6,
                           runSpacing: 4,
                           children: [
-                            if (product.isRecommended)
+                            if (badgeLabel != null)
+                              _MiniTag(
+                                label: badgeLabel!,
+                                color: CampnesiaColors.primary,
+                                background: CampnesiaColors.background,
+                              )
+                            else if (product.isRecommended)
                               _MiniTag(
                                 label: 'Rekomendasi',
                                 color: CampnesiaColors.primary,
@@ -115,7 +172,9 @@ class ProductCard extends StatelessWidget {
                                   alpha: 0.12,
                                 ),
                               ),
-                            if (product.totalRented > 0)
+                            if (badgeLabel == null &&
+                                !product.isRecommended &&
+                                product.totalRented > 0)
                               _MiniTag(
                                 label: 'Disewa ${product.totalRented}x',
                                 color: CampnesiaColors.text,
@@ -125,11 +184,24 @@ class ProductCard extends StatelessWidget {
                         ),
                         SizedBox(height: context.layout.space(1)),
                       ],
-                      Text(
-                        product.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall,
+                      SizedBox(
+                        height:
+                            MediaQuery.textScalerOf(context).scale(
+                              Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.fontSize ??
+                                  14,
+                            ) *
+                            (Theme.of(context).textTheme.titleSmall?.height ??
+                                1.4) *
+                            2,
+                        child: Text(
+                          product.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                       ),
                       SizedBox(height: context.layout.space(1)),
                       Wrap(
@@ -137,18 +209,16 @@ class ProductCard extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           PriceText(
-                            rupiah(product.price),
+                            '${rupiah(product.price)}/hari',
                             style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                          Text(
-                            '/ hari',
-                            style: Theme.of(context).textTheme.labelMedium,
                           ),
                         ],
                       ),
                       SizedBox(height: context.layout.space(1)),
                       Text(
                         product.category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       SizedBox(height: context.layout.space(1)),

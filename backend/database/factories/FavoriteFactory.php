@@ -20,7 +20,7 @@ class FavoriteFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory()->state(['role' => 'staff']),
+            'user_id' => User::factory()->state(['role' => 'admin']),
             'product_id' => Product::factory(),
         ];
     }

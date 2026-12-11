@@ -61,7 +61,7 @@ class WorkspaceTest extends TestCase
         Livewire::test(Pricing::class)->call('toggleFavorite', $product->id)->assertSee($product->name);
         $this->assertDatabaseHas('favorites', ['user_id' => $owner->id, 'product_id' => $product->id]);
         Livewire::test(Favorites::class)->assertSee($product->name);
-        $this->signIn('staff');
+        $this->signIn('admin');
         Livewire::test(Favorites::class)->assertDontSee($product->name);
         $this->actingAs($owner);
         Livewire::test(ManageProducts::class)->callTableAction('favorite', $product);
@@ -79,7 +79,7 @@ class WorkspaceTest extends TestCase
             ->call('openForm', $task->id)->set('form.title', 'Periksa tenda')->call('saveForm')->assertHasNoErrors();
         $this->assertTrue($task->fresh()->is_completed);
         $this->assertTrue($task->fresh()->is_starred);
-        $this->signIn('staff');
+        $this->signIn('admin');
         Livewire::test(Todo::class)->assertDontSee('Periksa tenda')->call('openForm', $task->id)->assertNotFound();
         Livewire::test(Todo::class)->call('toggleTask', $task->id, 'is_completed')->assertNotFound();
         Livewire::test(Todo::class)->call('deleteRecord', $task->id)->assertNotFound();
@@ -90,7 +90,7 @@ class WorkspaceTest extends TestCase
 
     public function test_contact_crud_and_pagination_search(): void
     {
-        $this->signIn('staff');
+        $this->signIn('admin');
         Livewire::test(Contacts::class)->call('openForm')->set('form', ['name' => 'Pemasok pengujian', 'email' => 'invalid'])->call('saveForm')->assertHasErrors(['form.email' => 'email'])
             ->set('form.email', 'supplier@example.test')->call('saveForm')->assertHasNoErrors();
         $contact = Contact::query()->firstOrFail();
@@ -114,7 +114,7 @@ class WorkspaceTest extends TestCase
     public function test_internal_messages_create_both_mailboxes_and_reject_customer_recipient(): void
     {
         $sender = $this->signIn();
-        $recipient = User::factory()->create(['role' => 'staff']);
+        $recipient = User::factory()->create(['role' => 'admin']);
         $customer = User::factory()->create(['role' => 'customer']);
         Livewire::test(Inbox::class)->call('openForm')->set('form', ['recipient_id' => $customer->id, 'subject' => 'Persiapan alat', 'body' => '<script>pesan literal</script>'])
             ->call('saveForm')->assertHasErrors(['form.recipient_id' => 'exists'])
@@ -129,7 +129,7 @@ class WorkspaceTest extends TestCase
         $this->assertTrue($entry->fresh()->is_starred);
         $this->assertNotNull($entry->fresh()->archived_at);
         $this->assertNull(MailboxEntry::query()->where('user_id', $sender->id)->first()->archived_at);
-        $this->signIn('staff');
+        $this->signIn('admin');
         Livewire::test(Inbox::class)->assertDontSee($message->subject)->call('openMessage', $entry->id)->assertNotFound();
         Livewire::test(Inbox::class)->call('updateMessage', $entry->id, 'unread')->assertNotFound();
     }
@@ -149,7 +149,7 @@ class WorkspaceTest extends TestCase
 
     public function test_settings_are_admin_only_and_invoice_uses_snapshot_not_current_price(): void
     {
-        $admin = $this->signIn();
+        $this->signIn();
         BusinessSetting::factory()->create(['id' => 5, 'name' => 'Baris lain untuk pengujian nomor otomatis']);
         Livewire::test(Settings::class)->set('form', ['name' => 'CAMPNESIA pengujian', 'invoice_footer' => 'Kembalikan alat tepat waktu.'])->call('saveForm')->assertHasNoErrors();
         $this->assertSame('CAMPNESIA pengujian', BusinessSetting::query()->findOrFail(1)->name);
@@ -159,10 +159,10 @@ class WorkspaceTest extends TestCase
         $order = Order::factory()->create(['total_price' => 150000]);
         OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $product->id, 'product_name' => 'Nama snapshot pengujian', 'price' => 50000, 'quantity' => 1, 'rental_days' => 3, 'subtotal' => 150000]);
         Livewire::test(Invoices::class)->call('selectInvoice', $order->id)->assertSee('CAMPNESIA pengujian')->assertSee('Nama snapshot pengujian')->assertSee('150.000')->assertSee('50.000')->assertSee('bukan bukti pembayaran');
-        $this->signIn('staff');
+        $this->signIn('customer');
         $this->get(Settings::getUrl())->assertForbidden();
         Livewire::test(Settings::class)->assertForbidden();
-        Livewire::test(Team::class)->assertSee($admin->name)->assertDontSee('Kelola anggota tim');
+        Livewire::test(Team::class)->assertForbidden();
     }
 
     public function test_logout_invalidates_authenticated_session(): void

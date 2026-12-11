@@ -48,10 +48,10 @@ class _RentalPackagesState extends State<RentalPackages> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
-  Icons.terrain_rounded,
-  color: _primary,
-  size: 25,
-),
+                Icons.terrain_rounded,
+                color: _primary,
+                size: 25,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -325,23 +325,20 @@ class _RentalPackageCard extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // Deskripsi paket
-                SizedBox(
-                  height: 40,
-                  child: Text(
-                    package.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 12,
-                      height: 1.6,
-                    ),
+                Text(
+                  package.name.toLowerCase().contains('pemula')
+                      ? 'Perlengkapan dasar untuk camping pertama.'
+                      : package.description,
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: 12,
+                    height: 1.6,
                   ),
                 ),
 
                 const SizedBox(height: 14),
 
-                const Divider(height: 1, color: Color(0xFFE8ECE9)),
+                const SizedBox(height: 1),
 
                 const SizedBox(height: 14),
 
@@ -367,7 +364,7 @@ class _RentalPackageCard extends StatelessWidget {
                       ),
                     ),
                     const Text(
-                      ' / hari',
+                      '/hari',
                       style: TextStyle(color: _muted, fontSize: 12),
                     ),
                   ],

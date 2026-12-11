@@ -80,7 +80,7 @@ class _SearchFieldState extends State<SearchField> {
       decoration: InputDecoration(
         isDense: true,
         constraints: const BoxConstraints(minHeight: 48),
-        hintText: 'Cari destinasi, perlengkapan, atau panduan camping...',
+        hintText: 'Cari perlengkapan camping…',
         hintStyle: Theme.of(context).textTheme.bodySmall,
 
         prefixIcon: IconButton(

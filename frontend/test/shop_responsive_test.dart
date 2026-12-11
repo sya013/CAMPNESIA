@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'support/app_fonts.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_app/auth/demo/demo_account.dart';
@@ -8,7 +10,10 @@ import 'package:shop_app/helper/global_state.dart';
 import 'package:shop_app/models/order.dart';
 import 'package:shop_app/models/product.dart';
 import 'package:shop_app/screens/profile/profile_screen.dart';
+import 'package:shop_app/screens/init_screen.dart';
 import 'package:shop_app/screens/home/components/home_header.dart';
+import 'package:shop_app/screens/home/home_screen.dart';
+import 'package:shop_app/screens/home/components/categories.dart';
 import 'package:shop_app/screens/home/components/search_field.dart';
 import 'package:shop_app/screens/home/components/search_results.dart';
 import 'package:shop_app/screens/cart/cart_screen.dart';
@@ -18,81 +23,137 @@ import 'widget_test.dart' show pumpApp, tapVisible;
 
 void main() {
   testWidgets(
-      'Wide browser keeps the reference phone layout and featured cards open details',
-      (tester) async {
-    final auth = await testAuth();
-    await auth.signIn(DemoAccount.email, DemoAccount.password);
-    addTearDown(auth.dispose);
-    await pumpApp(tester, auth: auth, size: const Size(1440, 900));
-    final profile =
-        tester.element(find.byType(ProfileScreen, skipOffstage: false));
-    expect(MediaQuery.sizeOf(profile).width, 430);
-    await tapVisible(tester, find.byType(ProductCard).first);
-    expect(find.text('Periode sewa'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+    'Wide browser keeps the reference phone layout and featured cards open details',
+    (tester) async {
+      final auth = await testAuth();
+      await auth.signIn(DemoAccount.email, DemoAccount.password);
+      addTearDown(auth.dispose);
+      await pumpApp(tester, auth: auth, size: const Size(1440, 900));
+      final home = tester.element(find.byType(HomeScreen));
+      expect(MediaQuery.sizeOf(home).width, 430);
+      expect(find.byType(ProfileScreen, skipOffstage: false), findsNothing);
+      await tapVisible(tester, find.byType(ProductCard).first);
+      expect(find.text('Periode sewa'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   setUpAll(() async {
     await loadAppFonts();
   });
 
-  testWidgets('Home search stays compact, filters inline and keeps catalog query separate',
-      (tester) async {
-    final auth = await testAuth();
-    await auth.signIn(DemoAccount.email, DemoAccount.password);
-    addTearDown(auth.dispose);
-    await pumpApp(tester, auth: auth, size: const Size(320, 568));
-    final field = find.descendant(
-        of: find.byType(HomeHeader), matching: find.byType(TextField));
-    expect(tester.widget<TextField>(field).decoration!.hintText,
-        'Cari destinasi, perlengkapan, atau panduan camping...');
-    expect(tester.getSize(field).height, inInclusiveRange(48, 52));
-    final state = tester.element(field).read<GlobalState>();
-    await tester.enterText(field, 'Carrier');
-    await tester.pumpAndSettle();
-    expect(state.searchQuery, isEmpty);
-    expect(tester.widget<SearchResults>(find.byType(SearchResults)).query, 'Carrier');
-    final results = tester.widgetList<ProductCard>(find.descendant(
-        of: find.byType(SearchResults), matching: find.byType(ProductCard)));
-    expect(results, isNotEmpty);
-    expect(results, everyElement(isA<ProductCard>().having(
-        (card) => card.product.title.toLowerCase(), 'title', contains('carrier'))));
-    expect(tester.getSize(field).height, inInclusiveRange(48, 52));
-    await tapVisible(tester, find.byTooltip('Hapus pencarian'));
-    expect(state.searchQuery, isEmpty);
-    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
-    expect(find.byType(SearchResults), findsNothing);
-    state.setSearchQuery('Tenda');
-    await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
-    await tester.enterText(field, 'Tenda');
-    await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(field).controller!.text, 'Tenda');
-    await tester.tap(field);
-    await tester.testTextInput.receiveAction(TextInputAction.search);
-    await tester.pumpAndSettle();
-    expect(tester.widget<SearchResults>(find.byType(SearchResults)).query, 'Tenda');
-    expect(find.text('Katalog peralatan'), findsNothing);
-    await tapVisible(tester, find.byTooltip('Katalog'));
-    expect(find.text('Katalog peralatan'), findsOneWidget);
-    final catalogField = find.descendant(
-        of: find.byType(SearchField), matching: find.byType(TextField));
-    expect(tester.widget<TextField>(catalogField).controller!.text, 'Tenda');
-    expect(
-        tester.widgetList<ProductCard>(find.byType(ProductCard)),
-        everyElement(isA<ProductCard>().having(
+  testWidgets(
+    'Home search stays compact without filter rows and keeps catalog filters separate',
+    (tester) async {
+      final auth = await testAuth();
+      await auth.signIn(DemoAccount.email, DemoAccount.password);
+      addTearDown(auth.dispose);
+      await pumpApp(tester, auth: auth, size: const Size(320, 568));
+      final field = find.descendant(
+        of: find.byType(HomeHeader),
+        matching: find.byType(TextField),
+      );
+      expect(
+        tester.widget<TextField>(field).decoration!.hintText,
+        'Cari perlengkapan camping…',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(HomeScreen),
+          matching: find.byType(Categories),
+        ),
+        findsNothing,
+      );
+      for (final label in ['Semua', 'Destinasi', 'Perlengkapan', 'Artikel']) {
+        expect(
+          find.descendant(
+            of: find.byType(HomeScreen),
+            matching: find.widgetWithText(ChoiceChip, label),
+          ),
+          findsNothing,
+        );
+      }
+      expect(tester.getSize(field).height, inInclusiveRange(48, 52));
+      final state = tester.element(field).read<GlobalState>();
+      await tester.enterText(field, 'Carrier');
+      await tester.pumpAndSettle();
+      expect(state.searchQuery, isEmpty);
+      expect(
+        tester.widget<SearchResults>(find.byType(SearchResults)).query,
+        'Carrier',
+      );
+      final results = tester.widgetList<ProductCard>(
+        find.descendant(
+          of: find.byType(SearchResults),
+          matching: find.byType(ProductCard),
+        ),
+      );
+      expect(results, isNotEmpty);
+      expect(
+        results,
+        everyElement(
+          isA<ProductCard>().having(
             (card) => card.product.title.toLowerCase(),
             'title',
-            contains('tenda'))));
-    await tapVisible(tester, find.byTooltip('Beranda'));
-    await tapVisible(tester, find.byTooltip('Keranjang sewa'));
-    expect(find.byType(CartScreen), findsOneWidget);
-    await tapVisible(tester, find.byType(BackButton));
-    await tester.pumpAndSettle();
-    await tapVisible(tester, find.byTooltip('Profil saya'));
-    expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+            contains('carrier'),
+          ),
+        ),
+      );
+      expect(tester.getSize(field).height, inInclusiveRange(48, 52));
+      await tapVisible(tester, find.byTooltip('Hapus pencarian'));
+      expect(state.searchQuery, isEmpty);
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+      expect(find.byType(SearchResults), findsNothing);
+      state.setSearchQuery('Tenda');
+      state.setSelectedCategory('Tenda');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+      expect(find.text('Produk paling banyak disewa'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<ProductCard>(find.byType(ProductCard))
+            .any((card) => card.product.category != 'Tenda'),
+        isTrue,
+      );
+      state.setSelectedCategory('Semua');
+      await tester.enterText(field, 'Tenda');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(field).controller!.text, 'Tenda');
+      await tester.tap(field);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<SearchResults>(find.byType(SearchResults)).query,
+        'Tenda',
+      );
+      expect(find.text('Katalog peralatan'), findsNothing);
+      await tapVisible(tester, find.byTooltip('Katalog'));
+      expect(find.text('Katalog peralatan'), findsOneWidget);
+      final catalogField = find.descendant(
+        of: find.byType(SearchField),
+        matching: find.byType(TextField),
+      );
+      expect(tester.widget<TextField>(catalogField).controller!.text, 'Tenda');
+      expect(
+        tester.widgetList<ProductCard>(find.byType(ProductCard)),
+        everyElement(
+          isA<ProductCard>().having(
+            (card) => card.product.title.toLowerCase(),
+            'title',
+            contains('tenda'),
+          ),
+        ),
+      );
+      await tapVisible(tester, find.byTooltip('Beranda'));
+      await tapVisible(tester, find.byTooltip('Keranjang sewa'));
+      expect(find.byType(CartScreen), findsOneWidget);
+      await tapVisible(tester, find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byTooltip('Profil saya'));
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final size in [
     const Size(320, 568),
@@ -102,8 +163,9 @@ void main() {
     const Size(1440, 900),
     const Size(1920, 1080),
   ]) {
-    testWidgets('Shop pages fit $size and use real catalog/order tabs',
-        (tester) async {
+    testWidgets('Shop pages fit $size and use real catalog/order tabs', (
+      tester,
+    ) async {
       final auth = await testAuth();
       await auth.signIn(DemoAccount.email, DemoAccount.password);
       addTearDown(auth.dispose);
@@ -116,8 +178,9 @@ void main() {
       await tapVisible(tester, find.byTooltip('Filter peralatan'));
       await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Tenda'));
       await tapVisible(tester, find.text('Tampilkan alat'));
-      final cards =
-          tester.widgetList<ProductCard>(find.byType(ProductCard)).toList();
+      final cards = tester
+          .widgetList<ProductCard>(find.byType(ProductCard))
+          .toList();
       expect(cards.length, 1);
       expect(cards.single.product.category, 'Tenda');
       await tapVisible(tester, find.byTooltip('Pesanan'));
@@ -132,8 +195,9 @@ void main() {
     });
   }
 
-  testWidgets('Catalog search, reset and sorting are functional',
-      (tester) async {
+  testWidgets('Catalog search, reset and sorting are functional', (
+    tester,
+  ) async {
     final auth = await testAuth();
     await auth.signIn(DemoAccount.email, DemoAccount.password);
     addTearDown(auth.dispose);
@@ -143,35 +207,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Belum ada peralatan yang sesuai'), findsOneWidget);
     await tapVisible(tester, find.text('Hapus filter'));
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        isEmpty);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
     await tapVisible(tester, find.byTooltip('Filter peralatan'));
     await tapVisible(tester, find.byType(DropdownButton<String>));
     await tapVisible(tester, find.text('Harga terendah').last);
     await tapVisible(tester, find.text('Tampilkan alat'));
     expect(
-        tester
-            .widgetList<ProductCard>(find.byType(ProductCard))
-            .first
-            .product
-            .price,
-        25000);
+      tester
+          .widgetList<ProductCard>(find.byType(ProductCard))
+          .first
+          .product
+          .price,
+      25000,
+    );
     await tester.enterText(find.byType(TextField), 'Carrier');
     await tester.pumpAndSettle();
     expect(find.byType(ProductCard), findsOneWidget);
     expect(find.text('Rp45.000'), findsOneWidget);
   });
 
-  testWidgets('Orders show exact status, scoped data and working details',
-      (tester) async {
+  testWidgets('Orders show exact status, scoped data and working details', (
+    tester,
+  ) async {
     final auth = await testAuth();
     await auth.signIn(DemoAccount.email, DemoAccount.password);
     addTearDown(auth.dispose);
     await pumpApp(tester, auth: auth);
-    final state = tester
-        .element(find.byType(ProfileScreen, skipOffstage: false))
-        .read<GlobalState>();
-    state.addOrder(Order(
+    final state = tester.element(find.byType(InitScreen)).read<GlobalState>();
+    state.addOrder(
+      Order(
         id: 'TEST-ORDER-001',
         userId: 1,
         items: [OrderItem.fromProduct(demoProducts.first)],
@@ -180,8 +247,11 @@ void main() {
         totalRent: 150000,
         dpAmount: 75000,
         status: OrderStatus.pending,
-        createdAt: DateTime(2026, 11, 4)));
-    state.addOrder(Order(
+        createdAt: DateTime(2026, 11, 4),
+      ),
+    );
+    state.addOrder(
+      Order(
         id: 'PRIVATE-OTHER-USER',
         userId: 999,
         items: const [],
@@ -189,7 +259,9 @@ void main() {
         returnDate: DateTime(2026, 11, 12),
         totalRent: 1,
         dpAmount: 1,
-        createdAt: DateTime(2026, 11, 4)));
+        createdAt: DateTime(2026, 11, 4),
+      ),
+    );
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byTooltip('Pesanan'));
     expect(find.text(OrderStatus.pending), findsOneWidget);
@@ -203,8 +275,9 @@ void main() {
     expect(find.text('Rincian pesanan'), findsNothing);
   });
 
-  testWidgets('Small viewport and large text keep shop controls reachable',
-      (tester) async {
+  testWidgets('Small viewport and large text keep shop controls reachable', (
+    tester,
+  ) async {
     final auth = await testAuth();
     await auth.signIn(DemoAccount.email, DemoAccount.password);
     addTearDown(auth.dispose);
@@ -219,27 +292,32 @@ void main() {
   });
 
   for (final scale in [1.0, 2.0]) {
-    testWidgets('Long order number and status fit 320px at text scale $scale',
-        (tester) async {
+    testWidgets('Long order number and status fit 320px at text scale $scale', (
+      tester,
+    ) async {
       final auth = await testAuth();
       await auth.signIn(DemoAccount.email, DemoAccount.password);
       addTearDown(auth.dispose);
-      await pumpApp(tester,
-          auth: auth, size: const Size(320, 568), textScale: scale);
-      final state = tester
-          .element(find.byType(ProfileScreen, skipOffstage: false))
-          .read<GlobalState>();
-      state.addOrder(Order(
-        id: 'CMP-20261111-ABCDE',
-        userId: 1,
-        items: [OrderItem.fromProduct(demoProducts.first)],
-        pickupAt: DateTime(2026, 12, 1),
-        returnDate: DateTime(2026, 12, 3),
-        totalRent: 225000,
-        dpAmount: 0,
-        status: OrderStatus.pending,
-        createdAt: DateTime(2026, 11, 11),
-      ));
+      await pumpApp(
+        tester,
+        auth: auth,
+        size: const Size(320, 568),
+        textScale: scale,
+      );
+      final state = tester.element(find.byType(InitScreen)).read<GlobalState>();
+      state.addOrder(
+        Order(
+          id: 'CMP-20261111-ABCDE',
+          userId: 1,
+          items: [OrderItem.fromProduct(demoProducts.first)],
+          pickupAt: DateTime(2026, 12, 1),
+          returnDate: DateTime(2026, 12, 3),
+          totalRent: 225000,
+          dpAmount: 0,
+          status: OrderStatus.pending,
+          createdAt: DateTime(2026, 11, 11),
+        ),
+      );
       await tester.pumpAndSettle();
       await tapVisible(tester, find.byTooltip('Pesanan'));
       expect(find.text('CMP-20261111-ABCDE'), findsOneWidget);

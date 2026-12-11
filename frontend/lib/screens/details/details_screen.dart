@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../auth/auth_repository.dart';
 import '../../components/cart_button.dart';
 import '../../components/data_state.dart';
@@ -11,7 +12,7 @@ import '../../helper/global_state.dart';
 import '../../models/cart.dart';
 import '../../models/product.dart';
 import '../../models/product_availability.dart';
-import '../cart/cart_screen.dart';
+import '../cart/direct_checkout_screen.dart';
 import 'components/product_description.dart';
 import 'components/product_images.dart';
 import 'components/rental_quantity_selector.dart';
@@ -35,8 +36,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
   bool get _valid =>
       !_busy && _error == null && (_availability?.minimum ?? 0) > 0;
 
-  Future<void> _selectDate(bool start, Product product,
-      {bool refresh = false}) async {
+  Future<void> _selectDate(
+    bool start,
+    Product product, {
+    bool refresh = false,
+  }) async {
     if (_busy || (!start && _startDate == null)) return;
     final today = Cart.dateOnly(DateTime.now());
     final last = DateTime(today.year + 1, today.month, today.day);
@@ -49,9 +53,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
         _availability = null;
       });
       try {
-        final days = await context
-            .read<GlobalState>()
-            .unavailableDates(product.id, today, last);
+        final days = await context.read<GlobalState>().unavailableDates(
+          product.id,
+          today,
+          last,
+        );
         if (!mounted || request != _request) return;
         setState(() {
           _fullDays = days;
@@ -122,9 +128,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
       _availability = null;
     });
     try {
-      final result = await context
-          .read<GlobalState>()
-          .availability(product.id, start, end);
+      final result = await context.read<GlobalState>().availability(
+        product.id,
+        start,
+        end,
+      );
       if (!mounted || request != _request) return;
       setState(() {
         for (final day in result.days.entries) {
@@ -135,8 +143,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
           }
         }
         if (result.minimum == 0) {
-          final full =
-              result.days.entries.firstWhere((day) => day.value == 0).key;
+          final full = result.days.entries
+              .firstWhere((day) => day.value == 0)
+              .key;
           _error =
               'Rentang ${dateRange(start, end)} melewati tanggal penuh pada ${shortDate(full)}. Pilih tanggal lain.';
           _retry = () => _checkAvailability(product);
@@ -162,11 +171,19 @@ class _DetailsScreenState extends State<DetailsScreen> {
     if (!_valid) return;
     try {
       context.read<GlobalState>().addToCart(
-          product: product,
-          quantity: _quantity,
-          startDate: _startDate!,
-          endDate: _endDate!);
-      Navigator.pushNamed(context, CartScreen.routeName);
+        product: product,
+        quantity: _quantity,
+        startDate: _startDate!,
+        endDate: _endDate!,
+      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 2),
+            content: Text('Produk ditambahkan ke keranjang.'),
+          ),
+        );
     } on ArgumentError catch (error) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(error.message.toString())));
@@ -176,106 +193,169 @@ class _DetailsScreenState extends State<DetailsScreen> {
     }
   }
 
+  void _orderNow(Product product) {
+    if (!_valid) return;
+    final item = Cart(
+      product: product,
+      numOfItem: _quantity,
+      startDate: _startDate!,
+      endDate: _endDate!,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => DirectCheckoutScreen(item: item)),
+    );
+  }
+
+  Widget _dateButton(bool start, Product product) {
+    final date = start ? _startDate : _endDate;
+    return OutlinedButton(
+      key: Key(start ? 'start-date' : 'end-date'),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 72),
+        padding: const EdgeInsets.all(12),
+      ),
+      onPressed: _busy || (!start && _startDate == null)
+          ? null
+          : () => _selectDate(start, product),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(start ? 'Ambil' : 'Kembali'),
+          const SizedBox(height: 4),
+          Text(
+            date == null ? 'Pilih tanggal' : shortDate(date),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)?.settings.arguments;
     if (args is! ProductDetailsArguments) {
       return const ShopPage(
-          title: 'Detail peralatan',
-          description: '',
-          child: AppEmptyState(
-              icon: Icons.search,
-              title: 'Pilih alat dari katalog',
-              description: 'Buka katalog untuk melihat detail peralatan.'));
+        title: 'Detail peralatan',
+        description: '',
+        child: AppEmptyState(
+          icon: Icons.search,
+          title: 'Pilih alat dari katalog',
+          description: 'Buka katalog untuk melihat detail peralatan.',
+        ),
+      );
     }
     final product = args.product;
     final days = _valid ? Cart.durationDays(_startDate!, _endDate!) : null;
-    final form =
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ProductDescription(product: product),
-      Divider(height: context.layout.space(8)),
-      Text('Periode sewa', style: Theme.of(context).textTheme.titleLarge),
-      SizedBox(height: context.layout.space(3)),
-      OutlinedButton.icon(
-          key: const Key('start-date'),
-          onPressed: _busy ? null : () => _selectDate(true, product),
-          icon: const Icon(Icons.calendar_today_outlined),
-          label: Text(_startDate == null
-              ? 'Ambil'
-              : 'Ambil: ${shortDate(_startDate!)}')),
-      SizedBox(height: context.layout.space(2)),
-      OutlinedButton.icon(
-          key: const Key('end-date'),
-          onPressed: _busy || _startDate == null
-              ? null
-              : () => _selectDate(false, product),
-          icon: const Icon(Icons.event_outlined),
-          label: Text(_endDate == null
-              ? 'Kembali'
-              : 'Kembali: ${shortDate(_endDate!)}')),
-      if (_startDate == null)
-        Text('Pilih tanggal Ambil terlebih dahulu.',
-            style: Theme.of(context).textTheme.bodySmall),
-      if (_busy) const AppLoadingState(label: 'Memeriksa ketersediaan…'),
-      if (_calendarEmpty)
-        AppEmptyState(
+    final form = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProductDescription(product: product, showStock: !_valid),
+        SizedBox(height: context.layout.space(8)),
+        Text('Periode sewa', style: Theme.of(context).textTheme.titleLarge),
+        SizedBox(height: context.layout.space(3)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _dateButton(true, product)),
+            SizedBox(width: context.layout.space(3)),
+            Expanded(child: _dateButton(false, product)),
+          ],
+        ),
+        if (_busy) const AppLoadingState(label: 'Memeriksa ketersediaan…'),
+        if (_calendarEmpty)
+          AppEmptyState(
             icon: Icons.event_busy_outlined,
             title: 'Belum ada tanggal tersedia',
             description:
                 'Peralatan ini penuh dalam periode yang dapat dipilih.',
             actionLabel: 'Coba lagi',
-            onAction: () => _selectDate(true, product, refresh: true)),
-      if (_error != null) AppErrorState(message: _error!, onRetry: _retry!),
-      SizedBox(height: context.layout.space(4)),
-      if (_valid)
-        Semantics(
+            onAction: () => _selectDate(true, product, refresh: true),
+          ),
+        if (_error != null) AppErrorState(message: _error!, onRetry: _retry!),
+        SizedBox(height: context.layout.space(4)),
+        if (_valid)
+          Semantics(
             liveRegion: true,
             child: Text(
-                'Tersedia ${_availability!.minimum} unit pada tanggal ini',
-                key: const Key('available-quantity'),
-                style: Theme.of(context).textTheme.bodyMedium)),
-      RentalQuantitySelector(
+              'Tersedia ${_availability!.minimum} unit pada tanggal ini',
+              key: const Key('available-quantity'),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+        RentalQuantitySelector(
           quantity: _quantity,
           maxQuantity: _availability?.minimum ?? 0,
           enabled: _valid,
-          disabledReason: 'Pilih periode yang tersedia terlebih dahulu.',
           limitLabel: 'Jumlah sudah mencapai ketersediaan pada tanggal ini.',
-          onChanged: (quantity) => setState(() => _quantity = quantity)),
-      if (days != null) ...[
-        Divider(height: context.layout.space(8)),
-        PriceText(
-            '$_quantity unit × $days hari × ${rupiah(product.price.round())}',
-            key: const Key('rental-formula')),
-        PriceText(
-            'Estimasi ${rupiah(product.price.round() * _quantity * days)}',
-            key: const Key('detail-estimate'),
-            style: Theme.of(context).textTheme.titleLarge),
-      ],
-      SizedBox(height: context.layout.space(5)),
-      FilledButton.icon(
+          onChanged: (quantity) => setState(() => _quantity = quantity),
+        ),
+        if (days != null) ...[
+          SizedBox(height: context.layout.space(5)),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: context.layout.controlRadius,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PriceText(
+                  '$_quantity unit × $days hari × ${rupiah(product.price.round())}',
+                  key: const Key('rental-formula'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    const Text('Estimasi'),
+                    PriceText(
+                      rupiah(product.price.round() * _quantity * days),
+                      key: const Key('detail-estimate'),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+        SizedBox(height: context.layout.space(5)),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            disabledForegroundColor: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: .38),
+          ),
           onPressed: _valid ? () => _add(product) : null,
           icon: const Icon(Icons.add_shopping_cart),
-          label: const Text('Tambah ke keranjang')),
-      if (!_valid)
-        Text(
-            _busy
-                ? 'Tunggu pemeriksaan ketersediaan selesai.'
-                : _error != null
-                    ? 'Pilih periode lain atau coba lagi.'
-                    : 'Pilih tanggal dulu',
-            style: Theme.of(context).textTheme.bodySmall),
-      TextButton(
-          onPressed: () => Navigator.pushNamed(context, CartScreen.routeName),
-          child: const Text('Lihat keranjang')),
-    ]);
+          label: const Text('Masukkan Keranjang'),
+        ),
+        SizedBox(height: context.layout.space(2)),
+        FilledButton.icon(
+          onPressed: _valid ? () => _orderNow(product) : null,
+          icon: const Icon(Icons.shopping_bag_outlined),
+          label: const Text('Pesan Langsung'),
+        ),
+      ],
+    );
     return ShopPage(
-        title: 'Detail peralatan',
-        actions: const [CartButton()],
-        maxWidth: 1040,
-        description: '',
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [ProductImages(product: product), form]));
+      title: 'Detail peralatan',
+      actions: const [CartButton()],
+      maxWidth: 1040,
+      description: '',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProductImages(product: product),
+          form,
+        ],
+      ),
+    );
   }
 }
 

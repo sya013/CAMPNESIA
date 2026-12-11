@@ -82,15 +82,15 @@ void main() {
       navigator.currentState!.pushNamed(DetailsScreen.routeName,
           arguments: ProductDetailsArguments(product: fixture));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Tambah ke keranjang'));
+      await tester.ensureVisible(find.text('Masukkan Keranjang'));
       expect(
-          Theme.of(tester.element(find.text('Tambah ke keranjang')))
+          Theme.of(tester.element(find.text('Masukkan Keranjang')))
               .textTheme
               .bodyMedium!
               .fontFamily,
           'Raleway');
       expect(
-          Theme.of(tester.element(find.text('Tambah ke keranjang')))
+          Theme.of(tester.element(find.text('Masukkan Keranjang')))
               .textTheme
               .headlineMedium!
               .fontFamily,

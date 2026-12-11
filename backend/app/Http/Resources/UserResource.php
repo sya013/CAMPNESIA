@@ -9,6 +9,6 @@ class UserResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return ['id' => $this->id, 'name' => $this->name, 'email' => $this->email, 'phone' => $this->phone, 'address' => $this->address, 'role' => $this->role];
+        return ['id' => $this->id, 'name' => $this->name, 'email' => $this->email, 'phone' => $this->phone, 'address' => $this->address, 'role' => $this->role, 'avatar_url' => $this->avatar_path ? '/storage/'.$this->avatar_path : null];
     }
 }

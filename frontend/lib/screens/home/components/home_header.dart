@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../constants.dart';
 import '../../../helper/global_state.dart';
 import '../../../components/cart_button.dart';
+import '../../../components/payment_notifications.dart';
 import '../../profile/profile_screen.dart';
 import '../../profile/components/profile_pic.dart';
 import 'search_field.dart';
@@ -17,6 +18,13 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fullName = context.watch<GlobalState>().userName.trim();
+    final firstName = fullName.split(RegExp(r'\s+')).first;
+    final greetingName =
+        firstName.isEmpty ||
+            firstName.toLowerCase().startsWith('demo') ||
+            RegExp(r'[@_\d]').hasMatch(firstName)
+        ? 'Camper'
+        : firstName;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +51,7 @@ class HomeHeader extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'CAMPNESIA',
+                            'Campnesia',
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
                                   fontFamily: CampnesiaTypography.heading,
@@ -60,47 +68,8 @@ class HomeHeader extends StatelessWidget {
 
             SizedBox(width: context.layout.space(2)),
 
-            IconButton(
-              tooltip: 'Notifikasi',
-              icon: const Icon(Icons.notifications_none_rounded),
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  showDragHandle: true,
-                  builder: (context) => Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Notifikasi',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 24),
-                        const Icon(
-                          Icons.notifications_none_rounded,
-                          size: 56,
-                          color: CampnesiaColors.primary,
-                        ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'Notifikasi belum tersedia',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Belum ada informasi terbaru untuk saat ini',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
-                  ),
-                );
-              },
+            PaymentNotificationButton(
+              key: ValueKey(context.watch<GlobalState>().userId),
             ),
 
             SizedBox(width: context.layout.space(2)),
@@ -121,7 +90,7 @@ class HomeHeader extends StatelessWidget {
         SizedBox(height: context.layout.space(4)),
 
         Text(
-          'Halo, ${fullName.isEmpty ? "Camper" : fullName}! 👋',
+          'Halo, $greetingName!',
           style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),

@@ -34,7 +34,7 @@ class FlutterCatalogSeeder extends Seeder
             ],
             [
                 'name' => 'Sleeping Bag',
-                'category' => 'Perlengkapan Tidur',
+                'category' => 'Alat Pendukung',
                 'price_per_day' => 25000,
                 'stock' => 15,
                 'description' => 'Kantong tidur hangat dan ringan untuk berkemah.',
@@ -42,7 +42,7 @@ class FlutterCatalogSeeder extends Seeder
             ],
             [
                 'name' => 'Kompor Portable',
-                'category' => 'Aksesori',
+                'category' => 'Alat Masak',
                 'price_per_day' => 30000,
                 'stock' => 6,
                 'description' => 'Kompor gas portable ringkas untuk kebutuhan memasak di alam.',

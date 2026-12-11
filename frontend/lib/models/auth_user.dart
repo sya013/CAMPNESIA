@@ -5,10 +5,12 @@ class AuthUser {
     required this.name,
     required this.email,
     required this.phone,
+    this.avatarUrl,
   });
 
   final int id;
   final String name;
   final String email;
   final String phone;
+  final String? avatarUrl;
 }

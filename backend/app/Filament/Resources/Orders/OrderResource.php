@@ -5,8 +5,12 @@ namespace App\Filament\Resources\Orders;
 use App\Filament\Resources\Orders\Pages\ManageOrders;
 use App\Filament\TablePresentation;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\OrderStatusService;
+use App\Services\PaymentService;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
@@ -49,7 +53,7 @@ class OrderResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('payments');
+        return parent::getEloquentQuery()->with(['payments', 'user']);
     }
 
     public static function form(Schema $schema): Schema
@@ -102,6 +106,8 @@ class OrderResource extends Resource
             })->searchable()->sortable()->formatStateUsing(fn (string $state): string => Order::STATUSES[$state]),
         ])->filters([
             SelectFilter::make('status')->options(Order::STATUSES),
+            Filter::make('payment_review')->label('Perlu verifikasi pembayaran')
+                ->query(fn (Builder $query): Builder => $query->whereHas('payments', fn (Builder $payments): Builder => $payments->where('status', 'pending'))),
             Filter::make('dates')->label('Tanggal mulai sewa')->schema([
                 DatePicker::make('from')->label('Dari'), DatePicker::make('until')->label('Sampai'),
             ])->query(fn ($query, array $data) => $query
@@ -120,8 +126,53 @@ class OrderResource extends Resource
                 ->when($data['until'] ?? null, fn ($query, $date) => $query->whereDate('end_date', '<=', $date))),
         ])->recordActions([
             ViewAction::make(),
+            TablePresentation::actions([
+                Action::make('approvePayment')->label('Terima pembayaran')->color('success')
+                    ->schema([static::pendingPaymentField()])
+                    ->modalDescription('Cocokkan bukti transfer dengan nominal dan uang yang masuk ke rekening.')
+                    ->visible(fn (Order $record): bool => auth()->user()->can('changeStatus', $record)
+                        && in_array($record->status, ['pending', 'confirmed'], true)
+                        && $record->payments->contains('status', 'pending'))
+                    ->action(function (Order $record, array $data): void {
+                        $payment = $record->payments()->findOrFail($data['payment_id']);
+                        app(PaymentService::class)->review(auth()->user(), $payment, 'approved');
+                    }),
+                Action::make('rejectPayment')->label('Tolak pembayaran')->color('danger')
+                    ->schema([static::pendingPaymentField(), Textarea::make('review_note')->label('Alasan penolakan')->required()->maxLength(2000)])
+                    ->visible(fn (Order $record): bool => auth()->user()->can('changeStatus', $record)
+                        && in_array($record->status, ['pending', 'confirmed'], true)
+                        && $record->payments->contains('status', 'pending'))
+                    ->action(function (Order $record, array $data): void {
+                        $payment = $record->payments()->findOrFail($data['payment_id']);
+                        app(PaymentService::class)->review(auth()->user(), $payment, 'rejected', $data['review_note']);
+                    }),
+                Action::make('handover')->label('Serahkan alat')->requiresConfirmation()
+                    ->visible(fn (Order $record): bool => auth()->user()->can('changeStatus', $record)
+                        && in_array('ongoing', OrderStatusService::availableTransitions($record), true))
+                    ->action(fn (Order $record) => app(OrderStatusService::class)->change(auth()->user(), $record, 'ongoing')),
+                Action::make('returnEquipment')->label('Alat dikembalikan')->color('success')->requiresConfirmation()
+                    ->visible(fn (Order $record): bool => auth()->user()->can('changeStatus', $record)
+                        && in_array('completed', OrderStatusService::availableTransitions($record), true))
+                    ->action(fn (Order $record) => app(OrderStatusService::class)->change(auth()->user(), $record, 'completed')),
+                Action::make('cancelOrder')->label('Batalkan pesanan')->color('danger')->requiresConfirmation()
+                    ->visible(fn (Order $record): bool => auth()->user()->can('changeStatus', $record)
+                        && in_array('cancelled', OrderStatusService::availableTransitions($record), true))
+                    ->action(fn (Order $record) => app(OrderStatusService::class)->change(auth()->user(), $record, 'cancelled')),
+            ]),
         ])
+            ->poll('15s')
             ->defaultSort('id', 'desc')->paginated([10, 25, 50])->defaultPaginationPageOption(10);
+    }
+
+    private static function pendingPaymentField(): Select
+    {
+        return Select::make('payment_id')->label('Bukti pembayaran')
+            ->options(fn (Order $record): array => $record->payments->where('status', 'pending')
+                ->mapWithKeys(fn (Payment $payment): array => [$payment->id => '#'.$payment->id.' - '.TablePresentation::rupiah($payment->amount).' - '.TablePresentation::date($payment->created_at)])
+                ->all())
+            ->default(fn (Order $record) => $record->payments->where('status', 'pending')->first()?->id)
+            ->in(fn (Order $record): array => $record->payments->where('status', 'pending')->modelKeys())
+            ->required();
     }
 
     public static function getPages(): array
@@ -143,6 +194,19 @@ class OrderResource extends Resource
             TextEntry::make('payment_option')->label('Cara bayar')->formatStateUsing(fn (string $state): string => match ($state) {
                 'full' => 'Bayar penuh', 'deposit_50' => 'DP 50%', default => $state,
             })->placeholder('Belum dipilih'),
+            TextEntry::make('paid_amount')->label('Pembayaran diterima')
+                ->state(fn (Order $record): string => TablePresentation::rupiah($record->paidAmount())),
+            TextEntry::make('remaining_amount')->label('Sisa tagihan')
+                ->state(fn (Order $record): string => TablePresentation::rupiah(max(0, $record->total_price - $record->paidAmount()))),
+            RepeatableEntry::make('payments')->label('Bukti dan riwayat pembayaran')->schema([
+                TextEntry::make('amount')->label('Nominal')->formatStateUsing(fn (mixed $state): string => TablePresentation::rupiah($state)),
+                TextEntry::make('status')->label('Pemeriksaan')->badge()->formatStateUsing(fn (string $state): string => match ($state) {
+                    'pending' => 'Perlu diperiksa', 'approved' => 'Diterima', 'rejected' => 'Ditolak', default => $state,
+                }),
+                TextEntry::make('id')->label('Bukti transfer')->formatStateUsing(fn (): string => 'Lihat bukti')
+                    ->url(fn (Payment $record): string => route('payment.proof', $record))->openUrlInNewTab(),
+                TextEntry::make('review_note')->label('Catatan')->placeholder(TablePresentation::EMPTY),
+            ])->columns(2)->columnSpanFull(),
             RepeatableEntry::make('items')->label('Barang')->schema([
                 TextEntry::make('product_name')->label('Produk'),
                 TextEntry::make('quantity')->label('Jumlah'),

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Notifications\OrderPaymentReviewed;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -87,6 +88,18 @@ class PaymentService
             } elseif ($order->paidAmount() === 0) {
                 $order->update(['payment_due_at' => now()->addHours(24)]);
             }
+
+            $remaining = max(0, $order->total_price - $order->fresh()->paidAmount());
+            $order->user->notify(new OrderPaymentReviewed([
+                'type' => 'payment',
+                'order_id' => (string) $order->id,
+                'title' => $status === 'rejected' ? 'Bukti pembayaran perlu diperbaiki' : ($remaining > 0 ? 'DP diterima' : 'Lunas — siap diambil'),
+                'message' => $status === 'rejected'
+                    ? 'Pesanan '.$order->order_number.': '.$note
+                    : ($remaining > 0
+                        ? 'Pesanan '.$order->order_number.': sisa pembayaran Rp'.number_format($remaining, 0, ',', '.').'. Lunasi sebelum mengambil alat.'
+                        : 'Pembayaran pesanan '.$order->order_number.' lunas. Lihat informasi pengambilan alat.'),
+            ]));
 
             return $locked;
         }, attempts: 3);

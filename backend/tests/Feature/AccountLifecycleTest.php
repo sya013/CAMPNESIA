@@ -46,14 +46,12 @@ class AccountLifecycleTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
-    public function test_admin_and_staff_cannot_delete_themselves(): void
+    public function test_admin_cannot_delete_their_account(): void
     {
-        foreach (['admin', 'staff'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            Sanctum::actingAs($user);
-            $this->deleteJson('/api/v1/account', ['password' => 'password'])->assertForbidden()->assertJsonPath('code', 'account_deletion_forbidden');
-            $this->assertNull($user->fresh()->anonymized_at);
-        }
+        $user = User::factory()->create(['role' => 'admin']);
+        Sanctum::actingAs($user);
+        $this->deleteJson('/api/v1/account', ['password' => 'password'])->assertForbidden()->assertJsonPath('code', 'account_deletion_forbidden');
+        $this->assertNull($user->fresh()->anonymized_at);
     }
 
     public function test_anonymization_keeps_history_revokes_all_sessions_and_frees_the_email(): void
